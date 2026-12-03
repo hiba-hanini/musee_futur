@@ -58,7 +58,7 @@ export function Footer() {
                   href="/#vision"
                   className="transition-colors hover:text-cyan-300"
                 >
-                  Notre vision &amp; architecture RAG
+                  Notre vision et architecture RAG
                 </Link>
               </li>
               <li>
@@ -74,15 +74,23 @@ export function Footer() {
 
           <div className="space-y-3">
             <h3 className="text-xs font-semibold tracking-[0.2em] text-slate-200 uppercase">
-              Galeries Permanentes
+              Galeries permanentes
             </h3>
             <ul className="space-y-2 text-sm text-slate-400">
+              <li>
+                <Link
+                  href="/exhibitions/revolution-numerique-mobile"
+                  className="transition-colors hover:text-cyan-300"
+                >
+                  La révolution numérique et mobile (2006–2020)
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/exhibitions/origines-intelligence-artificielle"
                   className="transition-colors hover:text-cyan-300"
                 >
-                  Origines de l&apos;IA
+                  Les origines de l&apos;intelligence artificielle
                 </Link>
               </li>
               <li>
@@ -90,7 +98,7 @@ export function Footer() {
                   href="/exhibitions/exploration-spatiale-du-futur"
                   className="transition-colors hover:text-cyan-300"
                 >
-                  Exploration spatiale du futur
+                  L&apos;exploration spatiale du futur
                 </Link>
               </li>
               <li>
@@ -106,7 +114,15 @@ export function Footer() {
                   href="/exhibitions/humanite-technologies-immersives"
                   className="transition-colors hover:text-cyan-300"
                 >
-                  Technologies immersives
+                  L&apos;humanité à l&apos;ère des technologies immersives
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/exhibitions/monde-de-demain-2046"
+                  className="transition-colors hover:text-cyan-300"
+                >
+                  Le monde de demain : horizon 2046
                 </Link>
               </li>
             </ul>
@@ -114,7 +130,7 @@ export function Footer() {
 
           <div className="space-y-3">
             <h3 className="text-xs font-semibold tracking-[0.2em] text-slate-200 uppercase">
-              Socle Technique RAG-Ready
+              Socle technique prêt pour le RAG
             </h3>
             <div className="space-y-2.5 text-xs text-slate-400">
               <div className="flex items-center gap-2">
@@ -127,7 +143,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Layers className="h-3.5 w-3.5 text-violet-400" />
-                <span>Table document_chunks prête pour phase 2</span>
+                <span>Table des extraits indexés</span>
               </div>
             </div>
           </div>
@@ -135,8 +151,8 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/8 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} Musée du Futur — Proof of Concept
-            Next.js &amp; Supabase.
+            © {new Date().getFullYear()} Musée du Futur — Prototype Next.js
+            &amp; Supabase.
           </p>
           <p>
             Les collections et documents de démonstration relèvent de la fiction

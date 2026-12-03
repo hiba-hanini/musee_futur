@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { uploadMuseumDocumentFile } from "@/lib/services/storage";
 import { createDocumentRecord } from "@/lib/services/documents";
 import { documentMetadataSchema } from "@/lib/services/validators";
@@ -56,9 +58,24 @@ export async function ingestDocumentToStorage(
   };
 }
 
-/**
- * Étape 3 (non implémentée) : extraction future du texte depuis PDF / TXT.
- */
+export function resolveLocalDocumentPath(fileUrl: string): string | null {
+  if (!fileUrl.startsWith("/documents/")) return null;
+
+  const documentsDirectory = path.resolve(process.cwd(), "public", "documents");
+  const localPath = path.resolve(process.cwd(), "public", `.${fileUrl}`);
+  const relativePath = path.relative(documentsDirectory, localPath);
+  if (
+    !relativePath ||
+    relativePath === ".." ||
+    relativePath.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relativePath)
+  ) {
+    throw new Error("Chemin de document local invalide.");
+  }
+  return localPath;
+}
+
+/** Étape 3 : extrait le texte d'un document local ou distant. */
 export async function extractDocumentText(
   documentId: string
 ): Promise<string> {
@@ -72,11 +89,17 @@ export async function extractDocumentText(
   if (error) throw new Error(`Impossible de lire le document : ${error.message}`);
   if (!document) throw new Error("Document introuvable.");
 
-  const response = await fetch(document.file_url);
-  if (!response.ok) {
-    throw new Error(`Impossible de télécharger le document (${response.status}).`);
+  const localPath = resolveLocalDocumentPath(document.file_url);
+  let buffer: Buffer;
+  if (localPath) {
+    buffer = await readFile(localPath);
+  } else {
+    const response = await fetch(document.file_url);
+    if (!response.ok) {
+      throw new Error(`Impossible de télécharger le document (${response.status}).`);
+    }
+    buffer = Buffer.from(await response.arrayBuffer());
   }
-  const buffer = Buffer.from(await response.arrayBuffer());
 
   let text = "";
   if (document.file_type === "txt") {

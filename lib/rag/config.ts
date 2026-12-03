@@ -4,8 +4,7 @@ import Groq from "groq-sdk";
 export const EMBEDDING_MODEL = "gemini-embedding-001";
 export const EMBEDDING_DIMENSION = 1536;
 export const EMBEDDING_PROVIDER = "gemini";
-export const GROQ_CHAT_MODEL =
-  process.env.GROQ_CHAT_MODEL || "llama-3.3-70b-versatile";
+export const GROQ_CHAT_MODEL = "qwen/qwen3.8-27b";
 
 export function getGeminiConfig() {
   const apiKey = process.env.GEMINI_API_KEY;

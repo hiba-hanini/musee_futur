@@ -5,6 +5,8 @@ import { EntranceHub } from "@/components/game/entrance-hub";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getGuidedTimelineChapters } from "@/lib/services/timeline";
 import { getMuseumStats } from "@/lib/services/documents";
+import { getMuseumHomeGalleries } from "@/lib/services/museum-catalog";
+import type { MuseumHomeGallery } from "@/lib/services/museum-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -19,21 +21,41 @@ export default async function HomePage() {
     totalArtifacts: 0,
     totalDocuments: 0,
   };
+  let galleries: MuseumHomeGallery[] = [];
   let loadError: string | null = null;
 
   if (configured) {
-    try {
-      const [chapters, museumStats] = await Promise.all([
-        getGuidedTimelineChapters(),
-        getMuseumStats(),
-      ]);
-      milestones = chapters.map((c) => c.milestone);
-      stats = museumStats;
-    } catch (err) {
+    const [chaptersResult, statsResult, galleriesResult] = await Promise.allSettled([
+      getGuidedTimelineChapters(),
+      getMuseumStats(),
+      getMuseumHomeGalleries(),
+    ]);
+
+    if (chaptersResult.status === "fulfilled") {
+      milestones = chaptersResult.value.map((chapter) => chapter.milestone);
+    } else {
       loadError =
-        err instanceof Error
-          ? err.message
-          : "Impossible de charger le portail depuis Supabase.";
+        chaptersResult.reason instanceof Error
+          ? chaptersResult.reason.message
+          : "Impossible de charger la chronologie depuis Supabase.";
+    }
+
+    if (statsResult.status === "fulfilled") {
+      stats = statsResult.value;
+    } else {
+      loadError ??=
+        statsResult.reason instanceof Error
+          ? statsResult.reason.message
+          : "Impossible de charger les chiffres du musée.";
+    }
+
+    if (galleriesResult.status === "fulfilled") {
+      galleries = galleriesResult.value;
+    } else {
+      loadError ??=
+        galleriesResult.reason instanceof Error
+          ? galleriesResult.reason.message
+          : "Impossible de charger les galeries du musée.";
     }
   }
 
@@ -42,7 +64,7 @@ export default async function HomePage() {
       <AmbientField />
       <Navbar />
 
-      <main className="relative z-10 flex-1">
+      <main id="main-content" className="relative z-10 flex-1">
         {!configured && (
           <div className="px-4 pt-4 sm:px-6 lg:px-8">
             <SupabaseSetupBanner />
@@ -57,9 +79,10 @@ export default async function HomePage() {
 
         <EntranceHub
           milestones={milestones}
-          totalExhibitions={stats.publishedExhibitions}
+          publishedExhibitions={stats.publishedExhibitions}
           totalArtifacts={stats.totalArtifacts}
           totalDocuments={stats.totalDocuments}
+          galleries={galleries}
         />
       </main>
     </div>

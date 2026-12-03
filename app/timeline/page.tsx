@@ -33,7 +33,7 @@ export default async function TimelinePage() {
     <div className="relative min-h-screen overflow-hidden bg-[#02050f]">
       <AmbientField />
       <Navbar />
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <main id="main-content" className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {!configured && <SupabaseSetupBanner />}
         {loadError && (
           <div className="mt-5 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 text-sm text-rose-200">

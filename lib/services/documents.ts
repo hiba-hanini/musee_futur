@@ -6,6 +6,7 @@ import type {
   MuseumDocumentWithRelations,
 } from "@/types/museum";
 import { deleteStorageObjectByUrl, DOCUMENTS_BUCKET } from "./storage";
+import { MUSEUM_INVENTORY_ID } from "@/lib/museum/catalog";
 
 /**
  * Vérifie côté serveur la cohérence entre exhibition_id et artifact_id :
@@ -155,7 +156,10 @@ export async function getMuseumStats() {
       .eq("status", "published"),
     supabase.from("exhibitions").select("id", { count: "exact", head: true }),
     supabase.from("artifacts").select("id", { count: "exact", head: true }),
-    supabase.from("documents").select("id", { count: "exact", head: true }),
+    supabase
+      .from("documents")
+      .select("id", { count: "exact", head: true })
+      .neq("id", MUSEUM_INVENTORY_ID),
   ]);
 
   return {

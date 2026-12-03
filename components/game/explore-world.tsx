@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Box, Compass, Sparkles } from "lucide-react";
 import type { ExhibitionWorldNode } from "@/types/museum";
 import { DiscoveryJournalDrawer } from "./discovery-journal";
 import { useDiscoveryJournal } from "@/lib/game/use-journal";
+import { getFrenchZoneLabel } from "@/lib/museum/presentation";
 
 interface ExploreWorldProps {
   nodes: ExhibitionWorldNode[];
@@ -64,12 +65,12 @@ export function ExploreWorld({ nodes }: ExploreWorldProps) {
           <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5">
             <div>
               <p className="font-mono text-[10px] tracking-[0.22em] text-violet-300 uppercase">
-                Museum spatial index
+                Carte spatiale du musée
               </p>
               <p className="mt-1 text-sm text-slate-300">Sélectionnez une zone à explorer</p>
             </div>
             <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 font-mono text-[10px] text-cyan-200">
-              {nodes.length} zones actives
+              {nodes.length} galeries ouvertes
             </span>
           </div>
 
@@ -110,7 +111,7 @@ export function ExploreWorld({ nodes }: ExploreWorldProps) {
                 onClick={() => selectNode(node)}
                 className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
                 style={{ left: `${node.map_x}%`, top: `${node.map_y}%` }}
-                aria-label={`Explorer ${node.title}`}
+                aria-label={`Explorer la galerie ${node.title}`}
               >
                 <span
                   className={`relative flex h-14 w-14 items-center justify-center rounded-full border-2 backdrop-blur-md transition-all sm:h-16 sm:w-16 ${
@@ -131,7 +132,7 @@ export function ExploreWorld({ nodes }: ExploreWorldProps) {
                   </span>
                 </span>
                 <span className="mt-2 max-w-28 rounded-lg border border-white/10 bg-slate-950/85 px-2 py-1 text-center font-mono text-[9px] leading-tight text-slate-200 backdrop-blur">
-                  {node.zone_code}
+                  {getFrenchZoneLabel(node.zone_code)}
                 </span>
               </motion.button>
             );
@@ -149,13 +150,13 @@ export function ExploreWorld({ nodes }: ExploreWorldProps) {
             >
               <img
                 src={selected.cover_image_url}
-                alt=""
+                alt={`Visuel de l'exposition « ${selected.title} »`}
                 className="aspect-[16/8] w-full rounded-2xl border border-white/10 object-cover"
               />
               <div className="mt-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 font-mono text-[9px] text-violet-200">
-                    {selected.zone_code}
+                    {getFrenchZoneLabel(selected.zone_code)}
                   </span>
                   <span className={`rounded-full border px-2.5 py-1 font-mono text-[9px] ${
                     selected.is_speculative
@@ -175,11 +176,11 @@ export function ExploreWorld({ nodes }: ExploreWorldProps) {
 
               <div className="mt-5 grid grid-cols-2 gap-2 font-mono text-[10px]">
                 <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
-                  <p className="text-slate-500">Horizons</p>
+                  <p className="text-slate-300">Période</p>
                   <p className="mt-1 text-cyan-200">{selected.era_start}–{selected.era_end}</p>
                 </div>
                 <div className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
-                  <p className="text-slate-500">Archives</p>
+                  <p className="text-slate-300">Archives</p>
                   <p className="mt-1 text-violet-200">{selected.documents.length} fichiers</p>
                 </div>
               </div>

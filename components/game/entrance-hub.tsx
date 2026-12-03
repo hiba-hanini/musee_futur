@@ -2,22 +2,27 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Clock, Compass, Sparkles } from "lucide-react";
 import type { TimelineMilestone } from "@/types/museum";
+import type { MuseumHomeGallery } from "@/lib/services/museum-catalog";
+import { getFrenchZoneLabel } from "@/lib/museum/presentation";
 
 interface EntranceHubProps {
   milestones: TimelineMilestone[];
-  totalExhibitions: number;
+  publishedExhibitions: number;
   totalArtifacts: number;
   totalDocuments: number;
+  galleries: MuseumHomeGallery[];
 }
 
 export function EntranceHub({
   milestones,
-  totalExhibitions,
+  publishedExhibitions,
   totalArtifacts,
   totalDocuments,
+  galleries,
 }: EntranceHubProps) {
   const router = useRouter();
   const [hoveredDoor, setHoveredDoor] = React.useState<"guided" | "explore" | null>(
@@ -37,14 +42,17 @@ export function EntranceHub({
           speculative: m.is_speculative,
         }))
       : [
-          { label: "2006", period: "2006-2010", title: "Beginnings", speculative: false },
-          { label: "2016", period: "2016-2020", title: "Everyday AI", speculative: false },
-          { label: "2026", period: "2026-2030", title: "Intelligent Society", speculative: true },
-          { label: "2046", period: "2041-2046", title: "Imagining the Future", speculative: true },
+          { label: "2006", period: "2006-2010", title: "Les prémices d'un monde connecté", speculative: false },
+          { label: "2016", period: "2016-2020", title: "L'intelligence artificielle au quotidien", speculative: false },
+          { label: "2026", period: "2026-2030", title: "L'émergence d'une société intelligente", speculative: true },
+          { label: "2046", period: "2041-2046", title: "Imaginer le futur", speculative: true },
         ];
 
   const safeIndex = Math.min(activeYearIndex, years.length - 1);
   const activeEra = years[safeIndex];
+  const galleriesInPreparation = galleries.filter(
+    (gallery) => gallery.status === "draft"
+  ).length;
 
   function enterPortal(mode: "guided" | "explore") {
     setPortalTransition(mode);
@@ -77,13 +85,13 @@ export function EntranceHub({
             <p className="font-mono mt-6 text-xs tracking-[0.35em] text-cyan-200 uppercase">
               {portalTransition === "guided"
                 ? "Calibration temporelle • 2006 → 2046"
-                : "Ouverture de la carte spatiale du musée"}
+                : "Ouverture de la carte du musée"}
             </p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Top Central Title & Interactive 2006–2046 Timeline */}
+      {/* Titre central et chronologie interactive 2006–2046 */}
       <div className="relative z-10 mx-auto w-full max-w-6xl text-center">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -93,18 +101,18 @@ export function EntranceHub({
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-1 font-mono text-[11px] tracking-[0.24em] text-cyan-200 uppercase">
             <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-            <span>40 Years of Innovation &amp; Imagination</span>
+            <span>40 ans d&apos;innovation et d&apos;imagination</span>
           </div>
 
           <h1 className="font-display text-4xl font-bold tracking-[0.06em] text-white sm:text-6xl lg:text-7xl">
-            MUSEUM{" "}
+            MUSÉE{" "}
             <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent">
               2006–2046
             </span>
           </h1>
         </motion.div>
 
-        {/* Interactive Visual Timeline Bar 2006 -> 2046 */}
+        {/* Barre chronologique interactive */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -121,6 +129,8 @@ export function EntranceHub({
                   onMouseEnter={() => setActiveYearIndex(idx)}
                   onFocus={() => setActiveYearIndex(idx)}
                   onClick={() => setActiveYearIndex(idx)}
+                  aria-pressed={active}
+                  aria-label={`${item.label}, ${item.title}`}
                   className={`group relative flex shrink-0 flex-col items-center rounded-xl px-2.5 py-1.5 transition-all cursor-pointer ${
                     active
                       ? "bg-white/10 text-white"
@@ -167,9 +177,9 @@ export function EntranceHub({
         </motion.div>
       </div>
 
-      {/* THE TWO INTERACTIVE DOORS / PORTALS */}
+      {/* Les deux portes interactives */}
       <div className="relative z-10 mx-auto my-8 grid w-full max-w-6xl gap-6 lg:grid-cols-2 lg:gap-8">
-        {/* DOOR 1 — CHRONOLOGICAL PORTAL (GUIDED JOURNEY) */}
+        {/* Porte chronologique */}
         <motion.button
           type="button"
           onClick={() => enterPortal("guided")}
@@ -179,7 +189,7 @@ export function EntranceHub({
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.65, delay: 0.2 }}
           whileHover={{ y: -6 }}
-          className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border p-7 text-left transition-all duration-300 cursor-pointer sm:p-9 ${
+          className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border p-6 text-left transition-all duration-300 cursor-pointer sm:p-9 ${
             hoveredDoor === "explore"
               ? "border-white/8 bg-slate-950/55 opacity-75"
               : "border-cyan-400/35 bg-gradient-to-br from-[#071529]/90 via-[#040c1a]/95 to-[#030712]/95 shadow-[0_25px_80px_-25px_rgba(34,211,238,0.4)]"
@@ -225,42 +235,42 @@ export function EntranceHub({
             </motion.svg>
           </div>
 
-          <div className="relative space-y-5">
-            <div className="flex items-center justify-between">
+          <div className="relative z-10 space-y-5">
+            <div className="flex flex-col items-start gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-400/15 px-3 py-1 font-mono text-[11px] font-semibold tracking-widest text-cyan-200 uppercase">
                 <Clock className="h-3.5 w-3.5" />
-                Door 01 • Chronological Portal
+                Porte 01 • Voyage chronologique
               </span>
-              <span className="font-mono text-xs text-cyan-300/80">
+              <span className="font-mono text-xs text-cyan-200">
                 2006 → 2046
               </span>
             </div>
 
             <div>
               <h2 className="font-display text-2xl font-bold tracking-tight text-white transition-colors group-hover:text-cyan-200 sm:text-3xl">
-                TAKE THE GUIDED JOURNEY
+                PARCOURIR LA VISITE GUIDÉE
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base">
-                Let time unfold. Discover 40 years of innovation,
-                transformation and imagination.
+                Laissez le temps défiler. Découvrez quarante ans d&apos;innovation,
+                de transformations et d&apos;imagination.
               </p>
             </div>
           </div>
 
-          <div className="relative mt-8 flex items-center justify-between border-t border-cyan-400/15 pt-5">
-            <div className="flex items-center gap-3 font-mono text-[11px] text-slate-400">
-              <span>8 Ères cinématiques</span>
-              <span>•</span>
-              <span>Lecture auto &amp; contrôles</span>
+          <div className="relative z-10 mt-8 flex flex-col items-stretch gap-4 border-t border-cyan-400/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] text-slate-300">
+              <span>8 ères cinématiques</span>
+              <span aria-hidden="true">•</span>
+              <span>Lecture automatique et commandes</span>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold tracking-wider text-slate-950 uppercase transition-transform group-hover:translate-x-1">
-              Enter Timeflow
+            <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold tracking-wider text-slate-950 uppercase transition-transform group-hover:translate-x-1">
+              Commencer la visite
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </div>
         </motion.button>
 
-        {/* DOOR 2 — OPEN FUTURISTIC GATEWAY (FREE EXPLORATION) */}
+        {/* Porte d'exploration libre */}
         <motion.button
           type="button"
           onClick={() => enterPortal("explore")}
@@ -270,13 +280,13 @@ export function EntranceHub({
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.65, delay: 0.25 }}
           whileHover={{ y: -6 }}
-          className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border p-7 text-left transition-all duration-300 cursor-pointer sm:p-9 ${
+          className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border p-6 text-left transition-all duration-300 cursor-pointer sm:p-9 ${
             hoveredDoor === "guided"
               ? "border-white/8 bg-slate-950/55 opacity-75"
               : "border-violet-400/35 bg-gradient-to-br from-[#160b2b]/90 via-[#09091c]/95 to-[#030712]/95 shadow-[0_25px_80px_-25px_rgba(168,85,247,0.4)]"
           }`}
         >
-          {/* Open Spatial Gateway Geometry */}
+          {/* Motif décoratif de la porte d'exploration */}
           <div className="pointer-events-none absolute -top-6 -right-6 h-64 w-64 opacity-65 transition-transform duration-700 group-hover:scale-110">
             <svg viewBox="0 0 240 240" className="h-full w-full" fill="none">
               <polygon
@@ -301,23 +311,23 @@ export function EntranceHub({
             </svg>
           </div>
 
-          <div className="relative space-y-5">
-            <div className="flex items-center justify-between">
+          <div className="relative z-10 space-y-5">
+            <div className="flex flex-col items-start gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-1 font-mono text-[11px] font-semibold tracking-widest text-violet-200 uppercase">
                 <Compass className="h-3.5 w-3.5" />
-                Door 02 • Open Gateway
+                Porte 02 • Exploration libre
               </span>
-              <span className="font-mono text-xs text-violet-300/80">
-                {totalExhibitions} Zones
+              <span className="font-mono text-xs text-violet-200">
+                {publishedExhibitions} galeries ouvertes
               </span>
             </div>
 
             <div>
               <h2 className="font-display text-2xl font-bold tracking-tight text-white transition-colors group-hover:text-violet-200 sm:text-3xl">
-                ENTER EXPLORATION MODE
+                EXPLORER LE MUSÉE
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base">
-                Your journey. Your choices. Explore the museum at your own pace.
+                Votre parcours, vos choix. Explorez le musée à votre rythme.
               </p>
             </div>
           </div>
@@ -326,26 +336,126 @@ export function EntranceHub({
             <div className="flex items-center gap-3 font-mono text-[11px] text-slate-400">
               <span>Carte interactive</span>
               <span>•</span>
-              <span>Cartes &amp; Journal</span>
+              <span>Cartes et journal</span>
             </div>
             <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-400 to-cyan-300 px-4 py-2 text-xs font-bold tracking-wider text-slate-950 uppercase transition-transform group-hover:translate-x-1">
-              Open World Map
+              Ouvrir la carte
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </div>
         </motion.button>
       </div>
 
-      {/* Discreet Live Telemetry Footer Bar */}
+      <section
+        id="collections"
+        aria-labelledby="collections-heading"
+        className="relative z-10 mx-auto mb-10 w-full max-w-6xl"
+      >
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.2em] text-cyan-300 uppercase">
+              Collection permanente
+            </p>
+            <h2
+              id="collections-heading"
+              className="font-display mt-2 text-2xl font-bold text-white sm:text-3xl"
+            >
+              Les galeries du musée
+            </h2>
+          </div>
+          <span className="text-xs text-slate-300">
+            {publishedExhibitions} ouvertes
+            {galleriesInPreparation > 0 &&
+              ` · ${galleriesInPreparation} en préparation`}
+          </span>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {galleries.map((gallery) => {
+            const content = (
+              <>
+                <img
+                  src={gallery.cover_image_url}
+                  alt={`Visuel de l'exposition « ${gallery.title} »`}
+                  loading="lazy"
+                  className="aspect-[16/9] w-full rounded-xl border border-white/10 object-cover"
+                />
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[10px] tracking-wider text-cyan-200 uppercase">
+                    {getFrenchZoneLabel(gallery.zone_code)}
+                  </span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[10px] ${
+                      gallery.status === "published"
+                        ? "border-emerald-400/30 text-emerald-200"
+                        : "border-amber-400/30 text-amber-200"
+                    }`}
+                  >
+                    {gallery.status === "published" ? "Ouverte" : "En préparation"}
+                  </span>
+                </div>
+                <h3 className="font-display mt-2 text-lg font-semibold leading-snug text-white">
+                  {gallery.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-300">
+                  {gallery.description}
+                </p>
+                <div className="mt-4 border-t border-white/10 pt-3">
+                  <p className="font-mono text-[10px] tracking-wider text-violet-200 uppercase">
+                    Artefacts phares
+                  </p>
+                  {gallery.artifacts.length > 0 ? (
+                    <ul className="mt-2 space-y-1.5 text-xs leading-5 text-slate-200">
+                      {gallery.artifacts.map((artifact) => (
+                        <li key={artifact.id}>{artifact.title}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-xs leading-5 text-slate-300">
+                      Aucun artefact associé à cette fiche dans la base.
+                    </p>
+                  )}
+                </div>
+                {gallery.status === "published" && (
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-cyan-200">
+                    Découvrir cette galerie
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                )}
+              </>
+            );
+
+            return (
+              <article
+                key={gallery.id}
+                className="glass-panel glass-panel-hover rounded-2xl p-4"
+              >
+                {gallery.status === "published" ? (
+                  <Link
+                    href={`/exhibitions/${gallery.slug}`}
+                    className="block rounded-xl"
+                    aria-label={`Découvrir la galerie ${gallery.title}`}
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div>{content}</div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Indicateurs du musée */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-white/8 pt-4 font-mono text-[11px] text-slate-500">
         <div className="flex flex-wrap items-center gap-4">
           <span>
-            <strong className="text-slate-200">{totalExhibitions}</strong>{" "}
-            galeries actives
+            <strong className="text-slate-200">{publishedExhibitions}</strong>{" "}
+            galeries ouvertes
           </span>
           <span>
             <strong className="text-cyan-300">{totalArtifacts}</strong>{" "}
-            artefacts indexés
+            artefacts des galeries ouvertes
           </span>
           <span>
             <strong className="text-violet-300">{totalDocuments}</strong>{" "}
@@ -353,7 +463,7 @@ export function EntranceHub({
           </span>
         </div>
         <span>
-          Faits documentés (2006–2025) &amp; visions spéculatives (2026–2046)
+          Faits documentés (2006–2025) et visions spéculatives (2026–2046)
         </span>
       </div>
     </div>

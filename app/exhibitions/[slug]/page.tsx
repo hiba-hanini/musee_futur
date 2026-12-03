@@ -48,7 +48,7 @@ export default async function ExhibitionDetailPage({
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* Hero couverture exposition */}
         <section className="relative border-b border-white/10 py-12 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

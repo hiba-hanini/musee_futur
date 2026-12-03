@@ -10,7 +10,7 @@ interface ChatSource {
   documentTitle: string;
   excerpt: string;
   pageReference?: string;
-  similarity: number;
+  similarity?: number;
 }
 
 interface ChatMessage {
@@ -100,8 +100,8 @@ export function DocumentAssistant() {
   }
 
   return (
-    <div className="grid min-h-[680px] gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="rounded-[2rem] border border-white/10 bg-slate-950/55 p-5">
+    <div className="grid min-h-[680px] min-w-0 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="min-w-0 rounded-[2rem] border border-white/10 bg-slate-950/55 p-5">
         <div className="flex items-center gap-2 border-b border-white/8 pb-4">
           <ShieldCheck className="h-4 w-4 text-cyan-300" />
           <span className="font-mono text-[10px] tracking-[0.18em] text-cyan-200 uppercase">
@@ -129,7 +129,7 @@ export function DocumentAssistant() {
         </div>
       </aside>
 
-      <section className="flex min-h-[680px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-[#050a18]/85">
+      <section className="flex min-h-[680px] min-w-0 flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-[#050a18]/85">
         <div className="flex items-center justify-between border-b border-white/8 px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/10">
@@ -139,12 +139,12 @@ export function DocumentAssistant() {
               <h1 className="font-display text-sm font-semibold text-white">
                 Assistant documentaire
               </h1>
-              <p className="text-[11px] text-slate-500">Recherche augmentée sur le corpus du musée</p>
+              <p className="text-[11px] text-slate-400">Recherche augmentée dans le corpus du musée</p>
             </div>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1 font-mono text-[9px] text-emerald-300">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            RAG actif
+            Assistant prêt
           </span>
         </div>
 
@@ -163,13 +163,13 @@ export function DocumentAssistant() {
                   </div>
                 )}
                 <div
-                  className={`max-w-[85%] rounded-2xl border px-4 py-3 ${
+                  className={`min-w-0 max-w-[85%] rounded-2xl border px-4 py-3 ${
                     message.role === "user"
                       ? "border-violet-400/25 bg-violet-500/12 text-violet-50"
                       : "border-white/8 bg-white/[0.035] text-slate-200"
                   }`}
                 >
-                  <p className="text-sm leading-7">{message.content}</p>
+                  <p className="break-words text-sm leading-7">{message.content}</p>
 
                   {message.role === "assistant" && message.confidence && (
                     <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/8 pt-3">
@@ -185,7 +185,11 @@ export function DocumentAssistant() {
                               : "border-rose-400/30 text-rose-300"
                         }`}
                       >
-                        {message.confidence}
+                        {{
+                          high: "Élevée",
+                          medium: "Moyenne",
+                          low: "Faible",
+                        }[message.confidence]}
                       </span>
                       {message.insufficientEvidence && (
                         <span className="text-[10px] text-amber-300">
@@ -224,12 +228,14 @@ export function DocumentAssistant() {
                           className="rounded-xl border border-white/8 bg-slate-950/55 p-3"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-xs font-medium text-cyan-200">
+                            <p className="break-words text-xs font-medium text-cyan-200">
                               {source.documentTitle}
                             </p>
-                            <span className="font-mono text-[9px] text-slate-500">
-                              {Math.round(source.similarity * 100)}%
-                            </span>
+                            {source.similarity !== undefined && (
+                              <span className="shrink-0 font-mono text-[9px] text-slate-300">
+                                Pertinence {Math.round(source.similarity * 100)} %
+                              </span>
+                            )}
                           </div>
                           {source.pageReference && (
                             <p className="mt-1 font-mono text-[9px] text-violet-300">
@@ -274,7 +280,11 @@ export function DocumentAssistant() {
           className="border-t border-white/8 p-4"
         >
           <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-slate-950/75 p-2 focus-within:border-cyan-400/35">
+            <label htmlFor="assistant-question" className="sr-only">
+              Votre question au musée
+            </label>
             <textarea
+              id="assistant-question"
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
               onKeyDown={(event) => {

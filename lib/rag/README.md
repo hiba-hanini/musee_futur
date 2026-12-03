@@ -1,8 +1,11 @@
-# Module `lib/rag` (Réservé — Non implémenté)
+# Module `lib/rag`
 
-Ce répertoire accueillera le futur moteur **Retrieval-Augmented Generation (RAG)** du Musée du Futur lors de la phase 2.
+Le moteur **Retrieval-Augmented Generation (RAG)** du Musée du Futur utilise :
 
-Conformément au périmètre du POC :
-- Le chatbot IA et la génération d'embeddings ne sont **pas encore implémentés** et ne sont **pas simulés**.
-- L'extension `pgvector`, la table `public.document_chunks` (`embedding VECTOR(1536)`) et l'index HNSW sont déjà en place dans PostgreSQL (`supabase/migrations/20261203000001_initial_schema.sql`).
-- Les interfaces TypeScript (`types.ts`) et points d'extension (`index.ts`) permettent de brancher ultérieurement les étapes 6 à 9 sans refactorisation du reste de l'application.
+- Gemini `gemini-embedding-001` via `@google/genai` pour indexer les documents et vectoriser les questions en 1536 dimensions ;
+- Supabase PostgreSQL et pgvector (`VECTOR(1536)`) pour la recherche sémantique ;
+- Groq (`qwen/qwen3.8-27b`) pour toutes les générations de texte.
+
+La configuration des fournisseurs est centralisée dans `config.ts`. Après une migration ou une modification du modèle d'embeddings, réindexez tous les documents depuis `/admin/ai` : des vecteurs de modèles différents ne doivent pas être mélangés.
+
+Pour (re)générer le document d'inventaire à partir des données Supabase et indexer ses chunks, lancez `npm run ingest:museum-inventory` avec les variables Supabase, `GEMINI_API_KEY` et `GROQ_API_KEY` configurées.

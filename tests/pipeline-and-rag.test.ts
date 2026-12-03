@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { GoogleGenAI } from "@google/genai";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import path from "node:path";
 import {
+  resolveLocalDocumentPath,
   DOCUMENT_PROCESSING_STAGES,
   splitTextIntoChunks,
 } from "@/lib/document-processing/pipeline";
@@ -9,7 +12,16 @@ import {
   EMBEDDING_MODEL,
   EMBEDDING_PROVIDER,
 } from "@/lib/rag/config";
-import { validateEmbeddingVector } from "@/lib/rag";
+import * as ragConfig from "@/lib/rag/config";
+import { generateGeminiEmbedding, validateEmbeddingVector } from "@/lib/rag";
+import {
+  buildMuseumInventoryFallback,
+  isMuseumContentQuestion,
+} from "@/lib/museum/inventory-fallback";
+import { buildMuseumInventoryText } from "@/lib/museum/catalog";
+import { localizeZoneLabels } from "@/lib/museum/presentation";
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("Architecture documentaire & RAG futur (non simulés)", () => {
   it("déclare les cinq étapes du pipeline documentaire", () => {
@@ -23,6 +35,16 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
     expect(chunks.length).toBeGreaterThan(1);
     expect(chunks.every((chunk) => chunk.content.length <= 700)).toBe(true);
     expect(chunks[0].metadata.chunk_index).toBe(0);
+  });
+
+  it("résout les fichiers locaux du corpus sans autoriser de sortie du dossier public", () => {
+    expect(resolveLocalDocumentPath("/documents/dossier-origines-ia.txt")).toBe(
+      path.resolve(process.cwd(), "public", "documents", "dossier-origines-ia.txt")
+    );
+    expect(resolveLocalDocumentPath("https://example.test/document.txt")).toBeNull();
+    expect(() => resolveLocalDocumentPath("/documents/../../secret.txt")).toThrow(
+      "Chemin de document local invalide."
+    );
   });
 
   it("déclare les quatre opérations RAG comme implémentées", () => {
@@ -42,5 +64,101 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
     expect(() => validateEmbeddingVector(new Array(768).fill(0.25))).toThrow(
       "dimension attendue 1536"
     );
+  });
+
+  it("appelle Gemini avec le modèle et la dimension attendus pour une question", async () => {
+    const client = new GoogleGenAI({ apiKey: "test-key" });
+    const vector = new Array(EMBEDDING_DIMENSION).fill(0.25);
+    const embedContent = vi
+      .spyOn(client.models, "embedContent")
+      .mockResolvedValue({ embeddings: [{ values: vector }] });
+    vi.spyOn(ragConfig, "createGeminiClient").mockReturnValue(client);
+
+    await expect(generateGeminiEmbedding("Question de test")).resolves.toEqual(vector);
+    expect(embedContent).toHaveBeenCalledWith({
+      model: EMBEDDING_MODEL,
+      contents: ["Question de test"],
+      config: {
+        taskType: "RETRIEVAL_QUERY",
+        outputDimensionality: EMBEDDING_DIMENSION,
+      },
+    });
+  });
+
+  it("reconnaît les questions sur le contenu du musée sans dépendre des accents", () => {
+    expect(isMuseumContentQuestion("Quelles expositions sont disponibles ?")).toBe(true);
+    expect(isMuseumContentQuestion("Quels artefacts sont exposés ?")).toBe(true);
+    expect(isMuseumContentQuestion("Quel temps fera-t-il demain ?")).toBe(false);
+  });
+
+  it("construit l'inventaire à partir des galeries, artefacts, ères et archives fournis", () => {
+    const inventory = buildMuseumInventoryText({
+      exhibitions: [{
+        id: "gallery-1",
+        title: "Galerie de test",
+        slug: "galerie-de-test",
+        description: "Description de test suffisamment longue.",
+        category: "Histoire",
+        status: "published",
+        era_start: 2006,
+        era_end: 2010,
+        zone_code: "AI LAB",
+        is_speculative: false,
+      }],
+      artifacts: [{
+        id: "artifact-1",
+        title: "Artefact de test",
+        description: "Description d'artefact suffisamment longue.",
+        category: "Objet",
+        historical_period: "2007",
+        exhibition_id: "gallery-1",
+      }],
+      milestones: [{
+        period_code: "2006-2010",
+        year_start: 2006,
+        year_end: 2010,
+        title: "Ère de test",
+        subtitle: "Repère",
+        narrative: "Narration de test suffisamment longue.",
+        innovations: ["Innovation de test"],
+        is_speculative: false,
+      }],
+      documents: [{
+        title: "Archive de test",
+        description: "Description d'archive.",
+        file_type: "txt",
+        exhibition_id: "gallery-1",
+        artifact_id: null,
+      }],
+    });
+
+    expect(inventory).toContain("GALERIE | Publiée | Galerie de test");
+    expect(inventory).toContain("ARTEFACT | Artefact de test | Galerie : Galerie de test");
+    expect(inventory).toContain("ÈRE | 2006-2010 | 2006–2010 | Ère de test");
+    expect(inventory).toContain("ARCHIVE | Archive de test | Galerie : Galerie de test");
+  });
+
+  it("traduit les codes de zones affichés dans les réponses sans modifier les sources", () => {
+    expect(localizeZoneLabels("Zone : DIGITAL REVOLUTION")).toBe(
+      "Zone : Révolution numérique"
+    );
+  });
+
+  it("fournit les galeries et artefacts réels à partir de l'inventaire en repli", () => {
+    const inventory = [
+      "GALERIE | Publiée | La révolution numérique et mobile (2006–2020) | Zone : DIGITAL REVOLUTION | Période : 2006–2020 | Catégorie : Histoire Numérique",
+      "Description : Une galerie documentaire.",
+      "Artefacts associés : Terminal Tactile Capacitif (Génération 2007) ; Lame de Calcul Cloud & Grappe GPU (2012–2018)",
+      "GALERIE | En préparation | Archives quantiques et cryptographie post-humaine | Zone : AI LAB | Période : 2041–2046 | Catégorie : Physique & Calcul",
+      "Description : Fiche de curation.",
+      "Artefacts associés : Aucun artefact associé dans la base.",
+    ].join("\n");
+
+    const fallback = buildMuseumInventoryFallback(inventory, "chunk-inventaire");
+    expect(fallback?.answer).toContain("La révolution numérique et mobile (2006–2020)");
+    expect(fallback?.answer).toContain("Terminal Tactile Capacitif (Génération 2007)");
+    expect(fallback?.answer).toContain("Archives quantiques et cryptographie post-humaine");
+    expect(fallback?.answer).toContain("en préparation");
+    expect(fallback?.source.chunkId).toBe("chunk-inventaire");
   });
 });

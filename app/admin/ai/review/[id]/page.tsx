@@ -44,7 +44,7 @@ export default async function ReviewPage({
           </Link>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {suggestions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/12 p-12 text-center text-sm text-slate-400">
             Aucun passage propos&eacute; pour validation.

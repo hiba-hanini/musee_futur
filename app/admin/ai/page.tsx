@@ -51,7 +51,7 @@ export default async function AiDashboardPage() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#030712]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div>
-            <p className="font-display text-sm font-semibold text-white">AI Document Intelligence</p>
+            <p className="font-display text-sm font-semibold text-white">Intelligence documentaire</p>
             <p className="font-mono text-[10px] text-cyan-300">MUSEUM RAG OPERATIONS</p>
           </div>
           <nav className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export default async function AiDashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[10px] tracking-[0.22em] text-cyan-300 uppercase">System overview</p>

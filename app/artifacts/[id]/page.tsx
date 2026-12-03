@@ -65,7 +65,7 @@ export default async function ArtifactDetailPage({
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
             <Link

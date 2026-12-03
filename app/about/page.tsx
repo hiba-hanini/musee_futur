@@ -13,16 +13,16 @@ export default function AboutPage() {
     <div className="relative min-h-screen overflow-hidden bg-[#02050f]">
       <AmbientField />
       <Navbar />
-      <main className="relative z-10 mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <main id="main-content" className="relative z-10 mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="rounded-[2rem] border border-white/10 bg-slate-950/70 p-7 sm:p-10">
           <p className="font-mono text-[10px] tracking-[0.24em] text-cyan-300 uppercase">
-            About the museum
+            À propos du musée
           </p>
           <h1 className="font-display mt-3 max-w-3xl text-4xl font-bold text-white sm:text-6xl">
             Explorer hier pour rendre le futur lisible.
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-slate-300">
-            MUSEUM 2006–2046 est une interface expérimentale qui relie faits
+            MUSÉE 2006–2046 est une interface expérimentale qui relie faits
             documentés et visions spéculatives. Le parcours guidé traverse une
             chronologie, tandis que le monde libre invite à découvrir des
             galeries, des œuvres et des archives.

@@ -48,7 +48,7 @@ export default async function AnalysisPage({
           <Link href="/admin/ai/knowledge" className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300">Knowledge base</Link>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
             <h1 className="font-display text-3xl font-bold text-white">Analyse documentaire</h1>

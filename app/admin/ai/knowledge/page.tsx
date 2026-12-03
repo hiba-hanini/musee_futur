@@ -26,7 +26,7 @@ export default async function KnowledgePage() {
           <Link href="/admin/ai" className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300">Dashboard</Link>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div>
           <p className="font-mono text-[10px] tracking-[0.22em] text-violet-300 uppercase">Corpus management</p>
           <h1 className="font-display mt-2 text-3xl font-bold text-white">Base documentaire</h1>

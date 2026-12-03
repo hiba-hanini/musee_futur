@@ -2,6 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { buildRagPromptContext } from "@/lib/rag";
 import { createGroqClient, getGroqConfig } from "@/lib/rag/config";
+import {
+  getMuseumInventoryFallback,
+  isMuseumContentQuestion,
+} from "@/lib/museum/inventory-fallback";
+import { localizeZoneLabels } from "@/lib/museum/presentation";
 
 const chatSchema = z.object({
   question: z.string().trim().min(3).max(2000),
@@ -28,8 +33,25 @@ export async function POST(request: NextRequest) {
       topK: 8,
       similarityThreshold: 0.48,
     });
+    const canUseMuseumFallback =
+      !parsed.exhibitionId &&
+      !parsed.documentId &&
+      isMuseumContentQuestion(parsed.question);
 
     if (ragContext.retrievedChunks.length === 0) {
+      if (canUseMuseumFallback) {
+        const fallback = await getMuseumInventoryFallback();
+        if (fallback) {
+          return NextResponse.json({
+            answer: fallback.answer,
+            facts: [],
+            deductions: [],
+            sources: [fallback.source],
+            confidence: "high",
+            insufficientEvidence: false,
+          });
+        }
+      }
       return NextResponse.json({
         answer:
           "Je ne dispose pas de sources suffisamment pertinentes dans le corpus du musée pour répondre avec assurance à cette question.",
@@ -83,11 +105,31 @@ export async function POST(request: NextRequest) {
       };
     }
 
+    generated = {
+      ...generated,
+      answer: localizeZoneLabels(generated.answer),
+      facts: generated.facts.map(localizeZoneLabels),
+      deductions: generated.deductions.map(localizeZoneLabels),
+    };
+    if (generated.confidence === "low" && canUseMuseumFallback) {
+      const fallback = await getMuseumInventoryFallback();
+      if (fallback) {
+        return NextResponse.json({
+          answer: fallback.answer,
+          facts: [],
+          deductions: [],
+          sources: [fallback.source],
+          confidence: "high",
+          insufficientEvidence: false,
+        });
+      }
+    }
+
     const sources = ragContext.retrievedChunks.map((chunk) => ({
       chunkId: chunk.chunkId,
       documentId: chunk.documentId,
       documentTitle: chunk.documentTitle,
-      excerpt: chunk.content.slice(0, 360),
+      excerpt: localizeZoneLabels(chunk.content.slice(0, 360)),
       pageReference: chunk.pageReference,
       similarity: Number(chunk.similarity.toFixed(3)),
     }));

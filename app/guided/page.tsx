@@ -33,7 +33,7 @@ export default async function GuidedPage() {
     <div className="relative min-h-screen overflow-hidden bg-[#02050f]">
       <AmbientField />
       <Navbar />
-      <main className="relative z-10">
+      <main id="main-content" className="relative z-10">
         {!configured && (
           <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
             <SupabaseSetupBanner />

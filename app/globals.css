@@ -39,6 +39,17 @@ body {
   overflow-x: hidden;
 }
 
+/* Raise the muted palette to WCAG AA contrast on the museum's dark backgrounds. */
+.text-slate-500,
+.text-slate-600 {
+  color: #94a3b8;
+}
+
+:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+}
+
 .font-display {
   font-family: var(--font-display);
 }

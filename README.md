@@ -43,10 +43,10 @@ Proof of Concept (POC) d'un musée numérique immersif développé avec **Next.j
 │   ├── supabase/                    # Clients browser, server, service-role, auth
 │   ├── services/                    # Logique métier, accès Supabase, validateurs Zod
 │   ├── document-processing/         # Pipeline documentaire (étapes 1-2 actives, 3-5 prêtes)
-│   └── rag/                         # Module RAG réservé et non implémenté (étapes 6-9)
+│   └── rag/                         # Embeddings Gemini, recherche pgvector et génération Groq
 ├── supabase/
 │   ├── migrations/                  # Migrations SQL (schéma, pgvector, RLS, Storage)
-│   └── seed.sql                     # Données de démonstration (4+ expositions, 12+ œuvres)
+│   └── seed.sql                     # 7 expositions, 16 œuvres, 8 ères et 4 archives
 ├── types/                           # Types TypeScript & typage Base Supabase
 └── proxy.ts                         # Garde Next.js 16 pour /admin/*
 ```
@@ -77,7 +77,7 @@ Proof of Concept (POC) d'un musée numérique immersif développé avec **Next.j
 
 ### Prérequis
 
-- Node.js 20+ (Node 22 recommandé par `@supabase/supabase-js`)
+- Node.js 22 ou ultérieur (`@google/genai` et Supabase l'exigent)
 - Un projet [Supabase](https://supabase.com) (ou Supabase CLI en local)
 
 ### Étape 1 : Installer les dépendances
@@ -101,6 +101,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://votre-projet.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=votre-cle-anon
 SUPABASE_SERVICE_ROLE_KEY=votre-cle-service-role
 ADMIN_EMAILS=
+GEMINI_API_KEY=
+GROQ_API_KEY=
 ```
 
 - Ne préfixez **jamais** `SUPABASE_SERVICE_ROLE_KEY` par `NEXT_PUBLIC_`.
@@ -133,22 +135,17 @@ npm run typecheck   # Vérification TypeScript
 npm run lint        # Vérification ESLint
 npm test            # Suite de tests Vitest
 npm run build       # Build de production Next.js
+npm run ingest:museum-inventory # Génère et indexe l'inventaire réel de Supabase
 ```
 
 ---
 
-## 5. Préparation de la future architecture RAG (Phase 2)
+## 5. Assistant documentaire et indexation RAG
 
-Conformément au périmètre du POC, le chatbot RAG et la génération d'embeddings ne sont **pas implémentés ni simulés** :
+L'assistant de `/assistant` recherche dans Supabase PostgreSQL avec pgvector et répond via l'API Groq. Les embeddings utilisent le SDK Google `@google/genai`, le modèle `gemini-embedding-001` et 1536 dimensions pour les documents comme pour les questions. Aucun `OPENAI_API_KEY` n'est requis.
 
-| Étape | Statut | Emplacement |
-| :--- | :--- | :--- |
-| 1. Upload & validation serveur | Opérationnelle | `lib/services/validators.ts`, `app/admin/actions.ts` |
-| 2. Stockage Supabase Storage & DB | Opérationnelle | `lib/services/storage.ts`, `lib/document-processing/pipeline.ts` |
-| 3. Extraction du texte brut | Prévue v2 | `extractDocumentText()` dans `lib/document-processing/pipeline.ts` |
-| 4. Découpage en chunks | Prévue v2 | `splitTextIntoChunks()` dans `lib/document-processing/pipeline.ts` |
-| 5. Stockage PostgreSQL des chunks | Prévue v2 | Table `public.document_chunks` prête |
-| 6. Génération des embeddings | Prévue v2 | `generateChunkEmbeddings()` dans `lib/rag/index.ts` |
-| 7. Indexation vectorielle pgvector | Schéma prêt | Extension `vector` + index HNSW créés en SQL |
-| 8. Recherche sémantique | Prévue v2 | `searchSemanticChunks()` dans `lib/rag/index.ts` |
-| 9. Récupération de contexte LLM | Prévue v2 | `buildRagPromptContext()` dans `lib/rag/index.ts` |
+- `lib/rag/config.ts` centralise les fournisseurs, le modèle Gemini, la dimension et le modèle Groq (`qwen/qwen3.8-27b`, hébergé via l'API Groq).
+- `lib/rag/index.ts` extrait, découpe, indexe et recherche les chunks sans mélanger les fournisseurs ou modèles d'embeddings.
+- `npm run ingest:museum-inventory` reconstruit `public/documents/inventaire-musee.txt` à partir des galeries, artefacts, ères et archives présentes dans Supabase, puis enregistre et indexe cet inventaire. Les chunks de l'inventaire sont remplacés à chaque exécution.
+- Après une migration ou une bascule depuis d'anciens embeddings, réindexez tous les documents depuis `/admin/ai` avant de remettre l'assistant en service.
+- Si la recherche est faible pour une question sur le musée, l'assistant répond à partir de l'inventaire et cite sa source au lieu de refuser sans contenu.

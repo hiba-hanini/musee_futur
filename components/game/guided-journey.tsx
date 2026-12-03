@@ -34,14 +34,12 @@ export function GuidedJourney({ chapters }: GuidedJourneyProps) {
   );
 
   React.useEffect(() => {
-    if (paused || chapters.length < 2) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) =>
-        current >= chapters.length - 1 ? 0 : current + 1
-      );
+    if (paused || chapters.length < 2 || activeIndex >= chapters.length - 1) return;
+    const timer = window.setTimeout(() => {
+      setActiveIndex((current) => Math.min(current + 1, chapters.length - 1));
     }, 9000);
-    return () => window.clearInterval(timer);
-  }, [chapters.length, paused]);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, chapters.length, paused]);
 
   React.useEffect(() => {
     const chapter = chapters[activeIndex];
@@ -68,6 +66,8 @@ export function GuidedJourney({ chapters }: GuidedJourneyProps) {
 
   const chapter = chapters[activeIndex];
   const milestone = chapter.milestone;
+  const atEnd = activeIndex === chapters.length - 1;
+  const isPlaying = !paused && !atEnd;
   const progress =
     ((milestone.year_start - 2006) / (2046 - 2006)) * 100;
 
@@ -82,7 +82,7 @@ export function GuidedJourney({ chapters }: GuidedJourneyProps) {
           Entrée principale
         </Link>
         <span className="font-mono text-[11px] tracking-[0.18em] text-cyan-300 uppercase">
-          Guided chronology / 08 eras
+          Visite chronologique • 8 ères
         </span>
       </div>
 
@@ -158,7 +158,7 @@ export function GuidedJourney({ chapters }: GuidedJourneyProps) {
                 {chapter.innovationsList.length > 0 && (
                   <div className="mt-6">
                     <p className="font-mono text-[10px] tracking-[0.18em] text-violet-300 uppercase">
-                      Innovations & ruptures
+                      Innovations et ruptures
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {chapter.innovationsList.map((innovation) => (
@@ -208,11 +208,29 @@ export function GuidedJourney({ chapters }: GuidedJourneyProps) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setPaused((value) => !value)}
+                    onClick={() => {
+                      if (atEnd) {
+                        setActiveIndex(0);
+                        setPaused(false);
+                      } else {
+                        setPaused((value) => !value);
+                      }
+                    }}
                     className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-300 text-slate-950"
-                    aria-label={paused ? "Reprendre la lecture" : "Mettre en pause"}
+                    aria-label={
+                      atEnd
+                        ? "Recommencer la lecture automatique"
+                        : paused
+                          ? "Reprendre la lecture"
+                          : "Mettre en pause"
+                    }
+                    aria-pressed={paused}
                   >
-                    {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                    {isPlaying ? (
+                      <Pause className="h-4 w-4" />
+                    ) : (
+                      <Play className="h-4 w-4" />
+                    )}
                   </button>
                   <button
                     type="button"

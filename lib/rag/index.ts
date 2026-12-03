@@ -108,7 +108,7 @@ export async function generateChunkEmbeddings(
         .update({ embedding })
         .eq("id", batch[index].id);
       if (updateError) throw new Error(updateError.message);
-      await supabase
+      const { error: metadataError } = await supabase
         .from("document_chunks")
         .update({
           metadata: {
@@ -119,10 +119,11 @@ export async function generateChunkEmbeddings(
           },
         })
         .eq("id", batch[index].id);
+      if (metadataError) throw new Error(metadataError.message);
     }
   }
 
-  await supabase
+  const { error: documentUpdateError } = await supabase
     .from("documents")
     .update({
       processing_status: "indexed",
@@ -131,6 +132,7 @@ export async function generateChunkEmbeddings(
       embedding_dimension: EMBEDDING_DIMENSION,
     })
     .eq("id", documentId);
+  if (documentUpdateError) throw new Error(documentUpdateError.message);
 
   return chunkRows.length;
 }

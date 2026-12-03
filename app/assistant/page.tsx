@@ -13,7 +13,7 @@ export default function AssistantPage() {
     <div className="relative min-h-screen overflow-hidden bg-[#02050f]">
       <AmbientField />
       <Navbar />
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main id="main-content" className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <DocumentAssistant />
       </main>
     </div>
