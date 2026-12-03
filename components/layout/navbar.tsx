@@ -11,6 +11,7 @@ const navLinks = [
   { href: "/guided", label: "Guided Journey" },
   { href: "/explore", label: "Free Exploration" },
   { href: "/timeline", label: "Timeline" },
+  { href: "/assistant", label: "Assistant IA" },
   { href: "/about", label: "About the Museum" },
 ];
 

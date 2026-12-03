@@ -1,10 +1,11 @@
 export type ExhibitionStatus = "draft" | "published" | "archived";
 
-export type DocumentFileType = "pdf" | "txt";
+export type DocumentFileType = "pdf" | "txt" | "docx";
 
 export type DocumentProcessingStatus =
   | "pending"
   | "uploaded"
+  | "processing"
   | "extracted"
   | "chunked"
   | "indexed"
@@ -192,6 +193,9 @@ export interface Database {
           file_type: DocumentFileType;
           content: string | null;
           processing_status: DocumentProcessingStatus;
+          embedding_provider: string | null;
+          embedding_model: string | null;
+          embedding_dimension: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -205,6 +209,9 @@ export interface Database {
           file_type: DocumentFileType;
           content?: string | null;
           processing_status?: DocumentProcessingStatus;
+          embedding_provider?: string | null;
+          embedding_model?: string | null;
+          embedding_dimension?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -218,6 +225,9 @@ export interface Database {
           file_type?: DocumentFileType;
           content?: string | null;
           processing_status?: DocumentProcessingStatus;
+          embedding_provider?: string | null;
+          embedding_model?: string | null;
+          embedding_dimension?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -276,12 +286,160 @@ export interface Database {
           },
         ];
       };
+      document_analyses: {
+        Row: {
+          id: string;
+          document_id: string;
+          status: "running" | "completed" | "failed";
+          summary: string;
+          result: Record<string, Json>;
+          problem_count: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          status?: "running" | "completed" | "failed";
+          summary?: string;
+          result?: Record<string, Json>;
+          problem_count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          status?: "running" | "completed" | "failed";
+          summary?: string;
+          result?: Record<string, Json>;
+          problem_count?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      document_suggestions: {
+        Row: {
+          id: string;
+          document_id: string;
+          analysis_id: string | null;
+          type: string;
+          severity: "low" | "medium" | "high" | "critical";
+          status: "pending" | "accepted" | "rejected" | "modified";
+          passage: string;
+          explanation: string;
+          justification: string;
+          recommendation: string;
+          original_text: string;
+          proposed_text: string;
+          sources: Json[];
+          page_reference: string | null;
+          decision_note: string | null;
+          decided_by: string | null;
+          decided_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          analysis_id?: string | null;
+          type: string;
+          severity?: "low" | "medium" | "high" | "critical";
+          status?: "pending" | "accepted" | "rejected" | "modified";
+          passage?: string;
+          explanation?: string;
+          justification?: string;
+          recommendation?: string;
+          original_text?: string;
+          proposed_text?: string;
+          sources?: Json[];
+          page_reference?: string | null;
+          decision_note?: string | null;
+          decided_by?: string | null;
+          decided_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          analysis_id?: string | null;
+          type?: string;
+          severity?: "low" | "medium" | "high" | "critical";
+          status?: "pending" | "accepted" | "rejected" | "modified";
+          passage?: string;
+          explanation?: string;
+          justification?: string;
+          recommendation?: string;
+          original_text?: string;
+          proposed_text?: string;
+          sources?: Json[];
+          page_reference?: string | null;
+          decision_note?: string | null;
+          decided_by?: string | null;
+          decided_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      ai_activity: {
+        Row: {
+          id: string;
+          action: string;
+          document_id: string | null;
+          document_title: string | null;
+          status: "running" | "completed" | "failed";
+          details: Record<string, Json>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          action: string;
+          document_id?: string | null;
+          document_title?: string | null;
+          status: "running" | "completed" | "failed";
+          details?: Record<string, Json>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          action?: string;
+          document_id?: string | null;
+          document_title?: string | null;
+          status?: "running" | "completed" | "failed";
+          details?: Record<string, Json>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
       is_museum_admin: {
         Args: Record<string, never>;
         Returns: boolean;
+      };
+      match_document_chunks: {
+        Args: {
+          query_embedding: number[];
+          match_count?: number;
+          match_threshold?: number;
+          filter_exhibition_id?: string | null;
+          filter_document_id?: string | null;
+          embedding_provider?: string;
+          embedding_model?: string;
+        };
+        Returns: {
+          chunk_id: string;
+          document_id: string;
+          document_title: string;
+          content: string;
+          metadata: Record<string, Json>;
+          similarity: number;
+        }[];
       };
     };
     Enums: Record<string, never>;

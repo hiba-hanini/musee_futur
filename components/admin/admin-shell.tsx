@@ -49,6 +49,12 @@ export function AdminShell({
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#030712]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
+            <Link
+              href="/admin/ai"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3.5 text-xs font-medium text-cyan-100 hover:border-cyan-300/60"
+            >
+              AI Intelligence
+            </Link>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/40 bg-violet-500/15 text-violet-200">
               <ShieldCheck className="h-4.5 w-4.5" />
             </div>

@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentAdminUser } from "@/lib/supabase/auth";
 import { getAdminDocuments } from "@/lib/services/documents";
 import { ingestDocumentToStorage } from "@/lib/document-processing/pipeline";
+import { generateChunkEmbeddings } from "@/lib/rag";
+import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 
 export async function GET() {
   const admin = await getCurrentAdminUser();
@@ -36,7 +38,7 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file");
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "Fichier PDF ou TXT manquant." },
+        { error: "Fichier PDF, DOCX ou TXT manquant." },
         { status: 400 }
       );
     }
@@ -48,6 +50,16 @@ export async function POST(request: NextRequest) {
       exhibitionId: String(formData.get("exhibition_id") ?? "").trim() || null,
       artifactId: String(formData.get("artifact_id") ?? "").trim() || null,
     });
+
+    try {
+      await generateChunkEmbeddings(result.documentId);
+    } catch {
+      const supabase = createServiceRoleSupabaseClient();
+      await supabase
+        .from("documents")
+        .update({ processing_status: "failed" })
+        .eq("id", result.documentId);
+    }
 
     return NextResponse.json({ document: result }, { status: 201 });
   } catch (err) {

@@ -9,12 +9,13 @@ export interface RagStageDescriptor {
     | "llm_context_retrieval";
   label: string;
   description: string;
-  status: "planned_next_version";
+  status: "implemented" | "planned_next_version";
 }
 
 export interface SemanticSearchFilters {
   exhibitionId?: string;
   artifactId?: string;
+  documentId?: string;
   topK?: number;
   similarityThreshold?: number;
 }
@@ -26,6 +27,7 @@ export interface RetrievedChunkContext {
   content: string;
   similarity: number;
   metadata: Record<string, Json>;
+  pageReference?: string;
 }
 
 export interface RagQueryContext {

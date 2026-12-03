@@ -9,6 +9,7 @@ const processingLabels: Record<
 > = {
   pending: { label: "En attente", variant: "slate" },
   uploaded: { label: "Archivé (prêt RAG)", variant: "cyan" },
+  processing: { label: "Traitement en cours", variant: "amber" },
   extracted: { label: "Texte extrait", variant: "blue" as "cyan" },
   chunked: { label: "Découpé", variant: "violet" },
   indexed: { label: "Indexé pgvector", variant: "emerald" },

@@ -3,7 +3,7 @@ import { slugify } from "@/lib/utils";
 import type { Json } from "@/types/database";
 
 export const EXHIBITION_STATUSES = ["draft", "published", "archived"] as const;
-export const DOCUMENT_FILE_TYPES = ["pdf", "txt"] as const;
+export const DOCUMENT_FILE_TYPES = ["pdf", "txt", "docx"] as const;
 
 export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/jpeg",
@@ -15,6 +15,7 @@ export const ALLOWED_IMAGE_MIME_TYPES = [
 export const ALLOWED_DOCUMENT_MIME_TYPES = [
   "application/pdf",
   "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ] as const;
 
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 Mo
@@ -149,7 +150,7 @@ export function parseMetadataJson(raw: string): Record<string, Json> {
   return parsed as Record<string, Json>;
 }
 
-export function resolveDocumentFileType(file: File): "pdf" | "txt" {
+export function resolveDocumentFileType(file: File): "pdf" | "txt" | "docx" {
   const lowerName = file.name.toLowerCase();
   if (file.type === "application/pdf" || lowerName.endsWith(".pdf")) {
     return "pdf";
@@ -157,10 +158,16 @@ export function resolveDocumentFileType(file: File): "pdf" | "txt" {
   if (file.type === "text/plain" || lowerName.endsWith(".txt")) {
     return "txt";
   }
-  throw new Error("Format non supporté : seuls les fichiers PDF et TXT sont acceptés.");
+  if (
+    file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+    lowerName.endsWith(".docx")
+  ) {
+    return "docx";
+  }
+  throw new Error("Format non supporté : seuls les fichiers PDF, DOCX et TXT sont acceptés.");
 }
 
-export function validateDocumentFile(file: File): "pdf" | "txt" {
+export function validateDocumentFile(file: File): "pdf" | "txt" | "docx" {
   if (!file || file.size === 0) {
     throw new Error("Veuillez sélectionner un fichier non vide.");
   }

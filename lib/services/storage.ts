@@ -41,13 +41,18 @@ export async function uploadMuseumImage(
 
 export async function uploadMuseumDocumentFile(
   file: File
-): Promise<{ publicUrl: string; storagePath: string; fileType: "pdf" | "txt" }> {
+): Promise<{ publicUrl: string; storagePath: string; fileType: "pdf" | "txt" | "docx" }> {
   const fileType = validateDocumentFile(file);
 
   const supabase = await createServerSupabaseClient();
   const objectPath = buildSafeStoragePath("corpus", file.name, fileType);
   const buffer = Buffer.from(await file.arrayBuffer());
-  const contentType = fileType === "pdf" ? "application/pdf" : "text/plain";
+  const contentType =
+    fileType === "pdf"
+      ? "application/pdf"
+      : fileType === "docx"
+        ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        : "text/plain";
 
   const { error } = await supabase.storage
     .from(DOCUMENTS_BUCKET)

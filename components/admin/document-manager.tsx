@@ -163,7 +163,7 @@ export function DocumentManager({
       >
         <div className="border-b border-white/10 pb-4">
           <h2 className="font-display text-xl font-semibold text-white">
-            Importer un document scientifique ou historique (PDF / TXT)
+            Importer un document scientifique ou historique (PDF / DOCX / TXT)
           </h2>
           <p className="mt-1 text-xs text-slate-400">
             Le fichier est stocké dans le bucket{" "}
@@ -202,17 +202,17 @@ export function DocumentManager({
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-slate-300">
-              Fichier source (.pdf ou .txt, max 20 Mo) *
+              Fichier source (.pdf, .docx ou .txt, max 20 Mo) *
             </label>
             <label className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-cyan-400/45 bg-cyan-400/5 px-3.5 text-xs text-cyan-200 hover:bg-cyan-400/10">
               <UploadCloud className="h-4 w-4 shrink-0" />
               <span className="truncate">
-                {file ? file.name : "Sélectionner un fichier PDF ou TXT"}
+                {file ? file.name : "Sélectionner un fichier PDF, DOCX ou TXT"}
               </span>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.txt,application/pdf,text/plain"
+                accept=".pdf,.txt,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 className="hidden"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />

@@ -148,7 +148,7 @@ CREATE TABLE IF NOT EXISTS public.document_chunks (
   chunk_index INTEGER NOT NULL CHECK (chunk_index >= 0),
   content TEXT NOT NULL CHECK (char_length(trim(content)) > 0),
   metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
-  -- Dimension 1536 standard (compatible OpenAI text-embedding-3-small, etc.)
+  -- Dimension 1536 standard (compatible avec Gemini gemini-embedding-001).
   -- Nullable car la génération des embeddings est réservée à la phase RAG ultérieure.
   embedding VECTOR(1536),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),

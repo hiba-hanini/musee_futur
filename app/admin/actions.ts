@@ -23,6 +23,8 @@ import {
   parseMetadataJson,
 } from "@/lib/services/validators";
 import { ingestDocumentToStorage } from "@/lib/document-processing/pipeline";
+import { generateChunkEmbeddings } from "@/lib/rag";
+import { runAnalysisAgent } from "@/lib/rag/agents";
 import type { ActionResult, ExhibitionStatus } from "@/types/museum";
 
 function revalidateMuseumRoutes(slug?: string, artifactId?: string) {
@@ -324,7 +326,7 @@ export async function uploadDocumentAction(
     if (!(file instanceof File)) {
       return {
         success: false,
-        error: "Veuillez sélectionner un fichier PDF ou TXT à importer.",
+        error: "Veuillez sélectionner un fichier PDF, DOCX ou TXT à importer.",
       };
     }
 
@@ -338,6 +340,28 @@ export async function uploadDocumentAction(
       exhibitionId,
       artifactId,
     });
+
+    try {
+      await generateChunkEmbeddings(result.documentId);
+    } catch (indexError) {
+      const supabase = await createServerSupabaseClient();
+      await supabase
+        .from("documents")
+        .update({ processing_status: "failed" })
+        .eq("id", result.documentId);
+      await supabase.from("ai_activity").insert({
+        action: "Document indexing",
+        document_id: result.documentId,
+        document_title: result.fileUrl.split("/").pop() ?? "Document",
+        status: "failed",
+        details: {
+          error:
+            indexError instanceof Error
+              ? indexError.message
+              : "Échec d'indexation.",
+        },
+      });
+    }
 
     revalidateMuseumRoutes(undefined, artifactId ?? undefined);
     return { success: true, data: result };
@@ -365,6 +389,112 @@ export async function deleteDocumentAction(id: string): Promise<ActionResult> {
         err instanceof Error
           ? err.message
           : "Erreur lors de la suppression du document.",
+    };
+  }
+}
+
+export async function reindexDocumentAction(
+  id: string
+): Promise<ActionResult<{ chunkCount: number }>> {
+  try {
+    await assertAdminSession();
+    const chunkCount = await generateChunkEmbeddings(id);
+    revalidateMuseumRoutes();
+    revalidatePath("/admin/ai");
+    revalidatePath("/admin/ai/knowledge");
+    return { success: true, data: { chunkCount } };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Impossible de réindexer le document.",
+    };
+  }
+}
+
+export async function reindexAllDocumentsAction(): Promise<ActionResult<{ total: number }>> {
+  try {
+    await assertAdminSession();
+    const supabase = await createServerSupabaseClient();
+    const { data: documents, error } = await supabase
+      .from("documents")
+      .select("id")
+      .neq("processing_status", "failed");
+    if (error) throw new Error(error.message);
+
+    let indexed = 0;
+    for (const document of documents ?? []) {
+      await generateChunkEmbeddings(document.id);
+      indexed += 1;
+    }
+    revalidateMuseumRoutes();
+    revalidatePath("/admin/ai");
+    revalidatePath("/admin/ai/knowledge");
+    return { success: true, data: { total: indexed } };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Impossible de réindexer l'intégralité du corpus.",
+    };
+  }
+}
+
+export async function analyzeDocumentAction(
+  id: string
+): Promise<ActionResult<{ analysisId: string; problemCount: number }>> {
+  try {
+    await assertAdminSession();
+    const result = await runAnalysisAgent(id);
+    revalidatePath("/admin/ai");
+    revalidatePath(`/admin/ai/analysis/${id}`);
+    revalidatePath(`/admin/ai/review/${id}`);
+    return { success: true, data: result };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Impossible d'analyser le document.",
+    };
+  }
+}
+
+export async function decideSuggestionAction(
+  suggestionId: string,
+  status: "accepted" | "rejected" | "modified",
+  decisionNote = "",
+  modifiedText?: string
+): Promise<ActionResult> {
+  try {
+    const admin = await assertAdminSession();
+    const supabase = await createServerSupabaseClient();
+    const { error } = await supabase
+      .from("document_suggestions")
+      .update({
+        status,
+        decision_note: decisionNote,
+        decided_by: admin.email,
+        decided_at: new Date().toISOString(),
+        proposed_text: modifiedText ?? undefined,
+      })
+      .eq("id", suggestionId);
+    if (error) throw new Error(error.message);
+    revalidatePath("/admin/ai");
+    revalidatePath("/admin/ai/knowledge");
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Impossible d'enregistrer la décision.",
     };
   }
 }

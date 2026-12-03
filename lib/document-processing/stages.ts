@@ -28,22 +28,22 @@ export const DOCUMENT_PROCESSING_STAGES: readonly DocumentPipelineStage[] = [
     label: "Extraction du texte brut",
     description:
       "Prévu pour la prochaine version : extraction du texte des PDF/TXT et mise à jour de documents.content (statut extracted).",
-    status: "planned_next_version",
+    status: "implemented",
   },
   {
     step: 4,
     id: "chunking",
     label: "Découpage sémantique en chunks",
     description:
-      "Prévu pour la prochaine version : segmentation avec chevauchement (overlap) et métadonnées contextuelles.",
-    status: "planned_next_version",
+      "Segmentation avec chevauchement (overlap) et métadonnées contextuelles.",
+    status: "implemented",
   },
   {
     step: 5,
     id: "chunk_persistence",
     label: "Stockage des chunks dans PostgreSQL",
     description:
-      "Prévu pour la prochaine version : insertion dans public.document_chunks (statut chunked) avant vectorisation pgvector.",
-    status: "planned_next_version",
+      "Insertion dans public.document_chunks (statut chunked) avant vectorisation pgvector.",
+    status: "implemented",
   },
 ] as const;
