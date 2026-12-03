@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="baseBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#020510"/>
+      <stop offset="50%" stop-color="#070d1f"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="beamGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="780" fill="url(#baseBg)"/>
+  <rect width="1200" height="780" fill="url(#grid)"/>
+  <rect width="1200" height="780" fill="url(#bgGlow)"/>
+  <g opacity="0.5">
+    <circle cx="190" cy="140" r="1.5" fill="#e2e8f0"/>
+    <circle cx="1010" cy="180" r="2" fill="#c084fc"/>
+    <circle cx="940" cy="610" r="1.5" fill="#e2e8f0"/>
+    <circle cx="240" cy="630" r="2" fill="#22d3ee"/>
+    <circle cx="840" cy="115" r="1.2" fill="#e2e8f0"/>
+    <circle cx="330" cy="195" r="1.4" fill="#c084fc"/>
+  </g>
+  
+        <g>
+          <path d="M360,360 C360,265 840,265 840,360 C840,465 720,495 600,455 C480,495 360,465 360,360 Z" fill="url(#glassGrad)" stroke="#c084fc" stroke-width="2.2"/>
+          <path d="M405,365 C435,315 765,315 795,365" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+          <circle cx="505" cy="375" r="30" fill="#c084fc" fill-opacity="0.2" stroke="#c084fc"/>
+          <circle cx="695" cy="375" r="30" fill="#22d3ee" fill-opacity="0.2" stroke="#22d3ee"/>
+        </g>
+  <rect x="28" y="28" width="1144" height="724" rx="20" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+</svg>

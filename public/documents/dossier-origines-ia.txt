@@ -1,0 +1,25 @@
+====================================================================
+MUSÉE DU FUTUR — DOSSIER CURATORIAL (ARCHIVE SPÉCULATIVE FICTIVE)
+Exposition : Les origines de l'intelligence artificielle
+====================================================================
+
+Avertissement : Ce document constitue un texte de fiction spéculative
+conçu pour le prototype documentaire du Musée du Futur.
+
+1. Introduction curatorial
+--------------------------
+Bien avant les grands modèles de langage contemporains, l'imaginaire
+scientifique a exploré des voies alternatives vers la cognition artificielle :
+calculateurs optiques à lentilles de quartz, matrices synaptiques gravées
+dans le cristal et langages symboliques poétiques.
+
+2. Axes de l'exposition
+-----------------------
+- Axe I : Le calcul analogique lumineux (Perceptron Optique Mark-IV)
+- Axe II : La matérialisation de la mémoire (Matrice Synaptique en Cristal)
+- Axe III : L'alignement sémantique et l'ambiguïté (Codex Symbolique)
+
+3. Pistes pour l'indexation RAG ultérieure
+------------------------------------------
+Ce document est destiné à être découpé en segments sémantiques dans la
+table `document_chunks` puis vectorisé via pgvector lors de la phase 2.

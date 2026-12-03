@@ -1,0 +1,343 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { assertAdminSession } from "@/lib/supabase/auth";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  createExhibition,
+  deleteExhibition,
+  updateExhibition,
+  updateExhibitionStatus,
+} from "@/lib/services/exhibitions";
+import {
+  createArtifact,
+  deleteArtifact,
+  updateArtifact,
+} from "@/lib/services/artifacts";
+import { deleteDocumentRecord } from "@/lib/services/documents";
+import { uploadMuseumImage } from "@/lib/services/storage";
+import {
+  artifactSchema,
+  exhibitionSchema,
+  parseMetadataJson,
+} from "@/lib/services/validators";
+import { ingestDocumentToStorage } from "@/lib/document-processing/pipeline";
+import type { ActionResult, ExhibitionStatus } from "@/types/museum";
+
+function revalidateMuseumRoutes(slug?: string, artifactId?: string) {
+  revalidatePath("/");
+  revalidatePath("/exhibitions");
+  revalidatePath("/admin");
+  if (slug) {
+    revalidatePath(`/exhibitions/${slug}`);
+  }
+  if (artifactId) {
+    revalidatePath(`/artifacts/${artifactId}`);
+  }
+}
+
+export async function signOutAdminAction() {
+  const supabase = await createServerSupabaseClient();
+  await supabase.auth.signOut();
+  redirect("/admin/login");
+}
+
+export async function createExhibitionAction(
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+
+    const imageFile = formData.get("cover_image_file");
+    let coverImageUrl = String(formData.get("cover_image_url") ?? "").trim();
+
+    if (imageFile instanceof File && imageFile.size > 0) {
+      coverImageUrl = await uploadMuseumImage(imageFile, "exhibitions");
+    }
+
+    const parsed = exhibitionSchema.parse({
+      title: formData.get("title"),
+      slug: formData.get("slug") ?? "",
+      description: formData.get("description"),
+      cover_image_url: coverImageUrl,
+      category: formData.get("category"),
+      status: formData.get("status") ?? "draft",
+    });
+
+    const created = await createExhibition({
+      title: parsed.title,
+      slug: parsed.slug || undefined,
+      description: parsed.description,
+      cover_image_url: parsed.cover_image_url,
+      category: parsed.category,
+      status: parsed.status,
+    });
+
+    revalidateMuseumRoutes(created.slug);
+    return { success: true, data: created };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la création de l'exposition.",
+    };
+  }
+}
+
+export async function updateExhibitionAction(
+  id: string,
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+
+    const imageFile = formData.get("cover_image_file");
+    let coverImageUrl = String(formData.get("cover_image_url") ?? "").trim();
+
+    if (imageFile instanceof File && imageFile.size > 0) {
+      coverImageUrl = await uploadMuseumImage(imageFile, "exhibitions");
+    }
+
+    const parsed = exhibitionSchema.parse({
+      title: formData.get("title"),
+      slug: formData.get("slug") ?? "",
+      description: formData.get("description"),
+      cover_image_url: coverImageUrl,
+      category: formData.get("category"),
+      status: formData.get("status") ?? "draft",
+    });
+
+    const updated = await updateExhibition(id, {
+      title: parsed.title,
+      slug: parsed.slug || undefined,
+      description: parsed.description,
+      cover_image_url: parsed.cover_image_url,
+      category: parsed.category,
+      status: parsed.status,
+    });
+
+    revalidateMuseumRoutes(updated.slug);
+    return { success: true, data: updated };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la modification de l'exposition.",
+    };
+  }
+}
+
+export async function toggleExhibitionStatusAction(
+  id: string,
+  status: ExhibitionStatus
+): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+    const updated = await updateExhibitionStatus(id, status);
+    revalidateMuseumRoutes(updated.slug);
+    return { success: true, data: updated };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Impossible de modifier le statut de l'exposition.",
+    };
+  }
+}
+
+export async function deleteExhibitionAction(id: string): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+    await deleteExhibition(id);
+    revalidateMuseumRoutes();
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la suppression de l'exposition.",
+    };
+  }
+}
+
+export async function createArtifactAction(
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+
+    const imageFile = formData.get("image_file");
+    let imageUrl = String(formData.get("image_url") ?? "").trim();
+
+    if (imageFile instanceof File && imageFile.size > 0) {
+      imageUrl = await uploadMuseumImage(imageFile, "artifacts");
+    }
+
+    const metadata = parseMetadataJson(
+      String(formData.get("metadata") ?? "{}")
+    );
+
+    const parsed = artifactSchema.parse({
+      exhibition_id: formData.get("exhibition_id"),
+      title: formData.get("title"),
+      description: formData.get("description"),
+      category: formData.get("category"),
+      historical_period: formData.get("historical_period"),
+      image_url: imageUrl,
+      metadata,
+    });
+
+    const created = await createArtifact({
+      exhibition_id: parsed.exhibition_id,
+      title: parsed.title,
+      description: parsed.description,
+      category: parsed.category,
+      historical_period: parsed.historical_period,
+      image_url: parsed.image_url,
+      metadata,
+    });
+
+    revalidateMuseumRoutes(undefined, created.id);
+    return { success: true, data: created };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la création de l'œuvre.",
+    };
+  }
+}
+
+export async function updateArtifactAction(
+  id: string,
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+
+    const imageFile = formData.get("image_file");
+    let imageUrl = String(formData.get("image_url") ?? "").trim();
+
+    if (imageFile instanceof File && imageFile.size > 0) {
+      imageUrl = await uploadMuseumImage(imageFile, "artifacts");
+    }
+
+    const metadata = parseMetadataJson(
+      String(formData.get("metadata") ?? "{}")
+    );
+
+    const parsed = artifactSchema.parse({
+      exhibition_id: formData.get("exhibition_id"),
+      title: formData.get("title"),
+      description: formData.get("description"),
+      category: formData.get("category"),
+      historical_period: formData.get("historical_period"),
+      image_url: imageUrl,
+      metadata,
+    });
+
+    const updated = await updateArtifact(id, {
+      exhibition_id: parsed.exhibition_id,
+      title: parsed.title,
+      description: parsed.description,
+      category: parsed.category,
+      historical_period: parsed.historical_period,
+      image_url: parsed.image_url,
+      metadata,
+    });
+
+    revalidateMuseumRoutes(undefined, updated.id);
+    return { success: true, data: updated };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la modification de l'œuvre.",
+    };
+  }
+}
+
+export async function deleteArtifactAction(id: string): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+    await deleteArtifact(id);
+    revalidateMuseumRoutes(undefined, id);
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la suppression de l'œuvre.",
+    };
+  }
+}
+
+export async function uploadDocumentAction(
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+
+    const file = formData.get("file");
+    if (!(file instanceof File)) {
+      return {
+        success: false,
+        error: "Veuillez sélectionner un fichier PDF ou TXT à importer.",
+      };
+    }
+
+    const exhibitionId = String(formData.get("exhibition_id") ?? "").trim() || null;
+    const artifactId = String(formData.get("artifact_id") ?? "").trim() || null;
+
+    const result = await ingestDocumentToStorage({
+      file,
+      title: String(formData.get("title") ?? ""),
+      description: String(formData.get("description") ?? ""),
+      exhibitionId,
+      artifactId,
+    });
+
+    revalidateMuseumRoutes(undefined, artifactId ?? undefined);
+    return { success: true, data: result };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de l'import du document.",
+    };
+  }
+}
+
+export async function deleteDocumentAction(id: string): Promise<ActionResult> {
+  try {
+    await assertAdminSession();
+    await deleteDocumentRecord(id);
+    revalidateMuseumRoutes();
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la suppression du document.",
+    };
+  }
+}

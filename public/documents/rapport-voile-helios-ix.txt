@@ -1,0 +1,15 @@
+====================================================================
+RAPPORT D'INGÉNIERIE PROSPECTIVE — VOILE SOLAIRE HÉLIOS-IX
+Corpus fictif du Musée du Futur | Indice de conservation : S-204
+====================================================================
+
+Objet (spéculation scientifique) :
+Évaluation théorique d'une membrane de propulsion photonique en graphène
+multicouche dopé au nitrure de bore, conçue pour des missions automatisées
+vers la ceinture de Kuiper et le nuage d'Oort.
+
+Caractéristiques fictives :
+- Épaisseur nominale : 4 nm
+- Réflectivité spectrale moyenne : 99,4 %
+- Géométrie de déploiement : pliage Miura-ori à tension centrifuge
+- Poussée spécifique : continue sous flux solaire ou faisceau laser orbital

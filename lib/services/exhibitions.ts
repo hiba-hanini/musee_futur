@@ -1,0 +1,280 @@
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { slugify } from "@/lib/utils";
+import type {
+  Exhibition,
+  ExhibitionDetail,
+  ExhibitionInsert,
+  ExhibitionStatus,
+  ExhibitionUpdate,
+  ExhibitionWithCounts,
+} from "@/types/museum";
+
+export interface ExhibitionFilterOptions {
+  query?: string;
+  category?: string;
+}
+
+export async function getPublishedExhibitions(
+  filters: ExhibitionFilterOptions = {}
+): Promise<ExhibitionWithCounts[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  const supabase = await createServerSupabaseClient();
+  let dbQuery = supabase
+    .from("exhibitions")
+    .select("*, artifacts(count), documents(count)")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (filters.category && filters.category !== "all") {
+    dbQuery = dbQuery.eq("category", filters.category);
+  }
+
+  if (filters.query && filters.query.trim().length > 0) {
+    dbQuery = dbQuery.ilike("title", `%${filters.query.trim()}%`);
+  }
+
+  const { data, error } = await dbQuery;
+  if (error) {
+    throw new Error(`Impossible de charger les expositions : ${error.message}`);
+  }
+
+  return (data ?? []).map((row) => {
+    const artifactsCount = Array.isArray(row.artifacts)
+      ? (row.artifacts[0]?.count ?? 0)
+      : 0;
+    const documentsCount = Array.isArray(row.documents)
+      ? (row.documents[0]?.count ?? 0)
+      : 0;
+    return {
+      id: row.id,
+      title: row.title,
+      slug: row.slug,
+      description: row.description,
+      cover_image_url: row.cover_image_url,
+      category: row.category,
+      status: row.status,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      artifact_count: artifactsCount,
+      document_count: documentsCount,
+    };
+  });
+}
+
+export async function getPublishedExhibitionCategories(): Promise<string[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("exhibitions")
+    .select("category")
+    .eq("status", "published")
+    .order("category", { ascending: true });
+
+  if (error) {
+    throw new Error(`Impossible de charger les catégories : ${error.message}`);
+  }
+
+  const unique = new Set((data ?? []).map((item) => item.category));
+  return Array.from(unique);
+}
+
+export async function getPublishedExhibitionBySlug(
+  slug: string
+): Promise<ExhibitionDetail | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const supabase = await createServerSupabaseClient();
+  const { data: exhibition, error } = await supabase
+    .from("exhibitions")
+    .select("*")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Erreur lors du chargement de l'exposition : ${error.message}`);
+  }
+  if (!exhibition) return null;
+
+  const [artifactsRes, directDocsRes] = await Promise.all([
+    supabase
+      .from("artifacts")
+      .select("*")
+      .eq("exhibition_id", exhibition.id)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("documents")
+      .select("*")
+      .eq("exhibition_id", exhibition.id)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  if (artifactsRes.error) {
+    throw new Error(`Erreur œuvres : ${artifactsRes.error.message}`);
+  }
+  if (directDocsRes.error) {
+    throw new Error(`Erreur documents : ${directDocsRes.error.message}`);
+  }
+
+  const artifacts = artifactsRes.data ?? [];
+  const artifactIds = artifacts.map((a) => a.id);
+
+  let artifactDocs = directDocsRes.data ?? [];
+  if (artifactIds.length > 0) {
+    const { data: linkedArtifactDocs, error: linkedError } = await supabase
+      .from("documents")
+      .select("*")
+      .in("artifact_id", artifactIds)
+      .order("created_at", { ascending: false });
+
+    if (linkedError) {
+      throw new Error(`Erreur documents liés : ${linkedError.message}`);
+    }
+
+    const seen = new Set(artifactDocs.map((d) => d.id));
+    for (const doc of linkedArtifactDocs ?? []) {
+      if (!seen.has(doc.id)) {
+        artifactDocs = [...artifactDocs, doc];
+      }
+    }
+  }
+
+  return {
+    ...exhibition,
+    artifacts,
+    documents: artifactDocs,
+  };
+}
+
+export async function getAdminExhibitions(): Promise<ExhibitionWithCounts[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("exhibitions")
+    .select("*, artifacts(count), documents(count)")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(`Impossible de charger les expositions admin : ${error.message}`);
+  }
+
+  return (data ?? []).map((row) => {
+    const artifactsCount = Array.isArray(row.artifacts)
+      ? (row.artifacts[0]?.count ?? 0)
+      : 0;
+    const documentsCount = Array.isArray(row.documents)
+      ? (row.documents[0]?.count ?? 0)
+      : 0;
+    return {
+      id: row.id,
+      title: row.title,
+      slug: row.slug,
+      description: row.description,
+      cover_image_url: row.cover_image_url,
+      category: row.category,
+      status: row.status,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      artifact_count: artifactsCount,
+      document_count: documentsCount,
+    };
+  });
+}
+
+export async function generateUniqueExhibitionSlug(
+  titleOrSlug: string,
+  excludeId?: string
+): Promise<string> {
+  const baseSlug = slugify(titleOrSlug) || `exposition-${Date.now()}`;
+  const supabase = await createServerSupabaseClient();
+
+  let candidate = baseSlug;
+  let suffix = 2;
+
+  while (true) {
+    let query = supabase
+      .from("exhibitions")
+      .select("id")
+      .eq("slug", candidate);
+    if (excludeId) {
+      query = query.neq("id", excludeId);
+    }
+    const { data } = await query.maybeSingle();
+    if (!data) {
+      return candidate;
+    }
+    candidate = `${baseSlug}-${suffix}`;
+    suffix += 1;
+  }
+}
+
+export async function createExhibition(
+  input: Omit<ExhibitionInsert, "slug"> & { slug?: string }
+): Promise<Exhibition> {
+  const supabase = await createServerSupabaseClient();
+  const slug = await generateUniqueExhibitionSlug(input.slug || input.title);
+
+  const { data, error } = await supabase
+    .from("exhibitions")
+    .insert({
+      title: input.title,
+      slug,
+      description: input.description,
+      cover_image_url: input.cover_image_url,
+      category: input.category,
+      status: input.status ?? "draft",
+    })
+    .select("*")
+    .single();
+
+  if (error) {
+    throw new Error(`Impossible de créer l'exposition : ${error.message}`);
+  }
+  return data;
+}
+
+export async function updateExhibition(
+  id: string,
+  input: ExhibitionUpdate
+): Promise<Exhibition> {
+  const supabase = await createServerSupabaseClient();
+
+  const payload: ExhibitionUpdate = { ...input };
+  if (input.slug) {
+    payload.slug = await generateUniqueExhibitionSlug(input.slug, id);
+  } else if (input.title && input.slug === "") {
+    payload.slug = await generateUniqueExhibitionSlug(input.title, id);
+  }
+
+  const { data, error } = await supabase
+    .from("exhibitions")
+    .update(payload)
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    throw new Error(`Impossible de mettre à jour l'exposition : ${error.message}`);
+  }
+  return data;
+}
+
+export async function updateExhibitionStatus(
+  id: string,
+  status: ExhibitionStatus
+): Promise<Exhibition> {
+  return updateExhibition(id, { status });
+}
+
+export async function deleteExhibition(id: string): Promise<void> {
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase.from("exhibitions").delete().eq("id", id);
+
+  if (error) {
+    throw new Error(`Impossible de supprimer l'exposition : ${error.message}`);
+  }
+}

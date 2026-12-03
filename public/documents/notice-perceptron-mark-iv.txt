@@ -1,0 +1,15 @@
+====================================================================
+NOTICE TECHNIQUE SPÉCULATIVE — PERCEPTRON OPTIQUE MARK-IV
+Corpus fictif du Musée du Futur | Indice de conservation : A-014
+====================================================================
+
+Résumé technique (fiction) :
+Le Perceptron Optique Mark-IV repose sur une matrice de 512 lentilles
+biconvexes en quartz synthétique ajustées par des vérins en laiton.
+Chaque faisceau lumineux incident traverse un masque de transparence
+variable jouant le rôle de poids synaptique analogique.
+
+Paramètres optiques fictifs :
+- Longueur d'onde nominale : 488 nm (cyan cohérent)
+- Résolution d'entrée : 32 x 32 photodiodes au sélénium
+- Latence d'inférence : temps de vol photonique (~4,2 ns)
