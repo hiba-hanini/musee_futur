@@ -15,7 +15,7 @@ export const metadata = {
 export default async function AdminPage() {
   if (!isSupabaseConfigured()) {
     return (
-      <div className="min-h-screen px-4 py-12">
+      <div className="min-h-screen bg-[#F6F6F6] px-4 py-12">
         <SupabaseSetupBanner />
       </div>
     );

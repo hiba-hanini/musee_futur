@@ -115,17 +115,17 @@ export function KnowledgeManager({ documents, exhibitions }: KnowledgeManagerPro
           const dropped = event.dataTransfer.files[0];
           if (dropped) setFile(dropped);
         }}
-        className={`rounded-2xl border border-dashed p-6 transition-colors ${
-          dragging ? "border-cyan-300 bg-cyan-400/10" : "border-white/12 bg-white/[0.018]"
+        className={`border border-dashed p-6 transition-colors ${
+          dragging ? "border-[#007A7C] bg-[#EEF7F7]" : "border-[#C6C6C6] bg-white"
         }`}
       >
         <div className="flex flex-col items-center text-center">
-          <UploadCloud className="h-7 w-7 text-cyan-300" />
-          <p className="mt-3 font-display text-sm font-semibold text-white">
+          <UploadCloud className="h-7 w-7 text-[#007A7C]" />
+          <p className="font-display mt-3 text-lg font-medium text-black">
             Importer dans le corpus
           </p>
-          <p className="mt-1 text-xs text-slate-500">PDF, DOCX ou TXT jusqu&apos;à 20 Mo</p>
-          <label className="mt-4 cursor-pointer rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-xs text-cyan-100">
+          <p className="mt-1 text-xs text-[#5A5A5A]">PDF, DOCX ou TXT jusqu&apos;à 20 Mo</p>
+          <label className="font-louvre-label mt-4 cursor-pointer rounded-full border border-[#007A7C] bg-[#EEF7F7] px-5 py-2 text-[11px] font-semibold tracking-wider text-[#005F61] uppercase hover:bg-[#007A7C] hover:text-white">
             Choisir un fichier
             <input
               type="file"
@@ -135,19 +135,19 @@ export function KnowledgeManager({ documents, exhibitions }: KnowledgeManagerPro
             />
           </label>
           {file && (
-            <div className="mt-4 flex items-center gap-3 rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2">
-              <FileText className="h-4 w-4 text-violet-300" />
+            <div className="mt-4 flex items-center gap-3 border border-[#E5E5E5] bg-[#F6F6F6] px-4 py-2">
+              <FileText className="h-4 w-4 text-[#007A7C]" />
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 placeholder={file.name}
-                className="min-w-52 bg-transparent text-xs text-white outline-none"
+                className="min-w-52 bg-transparent text-xs text-black outline-none"
               />
               <button
                 type="button"
                 onClick={() => void upload()}
                 disabled={pending}
-                className="rounded-lg bg-cyan-300 px-3 py-1.5 text-[10px] font-bold text-slate-950"
+                className="font-louvre-label cursor-pointer rounded-full bg-black px-4 py-1.5 text-[10px] font-semibold tracking-wider text-white uppercase hover:bg-[#007A7C]"
               >
                 Indexer
               </button>
@@ -157,7 +157,7 @@ export function KnowledgeManager({ documents, exhibitions }: KnowledgeManagerPro
       </section>
 
       {feedback && (
-        <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/[0.07] px-4 py-3 text-xs text-cyan-100">
+        <div className="border border-[#007A7C]/35 bg-[#EEF7F7] px-4 py-3 text-xs text-[#005F61]">
           {feedback}
         </div>
       )}
@@ -167,70 +167,106 @@ export function KnowledgeManager({ documents, exhibitions }: KnowledgeManagerPro
           type="button"
           onClick={() => void reindexAll()}
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-2.5 text-xs text-violet-100 disabled:opacity-50"
+          className="font-louvre-label inline-flex cursor-pointer items-center gap-2 rounded-full border border-black bg-white px-5 py-2.5 text-[11px] font-semibold tracking-wider text-black uppercase transition-colors hover:bg-black hover:text-white disabled:opacity-50"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Réindexer tout avec Gemini
         </button>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-950/55 p-4 sm:flex-row">
-        <div className="flex flex-1 items-center gap-2 rounded-xl border border-white/8 bg-white/[0.025] px-3">
-          <Search className="h-4 w-4 text-slate-500" />
+      <div className="flex flex-col gap-3 border border-[#E5E5E5] bg-white p-4 sm:flex-row">
+        <div className="flex flex-1 items-center gap-2 border border-[#C6C6C6] bg-white px-3">
+          <Search className="h-4 w-4 text-[#5A5A5A]" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Rechercher un document"
-            className="h-10 flex-1 bg-transparent text-xs text-white outline-none"
+            className="h-10 flex-1 bg-transparent text-xs text-[#1A1A1A] outline-none placeholder:text-[#707070]"
           />
         </div>
-        <select value={status} onChange={(event) => setStatus(event.target.value)} className="h-10 rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-slate-300">
+        <select
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+          className="h-10 border border-[#C6C6C6] bg-white px-3 text-xs text-[#1A1A1A]"
+        >
           <option value="all">Tous les statuts</option>
           <option value="uploaded">Uploaded</option>
           <option value="processing">Processing</option>
           <option value="indexed">Indexed</option>
           <option value="failed">Failed</option>
         </select>
-        <select value={exhibitionId} onChange={(event) => setExhibitionId(event.target.value)} className="h-10 max-w-64 rounded-xl border border-white/10 bg-slate-950 px-3 text-xs text-slate-300">
+        <select
+          value={exhibitionId}
+          onChange={(event) => setExhibitionId(event.target.value)}
+          className="h-10 max-w-64 border border-[#C6C6C6] bg-white px-3 text-xs text-[#1A1A1A]"
+        >
           <option value="all">Toutes les expositions</option>
           {exhibitions.map((exhibition) => (
-            <option key={exhibition.id} value={exhibition.id}>{exhibition.title}</option>
+            <option key={exhibition.id} value={exhibition.id}>
+              {exhibition.title}
+            </option>
           ))}
         </select>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-white/10">
+      <div className="overflow-hidden border border-[#E5E5E5] bg-white">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-500">Aucun document correspondant.</div>
+          <div className="p-10 text-center text-xs text-[#5A5A5A]">
+            Aucun document correspondant.
+          </div>
         ) : (
           filtered.map((document) => (
-            <div key={document.id} className="flex flex-col gap-4 border-b border-white/8 p-4 last:border-0 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              key={document.id}
+              className="flex flex-col gap-4 border-b border-[#E5E5E5] p-4 last:border-0 sm:flex-row sm:items-center sm:justify-between"
+            >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 shrink-0 text-cyan-300" />
-                  <p className="truncate text-sm font-medium text-white">{document.title}</p>
+                  <FileText className="h-4 w-4 shrink-0 text-[#007A7C]" />
+                  <p className="truncate text-sm font-medium text-black">
+                    {document.title}
+                  </p>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  {document.exhibition?.title ?? "Corpus général"} · {formatDateFr(document.created_at)}
+                <p className="mt-1 text-[11px] text-[#5A5A5A]">
+                  {document.exhibition?.title ?? "Corpus général"} ·{" "}
+                  {formatDateFr(document.created_at)}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`rounded-full border px-2.5 py-1 font-mono text-[9px] uppercase ${
-                  document.processing_status === "indexed"
-                    ? "border-emerald-400/30 text-emerald-300"
-                    : document.processing_status === "failed"
-                      ? "border-rose-400/30 text-rose-300"
-                      : "border-cyan-400/30 text-cyan-300"
-                }`}>
+                <span
+                  className={`font-louvre-label rounded-full border px-2.5 py-1 text-[9px] font-semibold uppercase ${
+                    document.processing_status === "indexed"
+                      ? "border-[#007A7C]/40 bg-[#EEF7F7] text-[#005F61]"
+                      : document.processing_status === "failed"
+                        ? "border-[#9B2226]/35 bg-[#FBEAEA] text-[#9B2226]"
+                        : "border-[#C5A059]/60 bg-[#FAF4E6] text-[#7A5610]"
+                  }`}
+                >
                   {document.processing_status}
                 </span>
-                <button type="button" onClick={() => void reindex(document.id)} disabled={pending} title="Réindexer" className="rounded-lg border border-white/10 p-2 text-slate-400 hover:text-cyan-200">
+                <button
+                  type="button"
+                  onClick={() => void reindex(document.id)}
+                  disabled={pending}
+                  title="Réindexer"
+                  className="cursor-pointer border border-[#C6C6C6] p-2 text-[#5A5A5A] hover:border-black hover:text-black"
+                >
                   <RefreshCw className="h-3.5 w-3.5" />
                 </button>
-                <Link href={`/admin/ai/analysis/${document.id}`} title="Analyser" className="rounded-lg border border-violet-400/20 p-2 text-violet-300 hover:border-violet-300/40">
+                <Link
+                  href={`/admin/ai/analysis/${document.id}`}
+                  title="Analyser"
+                  className="border border-[#007A7C]/40 bg-[#EEF7F7] p-2 text-[#007A7C] hover:border-[#007A7C]"
+                >
                   <BrainCircuit className="h-3.5 w-3.5" />
                 </Link>
-                <button type="button" onClick={() => void remove(document.id, document.title)} disabled={pending} title="Supprimer" className="rounded-lg border border-white/10 p-2 text-slate-400 hover:border-rose-400/30 hover:text-rose-300">
+                <button
+                  type="button"
+                  onClick={() => void remove(document.id, document.title)}
+                  disabled={pending}
+                  title="Supprimer"
+                  className="cursor-pointer border border-[#C6C6C6] p-2 text-[#5A5A5A] hover:border-[#9B2226] hover:bg-[#FBEAEA] hover:text-[#9B2226]"
+                >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>

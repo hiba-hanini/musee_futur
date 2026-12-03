@@ -4,13 +4,13 @@ import { cn } from "@/lib/utils";
 type BadgeVariant = "cyan" | "violet" | "blue" | "emerald" | "amber" | "rose" | "slate";
 
 const variantClasses: Record<BadgeVariant, string> = {
-  cyan: "bg-cyan-400/10 text-cyan-200 border-cyan-400/30",
-  violet: "bg-violet-400/10 text-violet-200 border-violet-400/30",
-  blue: "bg-blue-400/10 text-blue-200 border-blue-400/30",
-  emerald: "bg-emerald-400/10 text-emerald-200 border-emerald-400/30",
-  amber: "bg-amber-400/10 text-amber-200 border-amber-400/30",
-  rose: "bg-rose-400/10 text-rose-200 border-rose-400/30",
-  slate: "bg-white/[0.06] text-slate-300 border-white/15",
+  cyan: "bg-[#EEF7F7] text-[#005F61] border-[#007A7C]/30",
+  violet: "bg-[#FAF4E6] text-[#7A5610] border-[#C5A059]/45",
+  blue: "bg-[#F6F6F6] text-[#1A1A1A] border-[#C6C6C6]",
+  emerald: "bg-[#EEF7F7] text-[#005F61] border-[#007A7C]/40",
+  amber: "bg-[#FAF4E6] text-[#7A5610] border-[#C5A059]/50",
+  rose: "bg-[#FBEAEA] text-[#9B2226] border-[#9B2226]/35",
+  slate: "bg-[#F6F6F6] text-[#5A5A5A] border-[#E5E5E5]",
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -25,7 +25,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase",
+        "font-louvre-label inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[10px] font-semibold tracking-[0.12em] uppercase",
         variantClasses[variant],
         className
       )}

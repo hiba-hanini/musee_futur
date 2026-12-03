@@ -38,7 +38,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#02050f]">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-white">
       <AmbientField />
       <Navbar />
 
@@ -50,7 +50,7 @@ export default async function HomePage() {
         )}
 
         {loadError && (
-          <div className="mx-auto mt-6 max-w-4xl rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-200">
+          <div className="mx-auto mt-6 max-w-4xl border border-[#9B2226]/35 bg-[#FBEAEA] p-4 text-xs text-[#9B2226]">
             {loadError}
           </div>
         )}

@@ -30,7 +30,13 @@ export function ReviewActions({
     );
     setPending(false);
     if (result.success) {
-      setDone(status === "rejected" ? "Refusée" : status === "modified" ? "Modifiée" : "Acceptée");
+      setDone(
+        status === "rejected"
+          ? "Refusée"
+          : status === "modified"
+            ? "Modifiée"
+            : "Acceptée"
+      );
     } else {
       setDone(result.error ?? "Décision impossible.");
     }
@@ -43,33 +49,52 @@ export function ReviewActions({
           value={text}
           onChange={(event) => setText(event.target.value)}
           rows={5}
-          className="w-full resize-y rounded-xl border border-cyan-400/25 bg-slate-950/80 p-3 text-xs leading-6 text-slate-200 outline-none"
+          className="w-full resize-y border border-[#C6C6C6] bg-white p-3 text-xs leading-6 text-[#1A1A1A] outline-none focus:border-black"
         />
       )}
       <input
         value={note}
         onChange={(event) => setNote(event.target.value)}
         placeholder="Note de décision optionnelle"
-        className="h-9 w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 text-xs text-slate-200 outline-none"
+        className="h-9 w-full border border-[#C6C6C6] bg-white px-3 text-xs text-[#1A1A1A] outline-none placeholder:text-[#707070] focus:border-black"
       />
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => void decide("accepted")} disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-bold text-slate-950">
+        <button
+          type="button"
+          onClick={() => void decide("accepted")}
+          disabled={pending}
+          className="font-louvre-label inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#007A7C] px-4 py-2 text-[10px] font-semibold tracking-wider text-white uppercase hover:bg-[#005F61]"
+        >
           <Check className="h-3 w-3" /> Accepter
         </button>
-        <button type="button" onClick={() => void decide("rejected")} disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/30 px-3 py-2 text-[10px] text-rose-200">
+        <button
+          type="button"
+          onClick={() => void decide("rejected")}
+          disabled={pending}
+          className="font-louvre-label inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#9B2226]/35 bg-[#FBEAEA] px-4 py-2 text-[10px] font-semibold tracking-wider text-[#9B2226] uppercase hover:bg-[#9B2226] hover:text-white"
+        >
           <X className="h-3 w-3" /> Refuser
         </button>
         {editing ? (
-          <button type="button" onClick={() => void decide("modified")} disabled={pending} className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-300 px-3 py-2 text-[10px] font-bold text-slate-950">
+          <button
+            type="button"
+            onClick={() => void decide("modified")}
+            disabled={pending}
+            className="font-louvre-label inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-black px-4 py-2 text-[10px] font-semibold tracking-wider text-white uppercase hover:bg-[#007A7C]"
+          >
             <Pencil className="h-3 w-3" /> Valider la modification
           </button>
         ) : (
-          <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 px-3 py-2 text-[10px] text-cyan-200">
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="font-louvre-label inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-black bg-white px-4 py-2 text-[10px] font-semibold tracking-wider text-black uppercase hover:bg-black hover:text-white"
+          >
             <Pencil className="h-3 w-3" /> Modifier
           </button>
         )}
       </div>
-      {done && <p className="text-[10px] text-slate-400">{done}</p>}
+      {done && <p className="text-[11px] font-medium text-[#007A7C]">{done}</p>}
     </div>
   );
 }

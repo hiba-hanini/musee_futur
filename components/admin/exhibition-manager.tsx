@@ -199,18 +199,18 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
     <div className="space-y-8">
       <form
         onSubmit={handleSubmit}
-        className="glass-panel rounded-2xl p-6 space-y-5"
+        className="space-y-5 border border-[#E5E5E5] bg-white p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4">
           <div>
-            <h2 className="font-display text-xl font-semibold text-white">
+            <h2 className="font-display text-2xl font-normal text-black">
               {editing
                 ? `Modifier : ${editing.title}`
                 : "Créer une nouvelle exposition"}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#5A5A5A]">
               Enregistrement direct dans la table{" "}
-              <code className="font-mono text-cyan-300">public.exhibitions</code>.
+              <code className="font-mono text-[#007A7C]">public.exhibitions</code>.
             </p>
           </div>
           {editing && (
@@ -222,10 +222,10 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
 
         {feedback && (
           <div
-            className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs ${
+            className={`flex items-center gap-2 border px-4 py-3 text-xs ${
               feedback.type === "success"
-                ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
-                : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                ? "border-[#007A7C]/35 bg-[#EEF7F7] text-[#005F61]"
+                : "border-[#9B2226]/35 bg-[#FBEAEA] text-[#9B2226]"
             }`}
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -235,7 +235,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Titre de l&apos;exposition *
             </label>
             <Input
@@ -252,7 +252,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Slug URL (auto-généré si vide)
             </label>
             <Input
@@ -263,7 +263,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Catégorie *
             </label>
             <Input
@@ -275,7 +275,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Statut de publication
             </label>
             <Select
@@ -289,7 +289,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               URL de l&apos;image de couverture *
             </label>
             <Input
@@ -301,10 +301,10 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Ou téléverser une couverture (Supabase Storage)
             </label>
-            <label className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-cyan-400/40 bg-cyan-400/5 px-3.5 text-xs text-cyan-200 hover:bg-cyan-400/10">
+            <label className="flex h-10 cursor-pointer items-center gap-2 border border-dashed border-[#007A7C] bg-[#EEF7F7] px-3.5 text-xs text-[#005F61] hover:bg-[#E1F1F1]">
               <Upload className="h-4 w-4 shrink-0" />
               <span className="truncate">
                 {coverFile
@@ -324,7 +324,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
 
         <div className="grid gap-4 md:grid-cols-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Zone d&apos;Exploration Libre
             </label>
             <Select
@@ -340,7 +340,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Année début (2006–2046)
             </label>
             <Input
@@ -353,7 +353,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Année fin (2006–2046)
             </label>
             <Input
@@ -366,7 +366,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Nature du contenu
             </label>
             <Select
@@ -379,7 +379,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Position carte X (5–95%)
             </label>
             <Input
@@ -392,7 +392,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Position carte Y (5–95%)
             </label>
             <Input
@@ -406,7 +406,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-slate-300">
+          <label className="text-xs font-medium text-[#333333]">
             Description curatoriale *
           </label>
           <Textarea
@@ -432,12 +432,12 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
 
       {/* Liste des expositions */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold text-white">
+        <h3 className="font-display text-2xl font-normal text-black">
           Expositions enregistrées ({exhibitions.length})
         </h3>
 
         {exhibitions.length === 0 ? (
-          <div className="glass-panel rounded-2xl p-8 text-center text-sm text-slate-400">
+          <div className="border border-[#E5E5E5] bg-white p-8 text-center text-sm text-[#5A5A5A]">
             Aucune exposition dans la base pour le moment.
           </div>
         ) : (
@@ -447,13 +447,13 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
               return (
                 <div
                   key={expo.id}
-                  className="glass-panel flex flex-col justify-between gap-4 rounded-2xl p-5 md:flex-row md:items-center"
+                  className="flex flex-col justify-between gap-4 border border-[#E5E5E5] bg-white p-5 transition-colors hover:border-black md:flex-row md:items-center"
                 >
                   <div className="flex items-start gap-4">
                     <img
                       src={expo.cover_image_url}
                       alt={expo.title}
-                      className="h-20 w-28 shrink-0 rounded-xl border border-white/10 object-cover"
+                      className="h-20 w-28 shrink-0 border border-[#E5E5E5] object-cover"
                     />
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -461,20 +461,20 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
                           {statusInfo.label}
                         </Badge>
                         <Badge variant="cyan">{expo.category}</Badge>
-                        <span className="font-mono text-[11px] text-slate-400">
+                        <span className="font-mono text-[11px] text-[#5A5A5A]">
                           {expo.artifact_count} œuvre
                           {expo.artifact_count > 1 ? "s" : ""} •{" "}
                           {expo.document_count} doc
                           {expo.document_count > 1 ? "s" : ""}
                         </span>
                       </div>
-                      <h4 className="font-display text-base font-semibold text-white">
+                      <h4 className="font-display text-lg font-medium text-black">
                         {expo.title}
                       </h4>
-                      <p className="line-clamp-2 max-w-2xl text-xs text-slate-400">
+                      <p className="line-clamp-2 max-w-2xl text-xs text-[#5A5A5A]">
                         {expo.description}
                       </p>
-                      <p className="font-mono text-[11px] text-slate-500">
+                      <p className="font-mono text-[11px] text-[#707070]">
                         /{expo.slug} • Créée le {formatDateFr(expo.created_at)}
                       </p>
                     </div>
@@ -484,7 +484,7 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
                     {expo.status === "published" && (
                       <Link
                         href={`/exhibitions/${expo.slug}`}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-3 text-xs text-slate-200 hover:border-cyan-400/40"
+                        className="font-louvre-label inline-flex h-8 items-center gap-1 rounded-full border border-[#C6C6C6] bg-white px-3.5 text-[11px] font-semibold text-[#1A1A1A] hover:border-black"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         Voir

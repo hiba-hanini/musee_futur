@@ -52,19 +52,19 @@ export default async function ExhibitionsPage({
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-white">
       <Navbar />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-200">
+          <div className="font-louvre-label inline-flex items-center gap-2 rounded-full border border-[#007A7C]/35 bg-[#EEF7F7] px-3.5 py-1 text-[10px] font-semibold tracking-[0.14em] text-[#005F61] uppercase">
             <Compass className="h-3.5 w-3.5" />
             <span>Catalogue curatorial</span>
           </div>
-          <h1 className="font-display text-4xl font-bold text-white sm:text-5xl">
+          <h1 className="font-display text-4xl font-normal text-black sm:text-5xl">
             Expositions du Musée
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+          <p className="max-w-2xl text-sm leading-relaxed text-[#5A5A5A] sm:text-base">
             Explorez les galeries publiées en temps réel depuis PostgreSQL.
             Utilisez la recherche par titre ou filtrez par discipline pour
             accéder aux œuvres et archives documentaires.
@@ -74,13 +74,17 @@ export default async function ExhibitionsPage({
         {!configured && <SupabaseSetupBanner />}
 
         {errorMsg && (
-          <div className="mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 text-sm text-rose-200">
+          <div className="mt-6 border border-[#9B2226]/35 bg-[#FBEAEA] p-5 text-sm text-[#9B2226]">
             {errorMsg}
           </div>
         )}
 
         <div className="mt-8">
-          <Suspense fallback={<div className="glass-panel h-20 rounded-2xl" />}>
+          <Suspense
+            fallback={
+              <div className="h-20 border border-[#E5E5E5] bg-[#F6F6F6]" />
+            }
+          >
             <ExhibitionFilters
               categories={categories}
               initialQuery={query}
@@ -89,7 +93,7 @@ export default async function ExhibitionsPage({
           </Suspense>
         </div>
 
-        <div className="mt-6 flex items-center justify-between text-xs text-slate-400">
+        <div className="mt-6 flex items-center justify-between text-xs text-[#5A5A5A]">
           <span>
             {exhibitions.length} exposition{exhibitions.length > 1 ? "s" : ""}{" "}
             trouvée{exhibitions.length > 1 ? "s" : ""}
@@ -97,7 +101,7 @@ export default async function ExhibitionsPage({
           {(query || category !== "all") && (
             <Link
               href="/exhibitions"
-              className="text-cyan-300 hover:text-cyan-200"
+              className="font-louvre-label text-[11px] font-semibold tracking-wider text-[#007A7C] uppercase hover:text-black"
             >
               Réinitialiser les filtres
             </Link>
@@ -113,11 +117,11 @@ export default async function ExhibitionsPage({
             ))}
           </div>
         ) : (
-          <div className="glass-panel mt-8 rounded-2xl p-12 text-center">
-            <p className="font-display text-lg font-medium text-white">
+          <div className="mt-8 border border-[#E5E5E5] bg-[#F6F6F6] p-12 text-center">
+            <p className="font-display text-2xl font-normal text-black">
               Aucune exposition ne correspond à votre recherche
             </p>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-[#5A5A5A]">
               Essayez un autre mot-clé ou réinitialisez le filtre de catégorie.
             </p>
           </div>

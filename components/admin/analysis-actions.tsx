@@ -28,12 +28,16 @@ export function RunAnalysisButton({ documentId }: { documentId: string }) {
         type="button"
         onClick={() => void run()}
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-xl bg-cyan-300 px-4 py-2.5 text-xs font-bold text-slate-950 disabled:opacity-50"
+        className="font-louvre-label inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#007A7C] px-5 py-2.5 text-[11px] font-semibold tracking-wider text-white uppercase transition-colors hover:bg-[#005F61] disabled:opacity-50"
       >
-        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <BrainCircuit className="h-4 w-4" />}
+        {pending ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <BrainCircuit className="h-4 w-4" />
+        )}
         Lancer l&apos;analyse profonde
       </button>
-      {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
+      {error && <p className="mt-2 text-xs text-[#9B2226]">{error}</p>}
     </div>
   );
 }

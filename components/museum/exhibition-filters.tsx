@@ -55,17 +55,17 @@ export function ExhibitionFilters({
   }, [query, initialQuery, initialCategory, updateUrl]);
 
   return (
-    <div className="glass-panel rounded-2xl p-5">
+    <div className="rounded-none border border-[#E5E5E5] bg-[#F6F6F6] p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1 lg:max-w-md">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5A5A5A]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Rechercher une exposition par titre..."
             aria-label="Rechercher une exposition par titre"
-            className="h-11 w-full rounded-xl border border-white/12 bg-slate-950/75 pr-10 pl-10 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
+            className="h-11 w-full rounded-none border border-[#C6C6C6] bg-white pr-10 pl-10 text-sm text-[#1A1A1A] placeholder:text-[#707070] focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
           />
           {query && (
             <button
@@ -75,7 +75,7 @@ export function ExhibitionFilters({
                 updateUrl("", initialCategory);
               }}
               aria-label="Effacer la recherche"
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-white"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-[#5A5A5A] hover:text-black"
             >
               <X className="h-4 w-4" />
             </button>
@@ -87,10 +87,10 @@ export function ExhibitionFilters({
             type="button"
             onClick={() => updateUrl(query, "all")}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer",
+              "font-louvre-label cursor-pointer rounded-full border px-4 py-1.5 text-[11px] font-semibold tracking-wider uppercase transition-colors",
               initialCategory === "all"
-                ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-200 shadow-[0_0_20px_-6px_rgba(34,211,238,0.6)]"
-                : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
+                ? "border-black bg-black text-white"
+                : "border-[#C6C6C6] bg-white text-[#333333] hover:border-black hover:text-black"
             )}
           >
             Toutes
@@ -101,17 +101,17 @@ export function ExhibitionFilters({
               type="button"
               onClick={() => updateUrl(query, cat)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                "font-louvre-label cursor-pointer rounded-full border px-4 py-1.5 text-[11px] font-semibold tracking-wider uppercase transition-colors",
                 initialCategory === cat
-                  ? "border-violet-400/50 bg-violet-400/15 text-violet-200 shadow-[0_0_20px_-6px_rgba(168,85,247,0.6)]"
-                  : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
+                  ? "border-[#007A7C] bg-[#007A7C] text-white"
+                  : "border-[#C6C6C6] bg-white text-[#333333] hover:border-black hover:text-black"
               )}
             >
               {cat}
             </button>
           ))}
           {isPending && (
-            <span className="ml-1 font-mono text-[11px] text-cyan-300">
+            <span className="font-louvre-label ml-1 text-[10px] font-semibold tracking-wider text-[#007A7C] uppercase">
               Filtrage...
             </span>
           )}

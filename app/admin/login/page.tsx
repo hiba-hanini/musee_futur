@@ -54,29 +54,29 @@ function AdminLoginForm() {
   }
 
   return (
-    <div className="glass-panel w-full max-w-md rounded-3xl p-8 shadow-[0_30px_80px_-20px_rgba(34,211,238,0.25)]">
+    <div className="w-full max-w-md border border-[#E5E5E5] border-t-4 border-t-black bg-white p-8 shadow-sm">
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-violet-400/40 bg-violet-500/15 text-violet-200">
+        <div className="flex h-11 w-11 items-center justify-center border border-[#E5E5E5] bg-[#F6F6F6] text-[#007A7C]">
           <ShieldCheck className="h-5 w-5" />
         </div>
         <div>
-          <p className="font-mono text-[11px] tracking-widest text-cyan-300 uppercase">
+          <p className="font-louvre-label text-[10px] font-semibold tracking-[0.2em] text-[#007A7C] uppercase">
             Console Curatoriale
           </p>
-          <h1 className="font-display text-2xl font-bold text-white">
+          <h1 className="font-display text-2xl font-medium text-black">
             Accès Administrateur
           </h1>
         </div>
       </div>
 
-      <p className="mt-4 text-sm leading-relaxed text-slate-400">
+      <p className="mt-4 text-sm leading-relaxed text-[#5A5A5A]">
         Connectez-vous avec votre compte conservateur configuré dans{" "}
-        <span className="text-slate-200">Supabase Auth</span> pour gérer les
-        expositions, les œuvres et les archives documentaires.
+        <span className="font-medium text-black">Supabase Auth</span> pour gérer
+        les expositions, les œuvres et les archives documentaires.
       </p>
 
       {error && (
-        <div className="mt-5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+        <div className="mt-5 border border-[#9B2226]/35 bg-[#FBEAEA] px-4 py-3 text-xs text-[#9B2226]">
           {error}
         </div>
       )}
@@ -85,7 +85,7 @@ function AdminLoginForm() {
         <div className="space-y-1.5">
           <label
             htmlFor="admin-email"
-            className="text-xs font-medium text-slate-300"
+            className="font-louvre-label text-[11px] font-semibold tracking-wider text-[#333333] uppercase"
           >
             Adresse email
           </label>
@@ -103,7 +103,7 @@ function AdminLoginForm() {
         <div className="space-y-1.5">
           <label
             htmlFor="admin-password"
-            className="text-xs font-medium text-slate-300"
+            className="font-louvre-label text-[11px] font-semibold tracking-wider text-[#333333] uppercase"
           >
             Mot de passe
           </label>
@@ -129,16 +129,16 @@ function AdminLoginForm() {
         </Button>
       </form>
 
-      <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5 text-xs text-slate-400">
+      <div className="mt-6 flex items-center justify-between border-t border-[#E5E5E5] pt-5 text-xs text-[#5A5A5A]">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-300"
+          className="font-louvre-label inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-black uppercase hover:text-[#007A7C]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Retour au musée
         </Link>
-        <span className="inline-flex items-center gap-1 text-slate-500">
-          <Compass className="h-3.5 w-3.5" />
+        <span className="inline-flex items-center gap-1 text-[#707070]">
+          <Compass className="h-3.5 w-3.5 text-[#007A7C]" />
           Supabase Auth
         </span>
       </div>
@@ -148,11 +148,12 @@ function AdminLoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="museum-grid-bg pointer-events-none absolute inset-0 opacity-50" />
-      <div className="pointer-events-none absolute top-1/3 left-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/15 blur-3xl" />
+    <div className="relative flex min-h-screen items-center justify-center bg-[#F6F6F6] px-4 py-12">
+      <div className="museum-grid-bg pointer-events-none absolute inset-0 opacity-60" />
       <div className="relative z-10 w-full max-w-md">
-        <React.Suspense fallback={<div className="glass-panel h-96 rounded-3xl" />}>
+        <React.Suspense
+          fallback={<div className="h-96 border border-[#E5E5E5] bg-white" />}
+        >
           <AdminLoginForm />
         </React.Suspense>
       </div>

@@ -62,36 +62,36 @@ export default async function ArtifactDetailPage({
   );
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-white">
       <Navbar />
 
       <main className="flex-1">
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5A5A5A]">
             <Link
               href={`/exhibitions/${artifact.exhibition.slug}`}
-              className="inline-flex items-center gap-1.5 font-medium text-cyan-300 transition-colors hover:text-cyan-200"
+              className="font-louvre-label inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#007A7C] uppercase transition-colors hover:text-black"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {artifact.exhibition.title}
             </Link>
             <span>/</span>
-            <span className="text-slate-300">{artifact.title}</span>
+            <span className="text-[#1A1A1A]">{artifact.title}</span>
           </div>
 
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <div className="glass-panel sticky top-24 overflow-hidden rounded-3xl p-2">
+              <div className="sticky top-24 overflow-hidden border border-[#E5E5E5] bg-white p-2">
                 <img
                   src={artifact.image_url}
                   alt={artifact.title}
-                  className="aspect-[4/3] w-full rounded-2xl object-cover"
+                  className="aspect-[4/3] w-full object-cover"
                 />
-                <div className="flex items-center justify-between px-4 py-3 text-xs text-slate-400">
+                <div className="flex items-center justify-between px-3 py-3 text-xs text-[#5A5A5A]">
                   <span className="font-mono">
                     ID #{artifact.id.slice(0, 8)}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-cyan-300">
+                  <span className="font-louvre-label inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#7A5610] uppercase">
                     <Sparkles className="h-3.5 w-3.5" />
                     Archive spéculative du Musée
                   </span>
@@ -106,63 +106,63 @@ export default async function ArtifactDetailPage({
                   <Badge variant="cyan">{artifact.historical_period}</Badge>
                 </div>
 
-                <h1 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
+                <h1 className="font-display text-4xl font-normal text-black sm:text-5xl">
                   {artifact.title}
                 </h1>
 
-                <p className="text-base leading-relaxed text-slate-300">
+                <p className="text-base leading-relaxed text-[#333333]">
                   {artifact.description}
                 </p>
               </div>
 
               {/* Cartel principal */}
-              <div className="glass-panel rounded-2xl p-6">
-                <h2 className="font-display flex items-center gap-2 text-base font-semibold text-white">
-                  <Info className="h-4 w-4 text-cyan-300" />
+              <div className="border border-[#E5E5E5] bg-white p-6">
+                <h2 className="font-display flex items-center gap-2 text-xl font-medium text-black">
+                  <Info className="h-4 w-4 text-[#007A7C]" />
                   Cartel d&apos;identification
                 </h2>
 
                 <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-xl border border-white/8 bg-slate-950/60 p-3.5">
-                    <dt className="flex items-center gap-1.5 text-[11px] text-slate-400 uppercase">
-                      <Compass className="h-3.5 w-3.5 text-cyan-300" />
+                  <div className="border border-[#E5E5E5] bg-[#F6F6F6] p-3.5">
+                    <dt className="font-louvre-label flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#5A5A5A] uppercase">
+                      <Compass className="h-3.5 w-3.5 text-[#007A7C]" />
                       Exposition associée
                     </dt>
-                    <dd className="mt-1 text-sm font-medium">
+                    <dd className="mt-1.5 text-sm font-medium">
                       <Link
                         href={`/exhibitions/${artifact.exhibition.slug}`}
-                        className="text-cyan-200 underline decoration-cyan-400/40 underline-offset-4 hover:text-cyan-100"
+                        className="text-[#007A7C] underline decoration-[#007A7C]/40 underline-offset-4 hover:text-black"
                       >
                         {artifact.exhibition.title}
                       </Link>
                     </dd>
                   </div>
 
-                  <div className="rounded-xl border border-white/8 bg-slate-950/60 p-3.5">
-                    <dt className="flex items-center gap-1.5 text-[11px] text-slate-400 uppercase">
-                      <Clock className="h-3.5 w-3.5 text-violet-300" />
+                  <div className="border border-[#E5E5E5] bg-[#F6F6F6] p-3.5">
+                    <dt className="font-louvre-label flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#5A5A5A] uppercase">
+                      <Clock className="h-3.5 w-3.5 text-[#7A5610]" />
                       Période / Horizon
                     </dt>
-                    <dd className="mt-1 text-sm font-medium text-white">
+                    <dd className="mt-1.5 text-sm font-medium text-black">
                       {artifact.historical_period}
                     </dd>
                   </div>
 
-                  <div className="rounded-xl border border-white/8 bg-slate-950/60 p-3.5">
-                    <dt className="text-[11px] text-slate-400 uppercase">
+                  <div className="border border-[#E5E5E5] bg-[#F6F6F6] p-3.5">
+                    <dt className="font-louvre-label text-[10px] font-semibold tracking-wider text-[#5A5A5A] uppercase">
                       Catégorie
                     </dt>
-                    <dd className="mt-1 text-sm font-medium text-white">
+                    <dd className="mt-1.5 text-sm font-medium text-black">
                       {artifact.category}
                     </dd>
                   </div>
 
-                  <div className="rounded-xl border border-white/8 bg-slate-950/60 p-3.5">
-                    <dt className="flex items-center gap-1.5 text-[11px] text-slate-400 uppercase">
-                      <Calendar className="h-3.5 w-3.5 text-blue-300" />
+                  <div className="border border-[#E5E5E5] bg-[#F6F6F6] p-3.5">
+                    <dt className="font-louvre-label flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#5A5A5A] uppercase">
+                      <Calendar className="h-3.5 w-3.5 text-[#007A7C]" />
                       Enregistrement
                     </dt>
-                    <dd className="mt-1 text-sm font-medium text-white">
+                    <dd className="mt-1.5 text-sm font-medium text-black">
                       {formatDateFr(artifact.created_at)}
                     </dd>
                   </div>
@@ -171,20 +171,20 @@ export default async function ArtifactDetailPage({
 
               {/* Informations complémentaires (JSONB) */}
               {metadataEntries.length > 0 && (
-                <div className="glass-panel rounded-2xl p-6">
-                  <h2 className="font-display text-base font-semibold text-white">
+                <div className="border border-[#E5E5E5] bg-white p-6">
+                  <h2 className="font-display text-xl font-medium text-black">
                     Informations complémentaires
                   </h2>
-                  <dl className="mt-4 divide-y divide-white/8">
+                  <dl className="mt-4 divide-y divide-[#E5E5E5]">
                     {metadataEntries.map(([key, value]) => (
                       <div
                         key={key}
                         className="flex flex-col justify-between gap-1 py-3 sm:flex-row sm:items-center sm:gap-4"
                       >
-                        <dt className="font-mono text-xs text-slate-400 capitalize">
+                        <dt className="font-mono text-xs text-[#5A5A5A] capitalize">
                           {formatMetadataKey(key)}
                         </dt>
-                        <dd className="text-sm font-medium text-slate-100 sm:text-right">
+                        <dd className="text-sm font-medium text-[#1A1A1A] sm:text-right">
                           {formatMetadataValue(value)}
                         </dd>
                       </div>
@@ -197,7 +197,7 @@ export default async function ArtifactDetailPage({
         </section>
 
         {artifact.documents.length > 0 && (
-          <section className="border-t border-white/8 bg-[#050a18]/60 py-14">
+          <section className="border-t border-[#E5E5E5] bg-[#F6F6F6] py-14">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <DocumentList
                 documents={artifact.documents}

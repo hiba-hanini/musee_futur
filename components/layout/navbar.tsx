@@ -20,23 +20,23 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/8 bg-[#02050f]/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/40 bg-cyan-400/10 text-cyan-300 transition-transform duration-300 group-hover:scale-105">
+    <header className="sticky top-0 z-40 border-b border-[#222222] bg-black text-white">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="group flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center border border-[#333333] bg-[#1A1A1A] text-[#FFDB7D] transition-colors group-hover:border-[#007A7C]">
             <Compass className="h-4 w-4" />
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-xs font-bold tracking-[0.22em] text-white uppercase sm:text-sm">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-display text-lg font-medium tracking-[0.14em] text-white uppercase sm:text-xl">
               MUSEUM
             </span>
-            <span className="font-mono text-[11px] text-cyan-300/80">
+            <span className="font-louvre-label text-[10px] font-medium tracking-[0.18em] text-[#FFDB7D] uppercase">
               2006–2046
             </span>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {navLinks.map((item) => {
             const isActive =
               item.href === "/"
@@ -48,10 +48,10 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-colors",
+                  "font-louvre-label relative py-5 text-[11px] font-medium tracking-[0.14em] uppercase transition-colors",
                   isActive
-                    ? "bg-white/10 text-cyan-200 border border-cyan-400/30"
-                    : "text-slate-400 hover:bg-white/[0.05] hover:text-white"
+                    ? "text-white after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-[#007A7C]"
+                    : "text-[#C6C6C6] hover:text-white"
                 )}
               >
                 {item.label}
@@ -60,12 +60,12 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:border-violet-400/40 hover:text-white"
+            className="font-louvre-label inline-flex items-center gap-1.5 rounded-full bg-[#007A7C] px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[#005F61]"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-violet-300" />
+            <ShieldCheck className="h-3.5 w-3.5" />
             Admin
           </Link>
         </div>
@@ -74,15 +74,15 @@ export function Navbar() {
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Ouvrir le menu de navigation"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-200 md:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center border border-[#333333] bg-[#1A1A1A] text-white lg:hidden"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-white/10 bg-[#030712]/95 px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-1.5">
+        <div className="border-t border-[#222222] bg-black px-4 py-4 lg:hidden">
+          <div className="flex flex-col gap-1">
             {navLinks.map((item) => {
               const isActive =
                 item.href === "/"
@@ -94,10 +94,10 @@ export function Navbar() {
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "rounded-xl px-3.5 py-2.5 text-sm font-medium",
+                    "font-louvre-label border-l-2 px-3.5 py-2.5 text-xs font-medium tracking-[0.12em] uppercase transition-colors",
                     isActive
-                      ? "bg-cyan-400/15 text-cyan-200 border border-cyan-400/30"
-                      : "text-slate-300 hover:bg-white/5"
+                      ? "border-[#007A7C] bg-[#1A1A1A] text-white"
+                      : "border-transparent text-[#C6C6C6] hover:bg-[#1A1A1A] hover:text-white"
                   )}
                 >
                   {item.label}
@@ -107,7 +107,7 @@ export function Navbar() {
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-2.5 text-xs font-medium text-violet-200"
+              className="font-louvre-label mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-[#007A7C] px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-white uppercase hover:bg-[#005F61]"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               Espace Administrateur

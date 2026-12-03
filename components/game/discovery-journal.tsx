@@ -31,11 +31,11 @@ export function DiscoveryJournalDrawer({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-full border border-violet-400/35 bg-violet-500/15 px-3.5 py-1.5 text-xs font-medium text-violet-100 backdrop-blur-md transition-all hover:border-cyan-400/50 hover:bg-cyan-400/15 cursor-pointer"
+        className="font-louvre-label inline-flex cursor-pointer items-center gap-2 rounded-full border border-black bg-black px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition-colors hover:border-[#007A7C] hover:bg-[#007A7C]"
       >
-        <BookOpen className="h-3.5 w-3.5 text-cyan-300" />
+        <BookOpen className="h-3.5 w-3.5 text-[#FFDB7D]" />
         <span>Journal</span>
-        <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] text-cyan-200">
+        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-black">
           {entries.length}
         </span>
       </button>
@@ -46,7 +46,7 @@ export function DiscoveryJournalDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex justify-end bg-black/70"
             onClick={() => setOpen(false)}
           >
             <motion.aside
@@ -55,16 +55,16 @@ export function DiscoveryJournalDrawer({
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 280, damping: 30 }}
               onClick={(e) => e.stopPropagation()}
-              className="flex h-full w-full max-w-md flex-col border-l border-white/12 bg-[#040918]/95 p-6 text-slate-100 shadow-2xl"
+              className="flex h-full w-full max-w-md flex-col border-l border-[#E5E5E5] bg-white text-[#1A1A1A] shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center justify-between border-b border-[#222222] bg-black px-6 py-5 text-white">
                 <div className="flex items-center gap-2.5">
-                  <Award className="h-5 w-5 text-cyan-300" />
+                  <Award className="h-5 w-5 text-[#FFDB7D]" />
                   <div>
-                    <h2 className="font-display text-lg font-semibold text-white">
+                    <h2 className="font-display text-xl font-medium text-white">
                       Journal de Découverte
                     </h2>
-                    <p className="font-mono text-[11px] text-slate-400">
+                    <p className="font-louvre-label text-[10px] tracking-[0.14em] text-[#C6C6C6] uppercase">
                       Cartes de connaissance collectées
                     </p>
                   </div>
@@ -73,49 +73,61 @@ export function DiscoveryJournalDrawer({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Fermer le journal"
-                  className="rounded-lg border border-white/10 p-1.5 text-slate-400 hover:text-white cursor-pointer"
+                  className="cursor-pointer border border-[#333333] p-1.5 text-[#C6C6C6] hover:border-white hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Progression */}
-              <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-300">Progression d&apos;exploration</span>
-                  <span className="font-mono font-semibold text-cyan-300">
-                    {progressPct}%
-                  </span>
-                </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-900">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 transition-all duration-500"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-                <div className="mt-3 grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
-                  <div className="rounded-lg bg-slate-950/70 p-2">
-                    <p className="text-cyan-300">
-                      {zoneCount}/{totalZones}
-                    </p>
-                    <p className="text-slate-500">Zones</p>
+              <div className="p-6 pb-0">
+                <div className="border border-[#E5E5E5] bg-[#F6F6F6] p-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-louvre-label text-[11px] font-semibold tracking-wider text-[#333333] uppercase">
+                      Progression d&apos;exploration
+                    </span>
+                    <span className="font-louvre-label font-bold text-[#007A7C]">
+                      {progressPct}%
+                    </span>
                   </div>
-                  <div className="rounded-lg bg-slate-950/70 p-2">
-                    <p className="text-violet-300">
-                      {artifactCount}/{totalArtifacts}
-                    </p>
-                    <p className="text-slate-500">Cartes</p>
+                  <div className="mt-2.5 h-2 overflow-hidden bg-[#E5E5E5]">
+                    <div
+                      className="h-full bg-[#007A7C] transition-all duration-500"
+                      style={{ width: `${progressPct}%` }}
+                    />
                   </div>
-                  <div className="rounded-lg bg-slate-950/70 p-2">
-                    <p className="text-blue-300">{docCount}</p>
-                    <p className="text-slate-500">Archives</p>
+                  <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+                    <div className="border border-[#E5E5E5] bg-white p-2">
+                      <p className="font-display text-lg font-medium text-black">
+                        {zoneCount}/{totalZones}
+                      </p>
+                      <p className="font-louvre-label text-[9px] tracking-wider text-[#5A5A5A] uppercase">
+                        Zones
+                      </p>
+                    </div>
+                    <div className="border border-[#E5E5E5] bg-white p-2">
+                      <p className="font-display text-lg font-medium text-[#007A7C]">
+                        {artifactCount}/{totalArtifacts}
+                      </p>
+                      <p className="font-louvre-label text-[9px] tracking-wider text-[#5A5A5A] uppercase">
+                        Cartes
+                      </p>
+                    </div>
+                    <div className="border border-[#E5E5E5] bg-white p-2">
+                      <p className="font-display text-lg font-medium text-black">
+                        {docCount}
+                      </p>
+                      <p className="font-louvre-label text-[9px] tracking-wider text-[#5A5A5A] uppercase">
+                        Archives
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5 flex-1 space-y-2.5 overflow-y-auto pr-1">
+              <div className="mt-5 flex-1 space-y-2.5 overflow-y-auto px-6 pb-4">
                 {entries.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-white/12 p-8 text-center text-xs leading-relaxed text-slate-400">
+                  <div className="border border-dashed border-[#C6C6C6] bg-[#F6F6F6] p-8 text-center text-xs leading-relaxed text-[#5A5A5A]">
                     Explorez les zones du musée, inspectez les artefacts et
                     ouvrez les archives pour débloquer vos premières cartes de
                     connaissance.
@@ -124,24 +136,24 @@ export function DiscoveryJournalDrawer({
                   entries.map((entry) => (
                     <div
                       key={`${entry.type}-${entry.id}`}
-                      className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5"
+                      className="border border-[#E5E5E5] bg-[#F6F6F6] p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-cyan-300 uppercase">
+                        <span className="font-louvre-label inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#007A7C] uppercase">
                           {entry.type === "zone" && <Compass className="h-3 w-3" />}
                           {entry.type === "artifact" && <Sparkles className="h-3 w-3" />}
                           {entry.type === "document" && <FileText className="h-3 w-3" />}
                           {entry.type === "era" && <Award className="h-3 w-3" />}
                           {entry.type}
                         </span>
-                        <span className="font-mono text-[10px] text-slate-500">
+                        <span className="font-louvre-label text-[9px] tracking-wider text-[#5A5A5A] uppercase">
                           Débloquée
                         </span>
                       </div>
-                      <p className="font-display mt-1 text-sm font-medium text-white">
+                      <p className="font-display mt-1 text-base font-medium text-black">
                         {entry.title}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-xs text-[#5A5A5A]">
                         {entry.subtitle}
                       </p>
                     </div>
@@ -150,14 +162,16 @@ export function DiscoveryJournalDrawer({
               </div>
 
               {entries.length > 0 && (
-                <button
-                  type="button"
-                  onClick={resetJournal}
-                  className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 py-2 text-xs text-slate-400 hover:border-rose-400/40 hover:text-rose-200 cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Réinitialiser le journal
-                </button>
+                <div className="border-t border-[#E5E5E5] p-6 pt-4">
+                  <button
+                    type="button"
+                    onClick={resetJournal}
+                    className="font-louvre-label inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#C6C6C6] py-2.5 text-[11px] font-semibold tracking-wider text-[#333333] uppercase transition-colors hover:border-[#9B2226] hover:bg-[#FBEAEA] hover:text-[#9B2226]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Réinitialiser le journal
+                  </button>
+                </div>
               )}
             </motion.aside>
           </motion.div>

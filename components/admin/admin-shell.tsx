@@ -45,24 +45,24 @@ export function AdminShell({
   ).length;
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#030712]/85 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#F6F6F6] text-[#1A1A1A]">
+      <header className="sticky top-0 z-40 border-b border-[#222222] bg-black text-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/admin/ai"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3.5 text-xs font-medium text-cyan-100 hover:border-cyan-300/60"
+              className="font-louvre-label inline-flex h-9 items-center gap-1.5 rounded-full bg-[#007A7C] px-4 text-[11px] font-semibold tracking-wider text-white uppercase transition-colors hover:bg-[#005F61]"
             >
               AI Intelligence
             </Link>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/40 bg-violet-500/15 text-violet-200">
+            <div className="flex h-9 w-9 items-center justify-center border border-[#333333] bg-[#1A1A1A] text-[#FFDB7D]">
               <ShieldCheck className="h-4.5 w-4.5" />
             </div>
             <div>
-              <p className="font-display text-sm font-semibold text-white">
+              <p className="font-display text-base font-medium text-white">
                 Administration • Musée du Futur
               </p>
-              <p className="font-mono text-[11px] text-cyan-300/80">
+              <p className="font-mono text-[11px] text-[#C6C6C6]">
                 {adminEmail}
               </p>
             </div>
@@ -71,13 +71,18 @@ export function AdminShell({
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/12 bg-white/5 px-3.5 text-xs font-medium text-slate-200 hover:border-cyan-400/40"
+              className="font-louvre-label inline-flex h-9 items-center gap-1.5 rounded-full border border-[#444444] px-4 text-[11px] font-semibold tracking-wider text-white uppercase transition-colors hover:border-white"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Voir le musée
             </Link>
             <form action={signOutAdminAction}>
-              <Button type="submit" variant="ghost" size="sm">
+              <Button
+                type="submit"
+                variant="ghost"
+                size="sm"
+                className="text-[#C6C6C6] hover:bg-[#1A1A1A] hover:text-white"
+              >
                 <LogOut className="h-3.5 w-3.5" />
                 Déconnexion
               </Button>
@@ -89,48 +94,54 @@ export function AdminShell({
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {/* KPIs */}
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="glass-panel rounded-2xl p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Expositions</span>
-              <Compass className="h-4 w-4 text-cyan-300" />
+          <div className="border border-[#E5E5E5] bg-white p-6">
+            <div className="flex items-center justify-between text-xs text-[#5A5A5A]">
+              <span className="font-louvre-label text-[10px] font-semibold tracking-wider uppercase">
+                Expositions
+              </span>
+              <Compass className="h-4 w-4 text-[#007A7C]" />
             </div>
-            <p className="font-display mt-2 text-3xl font-bold text-white">
+            <p className="font-display mt-2 text-4xl font-normal text-black">
               {exhibitions.length}
             </p>
-            <p className="mt-1 text-xs text-emerald-300">
+            <p className="mt-1 text-xs font-medium text-[#007A7C]">
               {publishedCount} publiée{publishedCount > 1 ? "s" : ""}
             </p>
           </div>
 
-          <div className="glass-panel rounded-2xl p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Œuvres archivées</span>
-              <Shapes className="h-4 w-4 text-violet-300" />
+          <div className="border border-[#E5E5E5] bg-white p-6">
+            <div className="flex items-center justify-between text-xs text-[#5A5A5A]">
+              <span className="font-louvre-label text-[10px] font-semibold tracking-wider uppercase">
+                Œuvres archivées
+              </span>
+              <Shapes className="h-4 w-4 text-[#7A5610]" />
             </div>
-            <p className="font-display mt-2 text-3xl font-bold text-white">
+            <p className="font-display mt-2 text-4xl font-normal text-black">
               {artifacts.length}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[#5A5A5A]">
               Associées aux galeries
             </p>
           </div>
 
-          <div className="glass-panel rounded-2xl p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Documents corpus</span>
-              <FileText className="h-4 w-4 text-blue-300" />
+          <div className="border border-[#E5E5E5] bg-white p-6">
+            <div className="flex items-center justify-between text-xs text-[#5A5A5A]">
+              <span className="font-louvre-label text-[10px] font-semibold tracking-wider uppercase">
+                Documents corpus
+              </span>
+              <FileText className="h-4 w-4 text-[#007A7C]" />
             </div>
-            <p className="font-display mt-2 text-3xl font-bold text-white">
+            <p className="font-display mt-2 text-4xl font-normal text-black">
               {documents.length}
             </p>
-            <p className="mt-1 text-xs text-cyan-300">
+            <p className="mt-1 text-xs font-medium text-[#007A7C]">
               Stockés sur Supabase Storage
             </p>
           </div>
         </div>
 
         {/* Navigation par onglets */}
-        <div className="mt-8 flex flex-wrap gap-2 border-b border-white/10 pb-4">
+        <div className="mt-8 flex flex-wrap gap-2 border-b border-[#E5E5E5] pb-4">
           {[
             {
               id: "exhibitions" as const,
@@ -159,15 +170,22 @@ export function AdminShell({
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all cursor-pointer",
+                  "font-louvre-label inline-flex cursor-pointer items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-semibold tracking-wider uppercase transition-colors",
                   active
-                    ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100 shadow-[0_0_24px_-8px_rgba(34,211,238,0.6)]"
-                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
+                    ? "border-black bg-black text-white"
+                    : "border-[#C6C6C6] bg-white text-[#333333] hover:border-black hover:text-black"
                 )}
               >
                 <Icon className="h-4 w-4" />
                 <span>{tab.label}</span>
-                <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px]">
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[10px]",
+                    active
+                      ? "bg-[#007A7C] text-white"
+                      : "bg-[#F6F6F6] text-[#5A5A5A]"
+                  )}
+                >
                   {tab.count}
                 </span>
               </button>

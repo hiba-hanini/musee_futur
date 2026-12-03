@@ -30,7 +30,7 @@ export default async function ExplorePage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#02050f]">
+    <div className="relative min-h-screen overflow-hidden bg-white">
       <AmbientField />
       <Navbar />
       <main className="relative z-10">
@@ -40,7 +40,7 @@ export default async function ExplorePage() {
           </div>
         )}
         {loadError && (
-          <div className="mx-auto mt-5 max-w-7xl rounded-2xl border border-rose-500/40 bg-rose-500/10 px-5 py-4 text-sm text-rose-200 sm:px-6">
+          <div className="mx-auto mt-5 max-w-7xl border border-[#9B2226]/35 bg-[#FBEAEA] px-5 py-4 text-sm text-[#9B2226] sm:px-6">
             {loadError}
           </div>
         )}

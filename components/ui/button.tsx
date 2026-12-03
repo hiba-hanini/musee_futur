@@ -12,21 +12,21 @@ export interface ButtonProps
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 text-slate-950 font-semibold shadow-[0_0_24px_-4px_rgba(34,211,238,0.55)] hover:brightness-110",
+    "font-louvre-label bg-black text-white uppercase tracking-[0.12em] hover:bg-[#007A7C]",
   secondary:
-    "bg-white/10 text-slate-100 border border-white/15 hover:bg-white/15 hover:border-cyan-400/40",
+    "font-louvre-label bg-[#007A7C] text-white uppercase tracking-[0.12em] hover:bg-[#005F61]",
   outline:
-    "bg-transparent text-cyan-200 border border-cyan-400/35 hover:bg-cyan-400/10 hover:border-cyan-300",
+    "font-louvre-label bg-white text-black border border-black uppercase tracking-[0.12em] hover:bg-black hover:text-white",
   ghost:
-    "bg-transparent text-slate-300 hover:text-white hover:bg-white/[0.06]",
+    "bg-transparent text-[#333333] hover:text-black hover:bg-[#F6F6F6]",
   danger:
-    "bg-rose-500/15 text-rose-200 border border-rose-500/35 hover:bg-rose-500/25",
+    "bg-[#FBEAEA] text-[#9B2226] border border-[#9B2226]/30 hover:bg-[#9B2226] hover:text-white",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs rounded-lg gap-1.5",
-  md: "h-10 px-4 text-sm rounded-xl gap-2",
-  lg: "h-12 px-6 text-sm rounded-xl gap-2.5",
+  sm: "h-8 px-4 text-[11px] rounded-full gap-1.5",
+  md: "h-10 px-5 text-xs rounded-full gap-2",
+  lg: "h-12 px-7 text-xs rounded-full gap-2.5",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -36,7 +36,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         className={cn(
-          "inline-flex items-center justify-center font-medium transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70",
+          "inline-flex items-center justify-center font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007A7C]",
           variantClasses[variant],
           sizeClasses[size],
           className

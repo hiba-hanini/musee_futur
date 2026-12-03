@@ -159,27 +159,27 @@ export function DocumentManager({
       {/* Formulaire d'import */}
       <form
         onSubmit={handleSubmit}
-        className="glass-panel rounded-2xl p-6 space-y-5"
+        className="space-y-5 border border-[#E5E5E5] bg-white p-6"
       >
-        <div className="border-b border-white/10 pb-4">
-          <h2 className="font-display text-xl font-semibold text-white">
+        <div className="border-b border-[#E5E5E5] pb-4">
+          <h2 className="font-display text-2xl font-normal text-black">
             Importer un document scientifique ou historique (PDF / DOCX / TXT)
           </h2>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-[#5A5A5A]">
             Le fichier est stocké dans le bucket{" "}
-            <code className="font-mono text-cyan-300">museum-documents</code> et
+            <code className="font-mono text-[#007A7C]">museum-documents</code> et
             indexé dans{" "}
-            <code className="font-mono text-cyan-300">public.documents</code>{" "}
+            <code className="font-mono text-[#007A7C]">public.documents</code>{" "}
             avec validation d&apos;association exposition / œuvre.
           </p>
         </div>
 
         {feedback && (
           <div
-            className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs ${
+            className={`flex items-center gap-2 border px-4 py-3 text-xs ${
               feedback.type === "success"
-                ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
-                : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                ? "border-[#007A7C]/35 bg-[#EEF7F7] text-[#005F61]"
+                : "border-[#9B2226]/35 bg-[#FBEAEA] text-[#9B2226]"
             }`}
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -189,7 +189,7 @@ export function DocumentManager({
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Titre du document *
             </label>
             <Input
@@ -201,10 +201,10 @@ export function DocumentManager({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Fichier source (.pdf, .docx ou .txt, max 20 Mo) *
             </label>
-            <label className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-cyan-400/45 bg-cyan-400/5 px-3.5 text-xs text-cyan-200 hover:bg-cyan-400/10">
+            <label className="flex h-10 cursor-pointer items-center gap-2 border border-dashed border-[#007A7C] bg-[#EEF7F7] px-3.5 text-xs text-[#005F61] hover:bg-[#E1F1F1]">
               <UploadCloud className="h-4 w-4 shrink-0" />
               <span className="truncate">
                 {file ? file.name : "Sélectionner un fichier PDF, DOCX ou TXT"}
@@ -220,7 +220,7 @@ export function DocumentManager({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Associer à une exposition
             </label>
             <Select
@@ -237,7 +237,7 @@ export function DocumentManager({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">
+            <label className="text-xs font-medium text-[#333333]">
               Associer à une œuvre
             </label>
             <Select
@@ -255,7 +255,7 @@ export function DocumentManager({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-slate-300">
+          <label className="text-xs font-medium text-[#333333]">
             Description documentaire
           </label>
           <Textarea
@@ -276,12 +276,12 @@ export function DocumentManager({
 
       {/* Liste des documents */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold text-white">
+        <h3 className="font-display text-2xl font-normal text-black">
           Documents importés ({documents.length})
         </h3>
 
         {documents.length === 0 ? (
-          <div className="glass-panel rounded-2xl p-8 text-center text-sm text-slate-400">
+          <div className="border border-[#E5E5E5] bg-white p-8 text-center text-sm text-[#5A5A5A]">
             Aucun document importé pour le moment.
           </div>
         ) : (
@@ -289,10 +289,10 @@ export function DocumentManager({
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="glass-panel flex flex-col justify-between gap-4 rounded-2xl p-5 md:flex-row md:items-center"
+                className="flex flex-col justify-between gap-4 border border-[#E5E5E5] bg-white p-5 transition-colors hover:border-black md:flex-row md:items-center"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/10 text-cyan-300">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#E5E5E5] bg-[#F6F6F6] text-[#007A7C]">
                     {doc.file_type === "pdf" ? (
                       <FileText className="h-5 w-5" />
                     ) : (
@@ -304,25 +304,25 @@ export function DocumentManager({
                       <Badge variant="cyan">{doc.file_type}</Badge>
                       <Badge variant="violet">{doc.processing_status}</Badge>
                       {doc.exhibition && (
-                        <span className="text-xs text-slate-300">
+                        <span className="text-xs text-[#333333]">
                           Exposition : <strong>{doc.exhibition.title}</strong>
                         </span>
                       )}
                       {doc.artifact && (
-                        <span className="text-xs text-cyan-300">
+                        <span className="text-xs text-[#007A7C]">
                           Œuvre : <strong>{doc.artifact.title}</strong>
                         </span>
                       )}
                     </div>
-                    <h4 className="font-display text-base font-semibold text-white">
+                    <h4 className="font-display text-lg font-medium text-black">
                       {doc.title}
                     </h4>
                     {doc.description && (
-                      <p className="max-w-2xl text-xs text-slate-400">
+                      <p className="max-w-2xl text-xs text-[#5A5A5A]">
                         {doc.description}
                       </p>
                     )}
-                    <p className="font-mono text-[11px] text-slate-500">
+                    <p className="font-mono text-[11px] text-[#707070]">
                       Importé le {formatDateFr(doc.created_at)}
                     </p>
                   </div>
@@ -333,7 +333,7 @@ export function DocumentManager({
                     href={doc.file_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/12 bg-white/5 px-3 text-xs text-cyan-200 hover:border-cyan-400/40"
+                    className="font-louvre-label inline-flex h-8 items-center gap-1.5 rounded-full border border-[#C6C6C6] bg-white px-3.5 text-[11px] font-semibold text-[#1A1A1A] hover:border-black"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     Consulter
@@ -354,19 +354,19 @@ export function DocumentManager({
         )}
       </div>
 
-      {/* Feuille de route technique RAG (transparente, non simulée) */}
-      <div className="glass-panel rounded-2xl p-6 space-y-5">
+      {/* Feuille de route technique RAG */}
+      <div className="space-y-5 border border-[#E5E5E5] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Layers className="h-5 w-5 text-violet-300" />
+            <Layers className="h-5 w-5 text-[#007A7C]" />
             <div>
-              <h3 className="font-display text-lg font-semibold text-white">
+              <h3 className="font-display text-xl font-medium text-black">
                 Architecture du Pipeline Documentaire &amp; Futur RAG
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#5A5A5A]">
                 Les étapes 1 à 2 sont actives ; les étapes 3 à 9 sont préparées
-                dans <code className="font-mono text-cyan-300">lib/document-processing/</code>{" "}
-                et <code className="font-mono text-violet-300">lib/rag/</code>{" "}
+                dans <code className="font-mono text-[#007A7C]">lib/document-processing/</code>{" "}
+                et <code className="font-mono text-[#7A5610]">lib/rag/</code>{" "}
                 pour une prochaine version (aucune simulation).
               </p>
             </div>
@@ -380,29 +380,29 @@ export function DocumentManager({
             return (
               <div
                 key={stage.id}
-                className={`rounded-xl border p-4 ${
+                className={`border p-4 ${
                   implemented
-                    ? "border-emerald-400/30 bg-emerald-500/5"
-                    : "border-white/10 bg-slate-950/60"
+                    ? "border-[#007A7C]/35 bg-[#EEF7F7]"
+                    : "border-[#E5E5E5] bg-[#F6F6F6]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-slate-400">
+                  <span className="font-mono text-[11px] text-[#5A5A5A]">
                     Étape {stage.step}
                   </span>
                   {implemented ? (
                     <Badge variant="emerald">Opérationnelle</Badge>
                   ) : (
-                    <span className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-400">
-                      <Clock className="h-3 w-3 text-violet-300" />
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#7A5610]">
+                      <Clock className="h-3 w-3" />
                       Prochaine version
                     </span>
                   )}
                 </div>
-                <h4 className="font-display mt-2 text-sm font-semibold text-white">
+                <h4 className="font-display mt-2 text-base font-medium text-black">
                   {stage.label}
                 </h4>
-                <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                <p className="mt-1 text-xs leading-relaxed text-[#5A5A5A]">
                   {stage.description}
                 </p>
               </div>

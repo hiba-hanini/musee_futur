@@ -154,16 +154,16 @@ export function ArtifactManager({
     <div className="space-y-8">
       <form
         onSubmit={handleSubmit}
-        className="glass-panel rounded-2xl p-6 space-y-5"
+        className="space-y-5 border border-[#E5E5E5] bg-white p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4">
           <div>
-            <h2 className="font-display text-xl font-semibold text-white">
+            <h2 className="font-display text-2xl font-normal text-black">
               {editing ? `Modifier : ${editing.title}` : "Ajouter une œuvre"}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#5A5A5A]">
               Chaque œuvre est rattachée à une exposition dans{" "}
-              <code className="font-mono text-cyan-300">public.artifacts</code>.
+              <code className="font-mono text-[#007A7C]">public.artifacts</code>.
             </p>
           </div>
           {editing && (
@@ -175,10 +175,10 @@ export function ArtifactManager({
 
         {feedback && (
           <div
-            className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs ${
+            className={`flex items-center gap-2 border px-4 py-3 text-xs ${
               feedback.type === "success"
-                ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
-                : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                ? "border-[#007A7C]/35 bg-[#EEF7F7] text-[#005F61]"
+                : "border-[#9B2226]/35 bg-[#FBEAEA] text-[#9B2226]"
             }`}
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -187,7 +187,7 @@ export function ArtifactManager({
         )}
 
         {exhibitions.length === 0 ? (
-          <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-4 text-xs text-amber-200">
+          <div className="border border-[#C5A059] bg-[#FAF4E6] p-4 text-xs text-[#7A5610]">
             Créez d&apos;abord au moins une exposition avant d&apos;ajouter une
             œuvre.
           </div>
@@ -195,7 +195,7 @@ export function ArtifactManager({
           <>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label className="text-xs font-medium text-[#333333]">
                   Exposition associée *
                 </label>
                 <Select
@@ -212,7 +212,7 @@ export function ArtifactManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label className="text-xs font-medium text-[#333333]">
                   Titre de l&apos;œuvre *
                 </label>
                 <Input
@@ -224,7 +224,7 @@ export function ArtifactManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label className="text-xs font-medium text-[#333333]">
                   Catégorie *
                 </label>
                 <Input
@@ -236,7 +236,7 @@ export function ArtifactManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label className="text-xs font-medium text-[#333333]">
                   Date / Période historique ou prospective *
                 </label>
                 <Input
@@ -248,7 +248,7 @@ export function ArtifactManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label className="text-xs font-medium text-[#333333]">
                   URL de l&apos;image *
                 </label>
                 <Input
@@ -260,10 +260,10 @@ export function ArtifactManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label className="text-xs font-medium text-[#333333]">
                   Ou téléverser une image (Supabase Storage)
                 </label>
-                <label className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-violet-400/40 bg-violet-400/5 px-3.5 text-xs text-violet-200 hover:bg-violet-400/10">
+                <label className="flex h-10 cursor-pointer items-center gap-2 border border-dashed border-[#007A7C] bg-[#EEF7F7] px-3.5 text-xs text-[#005F61] hover:bg-[#E1F1F1]">
                   <Upload className="h-4 w-4 shrink-0" />
                   <span className="truncate">
                     {imageFile
@@ -282,7 +282,7 @@ export function ArtifactManager({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-300">
+              <label className="text-xs font-medium text-[#333333]">
                 Description détaillée (future source pour le RAG) *
               </label>
               <Textarea
@@ -295,7 +295,7 @@ export function ArtifactManager({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-300">
+              <label className="text-xs font-medium text-[#333333]">
                 Informations complémentaires (JSONB)
               </label>
               <Textarea
@@ -322,12 +322,12 @@ export function ArtifactManager({
 
       {/* Liste des œuvres */}
       <div className="space-y-4">
-        <h3 className="font-display text-lg font-semibold text-white">
+        <h3 className="font-display text-2xl font-normal text-black">
           Œuvres conservées ({artifacts.length})
         </h3>
 
         {artifacts.length === 0 ? (
-          <div className="glass-panel rounded-2xl p-8 text-center text-sm text-slate-400">
+          <div className="border border-[#E5E5E5] bg-white p-8 text-center text-sm text-[#5A5A5A]">
             Aucune œuvre enregistrée pour le moment.
           </div>
         ) : (
@@ -335,26 +335,26 @@ export function ArtifactManager({
             {artifacts.map((artifact) => (
               <div
                 key={artifact.id}
-                className="glass-panel flex flex-col justify-between gap-4 rounded-2xl p-5 md:flex-row md:items-center"
+                className="flex flex-col justify-between gap-4 border border-[#E5E5E5] bg-white p-5 transition-colors hover:border-black md:flex-row md:items-center"
               >
                 <div className="flex items-start gap-4">
                   <img
                     src={artifact.image_url}
                     alt={artifact.title}
-                    className="h-20 w-24 shrink-0 rounded-xl border border-white/10 object-cover"
+                    className="h-20 w-24 shrink-0 border border-[#E5E5E5] object-cover"
                   />
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="violet">{artifact.category}</Badge>
                       <Badge variant="cyan">{artifact.historical_period}</Badge>
                     </div>
-                    <h4 className="font-display text-base font-semibold text-white">
+                    <h4 className="font-display text-lg font-medium text-black">
                       {artifact.title}
                     </h4>
-                    <p className="text-xs text-cyan-300/80">
+                    <p className="text-xs font-medium text-[#007A7C]">
                       Exposition : {artifact.exhibition?.title}
                     </p>
-                    <p className="line-clamp-2 max-w-2xl text-xs text-slate-400">
+                    <p className="line-clamp-2 max-w-2xl text-xs text-[#5A5A5A]">
                       {artifact.description}
                     </p>
                   </div>
@@ -364,7 +364,7 @@ export function ArtifactManager({
                   {artifact.exhibition?.status === "published" && (
                     <Link
                       href={`/artifacts/${artifact.id}`}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-3 text-xs text-slate-200 hover:border-cyan-400/40"
+                      className="font-louvre-label inline-flex h-8 items-center gap-1 rounded-full border border-[#C6C6C6] bg-white px-3.5 text-[11px] font-semibold text-[#1A1A1A] hover:border-black"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       Fiche
