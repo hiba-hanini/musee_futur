@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="780" fill="#030712"/>
+  <rect width="1200" height="780" fill="url(#bgGlow)"/>
+  <g>
+      <circle cx="600" cy="390" r="220" fill="none" stroke="url(#lineGrad)" stroke-width="1.5" stroke-dasharray="5 9"/>
+      <polygon points="600,150 810,390 600,630 390,390" fill="url(#glassGrad)" stroke="#22d3ee" stroke-width="2"/>
+      <polygon points="600,220 740,390 600,560 460,390" fill="#a855f7" fill-opacity="0.14" stroke="#a855f7" stroke-width="1.8"/>
+      <circle cx="600" cy="390" r="46" fill="#22d3ee" fill-opacity="0.25" stroke="#fff" stroke-opacity="0.8"/>
+    </g>
+</svg>

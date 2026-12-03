@@ -27,6 +27,9 @@ import type { ActionResult, ExhibitionStatus } from "@/types/museum";
 
 function revalidateMuseumRoutes(slug?: string, artifactId?: string) {
   revalidatePath("/");
+  revalidatePath("/guided");
+  revalidatePath("/explore");
+  revalidatePath("/timeline");
   revalidatePath("/exhibitions");
   revalidatePath("/admin");
   if (slug) {
@@ -63,6 +66,12 @@ export async function createExhibitionAction(
       cover_image_url: coverImageUrl,
       category: formData.get("category"),
       status: formData.get("status") ?? "draft",
+      era_start: formData.get("era_start") ?? 2026,
+      era_end: formData.get("era_end") ?? 2030,
+      zone_code: formData.get("zone_code") ?? "AI LAB",
+      is_speculative: formData.get("is_speculative") === "true",
+      map_x: formData.get("map_x") ?? 50,
+      map_y: formData.get("map_y") ?? 50,
     });
 
     const created = await createExhibition({
@@ -72,6 +81,12 @@ export async function createExhibitionAction(
       cover_image_url: parsed.cover_image_url,
       category: parsed.category,
       status: parsed.status,
+      era_start: parsed.era_start,
+      era_end: parsed.era_end,
+      zone_code: parsed.zone_code,
+      is_speculative: parsed.is_speculative,
+      map_x: parsed.map_x,
+      map_y: parsed.map_y,
     });
 
     revalidateMuseumRoutes(created.slug);
@@ -108,6 +123,12 @@ export async function updateExhibitionAction(
       cover_image_url: coverImageUrl,
       category: formData.get("category"),
       status: formData.get("status") ?? "draft",
+      era_start: formData.get("era_start") ?? 2026,
+      era_end: formData.get("era_end") ?? 2030,
+      zone_code: formData.get("zone_code") ?? "AI LAB",
+      is_speculative: formData.get("is_speculative") === "true",
+      map_x: formData.get("map_x") ?? 50,
+      map_y: formData.get("map_y") ?? 50,
     });
 
     const updated = await updateExhibition(id, {
@@ -117,6 +138,12 @@ export async function updateExhibitionAction(
       cover_image_url: parsed.cover_image_url,
       category: parsed.category,
       status: parsed.status,
+      era_start: parsed.era_start,
+      era_end: parsed.era_end,
+      zone_code: parsed.zone_code,
+      is_speculative: parsed.is_speculative,
+      map_x: parsed.map_x,
+      map_y: parsed.map_y,
     });
 
     revalidateMuseumRoutes(updated.slug);

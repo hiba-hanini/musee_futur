@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#c084fc" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="780" fill="#030712"/>
+  <rect width="1200" height="780" fill="url(#bgGlow)"/>
+  <g>
+      <circle cx="600" cy="390" r="185" fill="none" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.8"/>
+      <polygon points="600,190 770,490 430,490" fill="url(#glassGrad)" stroke="#c084fc" stroke-width="2"/>
+      <circle cx="600" cy="390" r="52" fill="#22d3ee" fill-opacity="0.22" stroke="#22d3ee" stroke-width="2"/>
+    </g>
+</svg>

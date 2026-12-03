@@ -20,9 +20,25 @@ export type MuseumDocumentUpdate = Database["public"]["Tables"]["documents"]["Up
 
 export type DocumentChunk = Database["public"]["Tables"]["document_chunks"]["Row"];
 
+export type TimelineMilestone =
+  Database["public"]["Tables"]["timeline_milestones"]["Row"];
+
 export interface ExhibitionWithCounts extends Exhibition {
   artifact_count: number;
   document_count: number;
+}
+
+export interface ExhibitionWorldNode extends ExhibitionWithCounts {
+  artifacts: Artifact[];
+  documents: MuseumDocument[];
+}
+
+export interface TimelineChapter {
+  milestone: TimelineMilestone;
+  innovationsList: string[];
+  exhibitions: ExhibitionWithCounts[];
+  artifacts: Artifact[];
+  documents: MuseumDocument[];
 }
 
 export interface ExhibitionDetail extends Exhibition {

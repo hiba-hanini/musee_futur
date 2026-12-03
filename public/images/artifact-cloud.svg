@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="780" fill="#030712"/>
+  <rect width="1200" height="780" fill="url(#bgGlow)"/>
+  <g>
+      <rect x="360" y="210" width="480" height="62" rx="12" fill="url(#glassGrad)" stroke="#22d3ee" stroke-opacity="0.4" stroke-width="1.8"/>
+      <circle cx="405" cy="241" r="8" fill="#22d3ee"/>
+      <line x1="440" y1="241" x2="780" y2="241" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="3"/><rect x="360" y="300" width="480" height="62" rx="12" fill="url(#glassGrad)" stroke="#22d3ee" stroke-opacity="0.54" stroke-width="1.8"/>
+      <circle cx="405" cy="331" r="8" fill="#22d3ee"/>
+      <line x1="440" y1="331" x2="780" y2="331" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="3"/><rect x="360" y="390" width="480" height="62" rx="12" fill="url(#glassGrad)" stroke="#22d3ee" stroke-opacity="0.68" stroke-width="1.8"/>
+      <circle cx="405" cy="421" r="8" fill="#22d3ee"/>
+      <line x1="440" y1="421" x2="780" y2="421" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="3"/><rect x="360" y="480" width="480" height="62" rx="12" fill="url(#glassGrad)" stroke="#22d3ee" stroke-opacity="0.8200000000000001" stroke-width="1.8"/>
+      <circle cx="405" cy="511" r="8" fill="#22d3ee"/>
+      <line x1="440" y1="511" x2="780" y2="511" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="3"/>
+    </g>
+</svg>

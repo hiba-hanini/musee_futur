@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/fields";
 import { formatDateFr, slugify } from "@/lib/utils";
+import { MUSEUM_ZONES } from "@/lib/services/validators";
 import type { ExhibitionStatus, ExhibitionWithCounts } from "@/types/museum";
 
 interface ExhibitionManagerProps {
@@ -49,6 +50,12 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
   const [status, setStatus] = React.useState<ExhibitionStatus>("published");
   const [coverImageUrl, setCoverImageUrl] = React.useState("/images/expo-ia.svg");
   const [description, setDescription] = React.useState("");
+  const [eraStart, setEraStart] = React.useState(2026);
+  const [eraEnd, setEraEnd] = React.useState(2035);
+  const [zoneCode, setZoneCode] = React.useState<string>("AI LAB");
+  const [isSpeculative, setIsSpeculative] = React.useState(true);
+  const [mapX, setMapX] = React.useState(50);
+  const [mapY, setMapY] = React.useState(50);
   const [coverFile, setCoverFile] = React.useState<File | null>(null);
   const [pending, setPending] = React.useState(false);
   const [feedback, setFeedback] = React.useState<{
@@ -66,6 +73,12 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
     setStatus("published");
     setCoverImageUrl("/images/expo-ia.svg");
     setDescription("");
+    setEraStart(2026);
+    setEraEnd(2035);
+    setZoneCode("AI LAB");
+    setIsSpeculative(true);
+    setMapX(50);
+    setMapY(50);
     setCoverFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
@@ -78,6 +91,12 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
     setStatus(expo.status);
     setCoverImageUrl(expo.cover_image_url);
     setDescription(expo.description);
+    setEraStart(expo.era_start);
+    setEraEnd(expo.era_end);
+    setZoneCode(expo.zone_code);
+    setIsSpeculative(expo.is_speculative);
+    setMapX(expo.map_x);
+    setMapY(expo.map_y);
     setCoverFile(null);
     setFeedback(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -95,6 +114,12 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
     formData.set("status", status);
     formData.set("cover_image_url", coverImageUrl);
     formData.set("description", description);
+    formData.set("era_start", String(eraStart));
+    formData.set("era_end", String(eraEnd));
+    formData.set("zone_code", zoneCode);
+    formData.set("is_speculative", String(isSpeculative));
+    formData.set("map_x", String(mapX));
+    formData.set("map_y", String(mapY));
     if (coverFile) {
       formData.set("cover_image_file", coverFile);
     }
@@ -294,6 +319,89 @@ export function ExhibitionManager({ exhibitions }: ExhibitionManagerProps) {
                 onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
               />
             </label>
+          </div>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300">
+              Zone d&apos;Exploration Libre
+            </label>
+            <Select
+              value={zoneCode}
+              onChange={(e) => setZoneCode(e.target.value)}
+            >
+              {MUSEUM_ZONES.map((z) => (
+                <option key={z} value={z}>
+                  {z}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300">
+              Année début (2006–2046)
+            </label>
+            <Input
+              type="number"
+              min={2006}
+              max={2046}
+              value={eraStart}
+              onChange={(e) => setEraStart(Number(e.target.value))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300">
+              Année fin (2006–2046)
+            </label>
+            <Input
+              type="number"
+              min={2006}
+              max={2046}
+              value={eraEnd}
+              onChange={(e) => setEraEnd(Number(e.target.value))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300">
+              Nature du contenu
+            </label>
+            <Select
+              value={String(isSpeculative)}
+              onChange={(e) => setIsSpeculative(e.target.value === "true")}
+            >
+              <option value="false">Fait historique documenté</option>
+              <option value="true">Scénario spéculatif / vision future</option>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300">
+              Position carte X (5–95%)
+            </label>
+            <Input
+              type="number"
+              min={5}
+              max={95}
+              value={mapX}
+              onChange={(e) => setMapX(Number(e.target.value))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300">
+              Position carte Y (5–95%)
+            </label>
+            <Input
+              type="number"
+              min={5}
+              max={95}
+              value={mapY}
+              onChange={(e) => setMapY(Number(e.target.value))}
+            />
           </div>
         </div>
 

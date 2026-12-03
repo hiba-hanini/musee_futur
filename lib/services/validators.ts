@@ -32,34 +32,54 @@ const urlOrLocalPathSchema = z
     "L'URL doit commencer par '/', 'https://' ou 'http://'."
   );
 
-export const exhibitionSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(2, "Le titre doit contenir au moins 2 caractères.")
-    .max(160, "Le titre ne peut pas dépasser 160 caractères."),
-  slug: z
-    .string()
-    .trim()
-    .optional()
-    .transform((val) => (val ? slugify(val) : ""))
-    .refine(
-      (val) => val === "" || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(val),
-      "Le slug ne doit contenir que des lettres minuscules, chiffres et tirets."
-    ),
-  description: z
-    .string()
-    .trim()
-    .min(10, "La description doit contenir au moins 10 caractères.")
-    .max(5000, "La description est trop longue."),
-  cover_image_url: urlOrLocalPathSchema,
-  category: z
-    .string()
-    .trim()
-    .min(2, "La catégorie est requise.")
-    .max(80, "La catégorie ne peut pas dépasser 80 caractères."),
-  status: z.enum(EXHIBITION_STATUSES).default("draft"),
-});
+export const MUSEUM_ZONES = [
+  "DIGITAL REVOLUTION",
+  "AI LAB",
+  "HUMANITY & TECHNOLOGY",
+  "SPACE EXPLORATION",
+  "FUTURE CIVILIZATIONS",
+  "TOMORROW'S WORLD",
+] as const;
+
+export const exhibitionSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(2, "Le titre doit contenir au moins 2 caractères.")
+      .max(160, "Le titre ne peut pas dépasser 160 caractères."),
+    slug: z
+      .string()
+      .trim()
+      .optional()
+      .transform((val) => (val ? slugify(val) : ""))
+      .refine(
+        (val) => val === "" || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(val),
+        "Le slug ne doit contenir que des lettres minuscules, chiffres et tirets."
+      ),
+    description: z
+      .string()
+      .trim()
+      .min(10, "La description doit contenir au moins 10 caractères.")
+      .max(5000, "La description est trop longue."),
+    cover_image_url: urlOrLocalPathSchema,
+    category: z
+      .string()
+      .trim()
+      .min(2, "La catégorie est requise.")
+      .max(80, "La catégorie ne peut pas dépasser 80 caractères."),
+    status: z.enum(EXHIBITION_STATUSES).default("draft"),
+    era_start: z.coerce.number().int().min(2006).max(2046).default(2026),
+    era_end: z.coerce.number().int().min(2006).max(2046).default(2030),
+    zone_code: z.string().trim().min(2).max(60).default("AI LAB"),
+    is_speculative: z.boolean().default(true),
+    map_x: z.coerce.number().int().min(5).max(95).default(50),
+    map_y: z.coerce.number().int().min(5).max(95).default(50),
+  })
+  .refine((data) => data.era_end >= data.era_start, {
+    message: "L'année de fin doit être supérieure ou égale à l'année de début.",
+    path: ["era_end"],
+  });
 
 export const artifactSchema = z.object({
   exhibition_id: z.string().uuid("Identifiant d'exposition invalide."),

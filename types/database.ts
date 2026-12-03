@@ -30,6 +30,12 @@ export interface Database {
           cover_image_url: string;
           category: string;
           status: ExhibitionStatus;
+          era_start: number;
+          era_end: number;
+          zone_code: string;
+          is_speculative: boolean;
+          map_x: number;
+          map_y: number;
           created_at: string;
           updated_at: string;
         };
@@ -41,6 +47,12 @@ export interface Database {
           cover_image_url: string;
           category: string;
           status?: ExhibitionStatus;
+          era_start?: number;
+          era_end?: number;
+          zone_code?: string;
+          is_speculative?: boolean;
+          map_x?: number;
+          map_y?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -52,10 +64,75 @@ export interface Database {
           cover_image_url?: string;
           category?: string;
           status?: ExhibitionStatus;
+          era_start?: number;
+          era_end?: number;
+          zone_code?: string;
+          is_speculative?: boolean;
+          map_x?: number;
+          map_y?: number;
           created_at?: string;
           updated_at?: string;
         };
         Relationships: [];
+      };
+      timeline_milestones: {
+        Row: {
+          id: string;
+          period_code: string;
+          year_start: number;
+          year_end: number;
+          title: string;
+          subtitle: string;
+          narrative: string;
+          innovations: Json;
+          visual_url: string;
+          is_speculative: boolean;
+          exhibition_id: string | null;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          period_code: string;
+          year_start: number;
+          year_end: number;
+          title: string;
+          subtitle?: string;
+          narrative: string;
+          innovations?: Json;
+          visual_url: string;
+          is_speculative?: boolean;
+          exhibition_id?: string | null;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          period_code?: string;
+          year_start?: number;
+          year_end?: number;
+          title?: string;
+          subtitle?: string;
+          narrative?: string;
+          innovations?: Json;
+          visual_url?: string;
+          is_speculative?: boolean;
+          exhibition_id?: string | null;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "timeline_milestones_exhibition_id_fkey";
+            columns: ["exhibition_id"];
+            isOneToOne: false;
+            referencedRelation: "exhibitions";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       artifacts: {
         Row: {
