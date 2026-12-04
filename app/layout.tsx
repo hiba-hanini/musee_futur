@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CasseMusee } from "@/components/game/casse-musee";
 import { McpBridgeProvider } from "@/components/mcp/mcp-bridge-provider";
+import { McpGeminiChat } from "@/components/mcp/mcp-gemini-chat";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function RootLayout({
         </a>
         <McpBridgeProvider>
           {children}
+          <McpGeminiChat />
           <CasseMusee />
         </McpBridgeProvider>
       </body>

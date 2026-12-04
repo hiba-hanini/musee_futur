@@ -21,6 +21,11 @@ export interface McpParadoxePayload {
   raisons: string[];
 }
 
+export interface McpCasseMuseePayload {
+  raison: string;
+  messageConservateur: string;
+}
+
 export type McpSseEvent =
   | {
       evenement: "VOYAGE_TEMPOREL";
@@ -36,16 +41,27 @@ export type McpSseEvent =
       evenement: "ALERTE_PARADOXE_TEMPOREL";
       payload: McpParadoxePayload;
       timestamp: string;
+    }
+  | {
+      evenement: "MODE_CASSE_MUSEE";
+      payload: McpCasseMuseePayload;
+      timestamp: string;
     };
 
 export const MCP_EPHEMERAL_STORAGE_KEY = "musee_futur_mcp_ephemeral_v1";
 
 export function getMcpSseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_MCP_SSE_URL?.trim() || "http://localhost:3001/events"
-  );
+  return process.env.NEXT_PUBLIC_MCP_SSE_URL?.trim() || "/api/mcp/events";
 }
 
 export function getMcpBaseUrl(): string {
-  return getMcpSseUrl().replace(/\/events\/?$/, "");
+  const sseUrl = getMcpSseUrl();
+  if (sseUrl === "/api/mcp/events") {
+    return "/api/mcp";
+  }
+  return sseUrl.replace(/\/events\/?$/, "");
+}
+
+export function getMcpEphemeralUrl(): string {
+  return `${getMcpBaseUrl()}/ephemeral`;
 }

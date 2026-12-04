@@ -149,3 +149,14 @@ L'assistant de `/assistant` recherche dans Supabase PostgreSQL avec pgvector et 
 - `npm run ingest:museum-inventory` reconstruit `public/documents/inventaire-musee.txt` à partir des galeries, artefacts, ères et archives présentes dans Supabase, puis enregistre et indexe cet inventaire. Les chunks de l'inventaire sont remplacés à chaque exécution.
 - Après une migration ou une bascule depuis d'anciens embeddings, réindexez tous les documents depuis `/admin/ai` avant de remettre l'assistant en service.
 - Si la recherche est faible pour une question sur le musée, l'assistant répond à partir de l'inventaire et cite sa source au lieu de refuser sans contenu.
+
+---
+
+## 6. Serveur MCP & Chatbot Gemini sécurisé
+
+Le projet intègre un serveur **MCP (Streamable HTTP + SSE)** branché sur le catalogue Supabase, le RAG `pgvector` et le module **Info ou Intox ?**, ainsi qu'un **Chatbot Gemini MCP sécurisé** directement dans l'interface web (`/api/mcp-chat`).
+
+- Lancer le serveur MCP : `npm run mcp`
+- Tester les 5 outils MCP et le flux SSE : `npm run mcp:test`
+- Guide complet de branchement client (Claude Desktop, Cursor, Gemini CLI, MCP Inspector, exposition sécurisée) : voir [MCP_README.md](./MCP_README.md).
+

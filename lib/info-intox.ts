@@ -329,22 +329,34 @@ async function callStrictJsonLlm<T>(
   userPrompt: string
 ): Promise<T | null> {
   if (process.env.GEMINI_API_KEY) {
-    try {
-      const ai = createGeminiClient();
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: `${systemPrompt}\n\n${userPrompt}`,
-        config: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-        },
-      });
-      const raw = response.text?.trim();
-      if (raw) {
-        return JSON.parse(raw) as T;
+    const ai = createGeminiClient();
+    const geminiModels = Array.from(
+      new Set(
+        [
+          process.env.GEMINI_CHAT_MODEL?.trim(),
+          "gemini-3.5-flash-lite",
+          "gemini-2.5-flash",
+        ].filter((m): m is string => Boolean(m))
+      )
+    );
+
+    for (const model of geminiModels) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: `${systemPrompt}\n\n${userPrompt}`,
+          config: {
+            temperature: 0.1,
+            responseMimeType: "application/json",
+          },
+        });
+        const raw = response.text?.trim();
+        if (raw) {
+          return JSON.parse(raw) as T;
+        }
+      } catch (err) {
+        console.warn(`[info-intox] Gemini (${model}) fallback:`, err);
       }
-    } catch (err) {
-      console.warn("[info-intox] Gemini fallback:", err);
     }
   }
 

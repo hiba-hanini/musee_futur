@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import {
-  getMcpBaseUrl,
+  getMcpEphemeralUrl,
   getMcpSseUrl,
   MCP_EPHEMERAL_STORAGE_KEY,
   type McpExposition,
@@ -169,7 +169,7 @@ export function McpBridgeProvider({
       }
 
       try {
-        const res = await fetch(`${getMcpBaseUrl()}/ephemeral`, {
+        const res = await fetch(getMcpEphemeralUrl(), {
           signal: AbortSignal.timeout(1500),
         });
         if (!res.ok) return;
@@ -263,6 +263,16 @@ export function McpBridgeProvider({
               ? parsed.payload.raisons
               : [],
           });
+          return;
+        }
+
+        if (parsed.evenement === "MODE_CASSE_MUSEE") {
+          afficherToast({
+            kind: "exhibition",
+            title: "Conservateur IA : Casse-Musée activé !",
+            subtitle: parsed.payload.messageConservateur,
+          });
+          window.dispatchEvent(new CustomEvent("casse-musee:open"));
         }
       } catch {
         // Ignorer les messages non JSON (ex: commentaires heartbeat)
