@@ -2,8 +2,10 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   CORPUS_EXHIBITION_NAMES,
+  isCorpusArtifactExternalId,
   isCorpusExhibitionName,
 } from "@/lib/museum/corpus";
+import { getCorpusDocumentsWithRealityLabels } from "./document-reality";
 import type {
   Artifact,
   ArtifactDetail,
@@ -33,20 +35,22 @@ export async function getPublishedArtifacts(limit = 12): Promise<ArtifactWithExh
     .select("*, exhibitions!inner(id, title, slug, status, category)")
     .eq("exhibitions.status", "published")
     .in("exhibition_id", exhibitionIds)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+    .order("created_at", { ascending: false });
 
   if (error) {
     throw new Error(`Impossible de charger les œuvres : ${error.message}`);
   }
 
-  return (data ?? []).map((row) => {
-    const { exhibitions, ...artifact } = row;
-    return {
-      ...(artifact as Artifact),
-      exhibition: exhibitions as ArtifactWithExhibition["exhibition"],
-    };
-  });
+  return (data ?? [])
+    .filter((row) => isCorpusArtifactExternalId(row.metadata?.corpus_external_id))
+    .slice(0, limit)
+    .map((row) => {
+      const { exhibitions, ...artifact } = row;
+      return {
+        ...(artifact as Artifact),
+        exhibition: exhibitions as ArtifactWithExhibition["exhibition"],
+      };
+    });
 }
 
 export async function getPublishedArtifactById(
@@ -65,7 +69,13 @@ export async function getPublishedArtifactById(
   if (error) {
     throw new Error(`Erreur lors du chargement de l'œuvre : ${error.message}`);
   }
-  if (!data || !isCorpusExhibitionName(data.exhibitions.title)) return null;
+  if (
+    !data ||
+    !isCorpusExhibitionName(data.exhibitions.title) ||
+    !isCorpusArtifactExternalId(data.metadata?.corpus_external_id)
+  ) {
+    return null;
+  }
 
   const { data: docs, error: docsError } = await supabase
     .from("documents")
@@ -81,7 +91,7 @@ export async function getPublishedArtifactById(
   return {
     ...(artifact as Artifact),
     exhibition: exhibitions as ArtifactDetail["exhibition"],
-    documents: docs ?? [],
+    documents: await getCorpusDocumentsWithRealityLabels(docs ?? []),
   };
 }
 

@@ -85,6 +85,24 @@ def parse_period(period):
     return 2006, 2046
 
 
+def reality_label(status):
+    normalized = (status or "").strip().lower()
+    if any(marker in normalized for marker in ("imaginaire", "fiction", "prévision")):
+        return "Fiction 2046"
+    if "réel" in normalized:
+        return "Réel"
+    return "Statut à vérifier"
+
+
+def document_reality_label(row):
+    explicit = row.get("Statut de réalité", "").strip()
+    if explicit in ("Réel", "Fiction 2046", "Statut à vérifier"):
+        return explicit
+    publication_date = row.get("Date de publication", "")
+    year = int(publication_date[:4]) if publication_date[:4].isdigit() else 0
+    return "Fiction 2046" if year > 2026 else "Réel"
+
+
 def rest_request(method, path, data=None):
     supabase_url = env("NEXT_PUBLIC_SUPABASE_URL")
     service_key = env("SUPABASE_SERVICE_ROLE_KEY")
@@ -273,6 +291,7 @@ def main():
             "inventors": row["Inventeur(s) / organisme"],
             "country": row["Pays"],
             "status": row["Statut"],
+            "reality_label": reality_label(row["Statut"]),
             "why_success": row["Pourquoi c'est une réussite"],
             "fun_fact": row["Le saviez-vous ? (fun fact)"],
             "source_document_ids": [
@@ -317,14 +336,27 @@ def main():
             if document_id:
                 object_exhibition_by_document.setdefault(document_id, exhibition_id)
 
+    document_reality_by_external = {
+        row["ID doc"]: document_reality_label(row)
+        for row in corpus["documents"]
+    }
+
     for row in corpus["documents"]:
         external_id = row["ID doc"]
         title = row["Titre"]
         exhibition_id = object_exhibition_by_document.get(external_id)
         source_url = row["Source (URL)"].strip()
         pdf_url = row["PDF disponible (lien)"].strip()
-        file_url = source_url or pdf_url or "/documents/inventaire-musee.txt"
+        document_reality = document_reality_by_external[external_id]
+        file_url = source_url or pdf_url
         file_type = "pdf" if ".pdf" in file_url.lower() else "txt"
+        source_description = (
+            f"Source : {source_url}"
+            if source_url
+            else "Source : Aucune source externe ; scénario fictif du musée."
+            if document_reality == "Fiction 2046"
+            else "Source : non renseignée dans le classeur."
+        )
         payload = {
             "exhibition_id": exhibition_id,
             "artifact_id": None,
@@ -333,12 +365,14 @@ def main():
             "file_url": file_url,
             "file_type": file_type,
             "content": (
-                f"{title}\nAuteur / organisme : {row['Auteur / organisme']}\n"
+                f"{title}\nID source corpus : {external_id}\n"
+                f"Statut de réalité : {document_reality}\n"
+                f"Auteur / organisme : {row['Auteur / organisme']}\n"
                 f"Thématique : {row['Thématique']}\n"
                 f"Résumé : {row['Résumé (reformulé)']}\n"
                 f"Mots-clés : {row['Mots-clés']}\n"
                 f"Fiabilité : {row['Fiabilité (A/B/C)']}\n"
-                f"Source : {source_url}"
+                f"{source_description}"
             ),
             "processing_status": "uploaded",
             "embedding_provider": None,
@@ -380,6 +414,7 @@ def main():
             "corpus_external_id": external_id,
             "object_external_id": row["ID objet"],
             "document_external_id": row["ID doc"],
+            "reality_label": document_reality_by_external[row["ID doc"]],
             "information_type": row["Type d'info"],
             "embedding_provider": "gemini",
             "embedding_model": "gemini-embedding-001",

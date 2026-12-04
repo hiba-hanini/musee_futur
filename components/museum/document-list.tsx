@@ -1,6 +1,11 @@
 import { ExternalLink, FileCode2, FileText, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDateFr } from "@/lib/utils";
+import {
+  getRealityBadgeVariant,
+  getRealityLabelFromDocumentContent,
+  type RealityLabel,
+} from "@/lib/museum/reality";
 import type { DocumentProcessingStatus, MuseumDocument } from "@/types/museum";
 
 const processingLabels: Record<
@@ -17,13 +22,13 @@ const processingLabels: Record<
 };
 
 interface DocumentListProps {
-  documents: MuseumDocument[];
+  documents: Array<MuseumDocument & { reality_label?: RealityLabel }>;
   title?: string;
 }
 
 export function DocumentList({
   documents,
-  title = "Documents scientifiques & archives associées",
+  title = "Documents et archives associées",
 }: DocumentListProps) {
   if (documents.length === 0) {
     return null;
@@ -49,6 +54,8 @@ export function DocumentList({
       <div className="grid gap-4 md:grid-cols-2">
         {documents.map((doc) => {
           const status = processingLabels[doc.processing_status];
+          const realityLabel =
+            doc.reality_label ?? getRealityLabelFromDocumentContent(doc.content);
           return (
             <div
               key={doc.id}
@@ -73,7 +80,12 @@ export function DocumentList({
                       </h3>
                     </div>
                   </div>
-                  <Badge variant={status.variant}>{status.label}</Badge>
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    <Badge variant={getRealityBadgeVariant(realityLabel)}>
+                      {realityLabel}
+                    </Badge>
+                    <Badge variant={status.variant}>{status.label}</Badge>
+                  </div>
                 </div>
 
                 {doc.description && (
@@ -87,15 +99,23 @@ export function DocumentList({
                 <span className="text-slate-500">
                   Ajouté le {formatDateFr(doc.created_at)}
                 </span>
-                <a
-                  href={doc.file_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-medium text-cyan-300 transition-colors hover:text-cyan-200"
-                >
-                  Consulter le fichier
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                {doc.file_url ? (
+                  <a
+                    href={doc.file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-medium text-cyan-300 transition-colors hover:text-cyan-200"
+                  >
+                    Consulter la source
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ) : (
+                  <span className="text-right text-slate-400">
+                    {realityLabel === "Fiction 2046"
+                      ? "Document fictif sans source réelle"
+                      : "Aucune source externe renseignée"}
+                  </span>
+                )}
               </div>
             </div>
           );

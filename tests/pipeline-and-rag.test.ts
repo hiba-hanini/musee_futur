@@ -105,14 +105,26 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
         zone_code: "AI LAB",
         is_speculative: false,
       }],
-      artifacts: [{
-        id: "artifact-1",
-        title: "Artefact de test",
-        description: "Description d'artefact suffisamment longue.",
-        category: "Objet",
-        historical_period: "2007",
-        exhibition_id: "gallery-1",
-      }],
+      artifacts: [
+        {
+          id: "artifact-1",
+          title: "Artefact de test",
+          description: "Description d'artefact suffisamment longue.",
+          category: "Objet",
+          historical_period: "2007",
+          exhibition_id: "gallery-1",
+          metadata: { corpus_external_id: "OBJ01", status: "Réel" },
+        },
+        {
+          id: "artifact-outside-corpus",
+          title: "Artefact hors classeur",
+          description: "Contenu absent du classeur.",
+          category: "Objet",
+          historical_period: "2007",
+          exhibition_id: "gallery-1",
+          metadata: {},
+        },
+      ],
       milestones: [{
         period_code: "2006-2010",
         year_start: 2006,
@@ -123,23 +135,37 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
         innovations: ["Innovation de test"],
         is_speculative: false,
       }],
-      documents: [{
-        title: "Archive de test",
-        description: "Description d'archive.",
-        file_type: "txt",
-        exhibition_id: "gallery-1",
-        artifact_id: null,
-      }],
+      documents: [
+        {
+          title: "Archive de test",
+          description: "Description d'archive.",
+          file_type: "txt",
+          exhibition_id: "gallery-1",
+          artifact_id: null,
+          content: "Statut de réalité : Réel",
+          corpus_external_id: "D01",
+        },
+        {
+          title: "Archive hors classeur",
+          description: "Contenu absent du classeur.",
+          file_type: "txt",
+          exhibition_id: "gallery-1",
+          artifact_id: null,
+          content: null,
+        },
+      ],
     });
 
     expect(inventory).toContain("GALERIE | Publiée | Salle 1 – L'éveil des machines");
     expect(inventory).toContain(
-      "ARTEFACT | Artefact de test | Galerie : Salle 1 – L'éveil des machines"
+      "ARTEFACT | Artefact de test | Réalité : Réel | Galerie : Salle 1 – L'éveil des machines"
     );
+    expect(inventory).not.toContain("Artefact hors classeur");
     expect(inventory).toContain("ÈRE | 2006-2010 | 2006–2010 | Ère de test");
     expect(inventory).toContain(
-      "ARCHIVE | Archive de test | Galerie : Salle 1 – L'éveil des machines"
+      "ARCHIVE | Archive de test | Réalité : Réel | Galerie : Salle 1 – L'éveil des machines"
     );
+    expect(inventory).not.toContain("Archive hors classeur");
   });
 
   it("traduit les codes de zones affichés dans les réponses sans modifier les sources", () => {

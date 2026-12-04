@@ -13,6 +13,11 @@ import { Footer } from "@/components/layout/footer";
 import { Badge } from "@/components/ui/badge";
 import { DocumentList } from "@/components/museum/document-list";
 import { formatDateFr } from "@/lib/utils";
+import {
+  getRealityBadgeVariant,
+  getRealityDetail,
+  getRealityLabel,
+} from "@/lib/museum/reality";
 import { getPublishedArtifactById } from "@/lib/services/artifacts";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +65,9 @@ export default async function ArtifactDetailPage({
   const metadataEntries = Object.entries(artifact.metadata ?? {}).filter(
     ([, val]) => val !== null && val !== undefined && val !== ""
   );
+  const realityStatus = artifact.metadata?.status ?? artifact.metadata?.statut_corpus;
+  const realityLabel = getRealityLabel(realityStatus);
+  const realityDetail = getRealityDetail(realityStatus);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -104,6 +112,12 @@ export default async function ArtifactDetailPage({
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Badge variant="violet">{artifact.category}</Badge>
                   <Badge variant="cyan">{artifact.historical_period}</Badge>
+                  <Badge variant={getRealityBadgeVariant(realityLabel)}>
+                    {realityLabel}
+                  </Badge>
+                  {realityDetail && (
+                    <span className="text-xs text-amber-200">{realityDetail}</span>
+                  )}
                 </div>
 
                 <h1 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">

@@ -1,5 +1,14 @@
 import type { Artifact, Exhibition, MuseumDocument, TimelineMilestone } from "@/types/museum";
-import { isCorpusExhibitionName } from "@/lib/museum/corpus";
+import {
+  getCorpusDocumentExternalId,
+  isCorpusArtifactExternalId,
+  isCorpusDocumentExternalId,
+  isCorpusExhibitionName,
+} from "@/lib/museum/corpus";
+import {
+  getRealityLabel,
+  getRealityLabelFromDocument,
+} from "@/lib/museum/reality";
 
 export const MUSEUM_INVENTORY_ID = "33333333-3333-4333-8333-333333333999";
 export const MUSEUM_INVENTORY_TITLE = "Inventaire des galeries, collections et archives";
@@ -20,7 +29,13 @@ export interface MuseumInventoryData {
   >[];
   artifacts: Pick<
     Artifact,
-    "id" | "title" | "description" | "category" | "historical_period" | "exhibition_id"
+    | "id"
+    | "title"
+    | "description"
+    | "category"
+    | "historical_period"
+    | "exhibition_id"
+    | "metadata"
   >[];
   milestones: Pick<
     TimelineMilestone,
@@ -33,14 +48,33 @@ export interface MuseumInventoryData {
     | "is_speculative"
     | "innovations"
   >[];
-  documents: Pick<
-    MuseumDocument,
-    "title" | "description" | "file_type" | "exhibition_id" | "artifact_id"
-  >[];
+  documents: Array<
+    Pick<
+      MuseumDocument,
+      | "title"
+      | "description"
+      | "file_type"
+      | "exhibition_id"
+      | "artifact_id"
+      | "content"
+    > & { corpus_external_id?: string | null }
+  >;
 }
 
 export function buildMuseumInventoryText(data: MuseumInventoryData): string {
-  const artifactsById = new Map(data.artifacts.map((artifact) => [artifact.id, artifact]));
+  const corpusArtifacts = data.artifacts.filter((artifact) =>
+    isCorpusArtifactExternalId(artifact.metadata?.corpus_external_id)
+  );
+  const corpusDocuments = data.documents.filter((document) =>
+    isCorpusDocumentExternalId(
+      getCorpusDocumentExternalId(
+        document.title,
+        document.content,
+        document.corpus_external_id
+      )
+    )
+  );
+  const artifactsById = new Map(corpusArtifacts.map((artifact) => [artifact.id, artifact]));
   const exhibitionsById = new Map(
     data.exhibitions.map((exhibition) => [exhibition.id, exhibition])
   );
@@ -52,13 +86,13 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
       return false;
     }
     const artifactIds = new Set(
-      data.artifacts
+      corpusArtifacts
         .filter((artifact) => artifact.exhibition_id === exhibition.id)
         .map((artifact) => artifact.id)
     );
     return (
       artifactIds.size > 0 ||
-      data.documents.some(
+      corpusDocuments.some(
         (document) =>
           document.exhibition_id === exhibition.id ||
           (document.artifact_id !== null && artifactIds.has(document.artifact_id))
@@ -67,11 +101,11 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
   });
   const publishedExhibitionIds = new Set(publishedExhibitions.map(({ id }) => id));
   const publishedArtifactIds = new Set(
-    data.artifacts
+    corpusArtifacts
       .filter((artifact) => publishedExhibitionIds.has(artifact.exhibition_id))
       .map((artifact) => artifact.id)
   );
-  const publishedDocuments = data.documents.filter(
+  const publishedDocuments = corpusDocuments.filter(
     (document) =>
       publishedExhibitionIds.has(document.exhibition_id ?? "") ||
       (document.artifact_id !== null && publishedArtifactIds.has(document.artifact_id))
@@ -82,29 +116,36 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
     "",
     "## Galeries et zones",
     ...publishedExhibitions.map((exhibition) => {
-      const artifacts = data.artifacts.filter((artifact) => {
+      const artifacts = corpusArtifacts.filter((artifact) => {
         return artifact.exhibition_id === exhibition.id;
       });
       const artifactIds = new Set(artifacts.map((artifact) => artifact.id));
-      const documents = data.documents.filter(
+      const documents = corpusDocuments.filter(
         (document) =>
           document.exhibition_id === exhibition.id ||
           (document.artifact_id !== null && artifactIds.has(document.artifact_id))
       );
+      const artifactNames = artifacts.map((artifact) => {
+        const status =
+          artifact.metadata?.status ?? artifact.metadata?.statut_corpus;
+        return `${artifact.title} — ${getRealityLabel(status)}`;
+      });
       return [
         `GALERIE | Publiée | ${exhibition.title} | Zone : ${exhibition.zone_code} | Période : ${exhibition.era_start}–${exhibition.era_end} | Catégorie : ${exhibition.category}`,
         `Description : ${exhibition.description}`,
-        `Artefacts associés : ${artifacts.length ? artifacts.map((artifact) => artifact.title).join(" ; ") : "Aucun artefact associé dans la base."}`,
-        `Documents associés : ${documents.length ? documents.map((document) => document.title).join(" ; ") : "Aucun document associé dans la base."}`,
+        `Artefacts associés : ${artifactNames.length ? artifactNames.join(" ; ") : "Aucun artefact associé dans la base."}`,
+        `Documents associés : ${documents.length ? documents.map((document) => `${document.title} — ${getRealityLabelFromDocument(document.title, document.content, document.corpus_external_id)}`).join(" ; ") : "Aucun document associé dans la base."}`,
       ].join("\n");
     }),
     "",
     "## Artefacts",
-    ...data.artifacts
+    ...corpusArtifacts
       .filter((artifact) => publishedExhibitionIds.has(artifact.exhibition_id))
       .map((artifact) => {
         const exhibition = exhibitionsById.get(artifact.exhibition_id);
-        return `ARTEFACT | ${artifact.title} | Galerie : ${exhibition?.title ?? "Galerie non identifiée"} | Zone : ${exhibition?.zone_code ?? "Non renseignée"} | Période : ${artifact.historical_period} | Catégorie : ${artifact.category} | Description : ${artifact.description}`;
+        const status =
+          artifact.metadata?.status ?? artifact.metadata?.statut_corpus;
+        return `ARTEFACT | ${artifact.title} | Réalité : ${getRealityLabel(status)} | Galerie : ${exhibition?.title ?? "Galerie non identifiée"} | Zone : ${exhibition?.zone_code ?? "Non renseignée"} | Période : ${artifact.historical_period} | Catégorie : ${artifact.category} | Description : ${artifact.description}`;
       }),
     "",
     "## Ères chronologiques",
@@ -121,7 +162,7 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
       const exhibition =
         exhibitionsById.get(document.exhibition_id ?? "") ??
         (artifact ? exhibitionsById.get(artifact.exhibition_id) : undefined);
-      return `ARCHIVE | ${document.title} | Galerie : ${exhibition?.title ?? "Galerie associée à un artefact"} | Format : ${document.file_type.toUpperCase()} | Description : ${document.description}`;
+      return `ARCHIVE | ${document.title} | Réalité : ${getRealityLabelFromDocument(document.title, document.content, document.corpus_external_id)} | Galerie : ${exhibition?.title ?? "Galerie associée à un artefact"} | Format : ${document.file_type.toUpperCase()} | Description : ${document.description}`;
     }),
   ];
 

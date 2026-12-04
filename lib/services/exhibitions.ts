@@ -1,7 +1,11 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { slugify } from "@/lib/utils";
-import { isCorpusExhibitionName } from "@/lib/museum/corpus";
+import {
+  isCorpusArtifactExternalId,
+  isCorpusExhibitionName,
+} from "@/lib/museum/corpus";
+import { getCorpusDocumentsWithRealityLabels } from "./document-reality";
 import type {
   Exhibition,
   ExhibitionDetail,
@@ -24,7 +28,7 @@ export async function getPublishedExhibitions(
   const supabase = await createServerSupabaseClient();
   let dbQuery = supabase
     .from("exhibitions")
-    .select("*, artifacts(count), documents(count)")
+    .select("*")
     .eq("status", "published")
     .order("created_at", { ascending: false });
 
@@ -41,38 +45,53 @@ export async function getPublishedExhibitions(
     throw new Error(`Impossible de charger les expositions : ${error.message}`);
   }
 
-  return (data ?? [])
-    .map((row) => {
-      const artifactsCount = Array.isArray(row.artifacts)
-        ? (row.artifacts[0]?.count ?? 0)
-        : 0;
-      const documentsCount = Array.isArray(row.documents)
-        ? (row.documents[0]?.count ?? 0)
-        : 0;
+  const corpusExhibitions = (data ?? []).filter((exhibition) =>
+    isCorpusExhibitionName(exhibition.title)
+  );
+  if (corpusExhibitions.length === 0) return [];
+
+  const exhibitionIds = corpusExhibitions.map(({ id }) => id);
+  const [artifactsResult, documentsResult] = await Promise.all([
+    supabase
+      .from("artifacts")
+      .select("id, exhibition_id, metadata")
+      .in("exhibition_id", exhibitionIds),
+    supabase.from("documents").select("*"),
+  ]);
+  if (artifactsResult.error) {
+    throw new Error(`Impossible de vérifier les œuvres du corpus : ${artifactsResult.error.message}`);
+  }
+  if (documentsResult.error) {
+    throw new Error(`Impossible de vérifier les archives du corpus : ${documentsResult.error.message}`);
+  }
+
+  const corpusArtifacts = (artifactsResult.data ?? []).filter((artifact) =>
+    isCorpusArtifactExternalId(artifact.metadata?.corpus_external_id)
+  );
+  const corpusDocuments = await getCorpusDocumentsWithRealityLabels(
+    documentsResult.data ?? []
+  );
+
+  return corpusExhibitions
+    .map((exhibition) => {
+      const artifacts = corpusArtifacts.filter(
+        (artifact) => artifact.exhibition_id === exhibition.id
+      );
+      const artifactIds = new Set(artifacts.map(({ id }) => id));
+      const documents = corpusDocuments.filter(
+        (document) =>
+          document.exhibition_id === exhibition.id ||
+          (document.artifact_id !== null && artifactIds.has(document.artifact_id))
+      );
       return {
-        id: row.id,
-        title: row.title,
-        slug: row.slug,
-        description: row.description,
-        cover_image_url: row.cover_image_url,
-        category: row.category,
-        status: row.status,
-        era_start: row.era_start,
-        era_end: row.era_end,
-        zone_code: row.zone_code,
-        is_speculative: row.is_speculative,
-        map_x: row.map_x,
-        map_y: row.map_y,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
-        artifact_count: artifactsCount,
-        document_count: documentsCount,
+        ...exhibition,
+        artifact_count: artifacts.length,
+        document_count: documents.length,
       };
     })
     .filter(
       (exhibition) =>
-        isCorpusExhibitionName(exhibition.title) &&
-        (exhibition.artifact_count > 0 || exhibition.document_count > 0)
+        exhibition.artifact_count > 0 || exhibition.document_count > 0
     );
 }
 
@@ -92,18 +111,7 @@ export async function getPublishedExhibitionCategories(): Promise<string[]> {
 
   const unique = new Set(
     (data ?? [])
-      .filter((item) => {
-        const artifacts = Array.isArray(item.artifacts)
-          ? item.artifacts[0]?.count ?? 0
-          : 0;
-        const documents = Array.isArray(item.documents)
-          ? item.documents[0]?.count ?? 0
-          : 0;
-        return (
-          isCorpusExhibitionName(item.title) &&
-          (artifacts > 0 || documents > 0)
-        );
-      })
+      .filter((item) => isCorpusExhibitionName(item.title))
       .map((item) => item.category)
   );
   return Array.from(unique);
@@ -147,7 +155,9 @@ export async function getPublishedExhibitionBySlug(
     throw new Error(`Erreur documents : ${directDocsRes.error.message}`);
   }
 
-  const artifacts = artifactsRes.data ?? [];
+  const artifacts = (artifactsRes.data ?? []).filter((artifact) =>
+    isCorpusArtifactExternalId(artifact.metadata?.corpus_external_id)
+  );
   const artifactIds = artifacts.map((a) => a.id);
 
   let artifactDocs = directDocsRes.data ?? [];
@@ -171,11 +181,13 @@ export async function getPublishedExhibitionBySlug(
   }
 
   if (artifacts.length === 0 && artifactDocs.length === 0) return null;
+  const labeledDocuments =
+    await getCorpusDocumentsWithRealityLabels(artifactDocs);
 
   return {
     ...exhibition,
     artifacts,
-    documents: artifactDocs,
+    documents: labeledDocuments,
   };
 }
 

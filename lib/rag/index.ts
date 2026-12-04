@@ -1,7 +1,11 @@
 import { PLANNED_RAG_STAGES } from "./stages";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import { MUSEUM_INVENTORY_ID } from "@/lib/museum/catalog";
-import { isCorpusExhibitionName } from "@/lib/museum/corpus";
+import {
+  isCorpusDocumentExternalId,
+  isCorpusExhibitionName,
+} from "@/lib/museum/corpus";
+import { getRealityLabelFromChunkMetadata } from "@/lib/museum/reality";
 import {
   EMBEDDING_DIMENSION,
   EMBEDDING_MODEL,
@@ -162,7 +166,11 @@ export async function searchSemanticChunks(
   });
   if (error) throw new Error(`Recherche vectorielle échouée : ${error.message}`);
 
-  const rows = (data ?? []).filter((row) => row.document_id !== MUSEUM_INVENTORY_ID);
+  const rows = (data ?? []).filter(
+    (row) =>
+      row.document_id !== MUSEUM_INVENTORY_ID &&
+      isCorpusDocumentExternalId(row.metadata?.document_external_id)
+  );
   const documentIds = Array.from(new Set(rows.map((row) => row.document_id)));
   if (documentIds.length === 0) return [];
 
@@ -281,7 +289,8 @@ export async function buildRagPromptContext(
   let currentLength = 0;
   const selected: RetrievedChunkContext[] = [];
   for (const chunk of unique) {
-    const source = `[Source: ${chunk.documentTitle} | ${chunk.pageReference ?? "Emplacement non indiqué"}]`;
+    const realityLabel = getRealityLabelFromChunkMetadata(chunk.metadata);
+    const source = `[Source: ${chunk.documentTitle} | Statut : ${realityLabel} | ${chunk.pageReference ?? "Emplacement non indiqué"}]`;
     const block = `${source}\n${chunk.content}`;
     if (currentLength + block.length > 10000) break;
     formattedContext += `${formattedContext ? "\n\n" : ""}${block}`;

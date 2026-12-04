@@ -4,10 +4,11 @@ import type {
   Artifact,
   ExhibitionWithCounts,
   ExhibitionWorldNode,
-  MuseumDocument,
   TimelineChapter,
   TimelineMilestone,
 } from "@/types/museum";
+import { isCorpusArtifactExternalId } from "@/lib/museum/corpus";
+import { getCorpusDocumentsWithRealityLabels } from "./document-reality";
 import { getPublishedExhibitions } from "./exhibitions";
 
 function parseInnovations(raw: TimelineMilestone["innovations"]): string[] {
@@ -57,12 +58,16 @@ export async function getGuidedTimelineChapters(): Promise<TimelineChapter[]> {
   }
 
   const milestones = milestonesRes.data ?? [];
-  const allArtifacts: Artifact[] = (artifactsRes.data ?? []).map((row) => {
-    const { exhibitions: _ignored, ...artifact } = row;
-    void _ignored;
-    return artifact as Artifact;
-  });
-  const allDocuments: MuseumDocument[] = documentsRes.data ?? [];
+  const allArtifacts: Artifact[] = (artifactsRes.data ?? [])
+    .filter((row) => isCorpusArtifactExternalId(row.metadata?.corpus_external_id))
+    .map((row) => {
+      const { exhibitions: _ignored, ...artifact } = row;
+      void _ignored;
+      return artifact as Artifact;
+    });
+  const allDocuments = await getCorpusDocumentsWithRealityLabels(
+    documentsRes.data ?? []
+  );
   const publishedExpoIds = new Set(exhibitions.map((e) => e.id));
 
   return milestones.map((milestone) => {
@@ -126,12 +131,16 @@ export async function getExplorationWorldNodes(): Promise<
     );
   }
 
-  const allArtifacts: Artifact[] = (artifactsRes.data ?? []).map((row) => {
-    const { exhibitions: _ignored, ...artifact } = row;
-    void _ignored;
-    return artifact as Artifact;
-  });
-  const allDocuments: MuseumDocument[] = documentsRes.data ?? [];
+  const allArtifacts: Artifact[] = (artifactsRes.data ?? [])
+    .filter((row) => isCorpusArtifactExternalId(row.metadata?.corpus_external_id))
+    .map((row) => {
+      const { exhibitions: _ignored, ...artifact } = row;
+      void _ignored;
+      return artifact as Artifact;
+    });
+  const allDocuments = await getCorpusDocumentsWithRealityLabels(
+    documentsRes.data ?? []
+  );
 
   return exhibitions.map((expo) => {
     const expoArtifacts = allArtifacts.filter(

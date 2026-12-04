@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { buildMuseumInventoryText, MUSEUM_INVENTORY_ID, MUSEUM_INVENTORY_TITLE } from "@/lib/museum/catalog";
+import { getCorpusDocumentExternalId } from "@/lib/museum/corpus";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import { generateChunkEmbeddings } from "@/lib/rag";
 
@@ -14,6 +15,7 @@ async function ingestMuseumInventory() {
     { data: artifacts, error: artifactsError },
     { data: milestones, error: milestonesError },
     { data: documents, error: documentsError },
+    { data: chunks, error: chunksError },
   ] = await Promise.all([
     supabase
       .from("exhibitions")
@@ -22,7 +24,7 @@ async function ingestMuseumInventory() {
       .order("title", { ascending: true }),
     supabase
       .from("artifacts")
-      .select("id, title, description, category, historical_period, exhibition_id")
+      .select("id, title, description, category, historical_period, exhibition_id, metadata")
       .order("created_at", { ascending: true }),
     supabase
       .from("timeline_milestones")
@@ -30,21 +32,41 @@ async function ingestMuseumInventory() {
       .order("sort_order", { ascending: true }),
     supabase
       .from("documents")
-      .select("id, title, description, file_type, exhibition_id, artifact_id")
+      .select("id, title, description, file_type, exhibition_id, artifact_id, content")
       .neq("id", MUSEUM_INVENTORY_ID)
       .order("created_at", { ascending: true }),
+    supabase
+      .from("document_chunks")
+      .select("document_id, metadata")
+      .order("chunk_index", { ascending: true }),
   ]);
 
   if (exhibitionsError) throw new Error(`Chargement des galeries impossible : ${exhibitionsError.message}`);
   if (artifactsError) throw new Error(`Chargement des artefacts impossible : ${artifactsError.message}`);
   if (milestonesError) throw new Error(`Chargement des ères impossible : ${milestonesError.message}`);
   if (documentsError) throw new Error(`Chargement des archives impossible : ${documentsError.message}`);
+  if (chunksError) throw new Error(`Chargement des identifiants du corpus impossible : ${chunksError.message}`);
+
+  const documentExternalIds = new Map<string, string>();
+  for (const chunk of chunks ?? []) {
+    const externalId = getCorpusDocumentExternalId(
+      undefined,
+      undefined,
+      chunk.metadata?.document_external_id
+    );
+    if (externalId) documentExternalIds.set(chunk.document_id, externalId);
+  }
 
   const inventory = buildMuseumInventoryText({
     exhibitions: exhibitions ?? [],
     artifacts: artifacts ?? [],
     milestones: milestones ?? [],
-    documents: documents ?? [],
+    documents: (documents ?? []).map((document) => ({
+      ...document,
+      corpus_external_id:
+        documentExternalIds.get(document.id) ??
+        getCorpusDocumentExternalId(document.title, document.content),
+    })),
   });
   const publicFilePath = path.join(process.cwd(), "public", "documents", "inventaire-musee.txt");
   await mkdir(path.dirname(publicFilePath), { recursive: true });

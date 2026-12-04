@@ -3,12 +3,15 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Send, ShieldCheck, Sparkles } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { isRealityLabel, type RealityLabel } from "@/lib/museum/reality";
 
 interface ChatSource {
   chunkId: string;
   documentId: string;
   documentTitle: string;
   excerpt: string;
+  realityLabel: RealityLabel;
   pageReference?: string;
   similarity?: number;
 }
@@ -22,6 +25,7 @@ interface ChatMessage {
   insufficientEvidence?: boolean;
   facts?: string[];
   deductions?: string[];
+  realityLabels?: RealityLabel[];
 }
 
 const suggestions = [
@@ -77,6 +81,9 @@ export function DocumentAssistant() {
           insufficientEvidence: data.insufficientEvidence,
           facts: data.facts,
           deductions: data.deductions,
+          realityLabels: Array.isArray(data.realityLabels)
+            ? data.realityLabels.filter(isRealityLabel)
+            : [],
         },
       ]);
     } catch (error) {
@@ -173,6 +180,24 @@ export function DocumentAssistant() {
                         : "border-[#79380B]/12 bg-[#FBF5D2]/70 text-[#441004]"
                     }`}
                   >
+                    {message.realityLabels && message.realityLabels.length > 0 && (
+                      <div className="mb-3 flex flex-wrap gap-1.5">
+                        {message.realityLabels.map((label) => (
+                          <Badge
+                            key={label}
+                            variant={
+                              label === "Réel"
+                                ? "emerald"
+                                : label === "Fiction 2046"
+                                  ? "amber"
+                                  : "slate"
+                            }
+                          >
+                            {label}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                     <p className="break-words text-sm leading-7">{message.content}</p>
 
                     {message.role === "assistant" && message.confidence && (
@@ -232,11 +257,24 @@ export function DocumentAssistant() {
                               key={source.chunkId}
                               className="border border-[#79380B]/12 bg-white/50 px-3 py-2"
                             >
-                              <summary className="cursor-pointer text-xs font-semibold text-[#79380B]">
-                                {source.documentTitle}
-                                {source.pageReference
-                                  ? ` · ${source.pageReference}`
-                                  : ""}
+                              <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-xs font-semibold text-[#79380B]">
+                                <span>
+                                  {source.documentTitle}
+                                  {source.pageReference
+                                    ? ` · ${source.pageReference}`
+                                    : ""}
+                                </span>
+                                <Badge
+                                  variant={
+                                    source.realityLabel === "Réel"
+                                      ? "emerald"
+                                      : source.realityLabel === "Fiction 2046"
+                                        ? "amber"
+                                        : "slate"
+                                  }
+                                >
+                                  {source.realityLabel}
+                                </Badge>
                               </summary>
                               <p className="mt-2 text-xs leading-5 text-[#441004]/65">
                                 {source.excerpt}

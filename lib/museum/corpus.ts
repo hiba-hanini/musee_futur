@@ -14,6 +14,12 @@ const corpusExhibitionNames = new Set(
   CORPUS_EXHIBITION_NAMES.map(normalizeExhibitionName)
 );
 
+const corpusDocumentIdsByKnownTitle = new Map([
+  ["AR6 Synthesis Report – Climate Change 2023", "D35"],
+  ["ITER Cooperation", "D51"],
+  ["Grigori Perelman", "D53"],
+]);
+
 function normalizeExhibitionName(name: string): string {
   return name
     .normalize("NFD")
@@ -25,4 +31,37 @@ function normalizeExhibitionName(name: string): string {
 
 export function isCorpusExhibitionName(name: string): boolean {
   return corpusExhibitionNames.has(normalizeExhibitionName(name));
+}
+
+export function isCorpusArtifactExternalId(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const match = /^OBJ(\d{2,3})$/.exec(value);
+  if (!match) return false;
+
+  const number = Number(match[1]);
+  const expectedId = `OBJ${number < 10 ? `0${number}` : number}`;
+  return number >= 1 && number <= 119 && value === expectedId;
+}
+
+export function isCorpusDocumentExternalId(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const match = /^D(\d{2,3})$/.exec(value);
+  if (!match) return false;
+
+  const number = Number(match[1]);
+  const expectedId = `D${String(number).padStart(2, "0")}`;
+  return number >= 1 && number <= 148 && value === expectedId;
+}
+
+export function getCorpusDocumentExternalId(
+  title: string | null | undefined,
+  content: string | null | undefined,
+  externalId?: unknown
+): string | null {
+  if (isCorpusDocumentExternalId(externalId)) return externalId;
+
+  const contentId = content?.match(/^ID source corpus\s*:\s*(D\d{2,3})\s*$/im)?.[1];
+  if (isCorpusDocumentExternalId(contentId)) return contentId;
+
+  return title ? corpusDocumentIdsByKnownTitle.get(title.trim()) ?? null : null;
 }

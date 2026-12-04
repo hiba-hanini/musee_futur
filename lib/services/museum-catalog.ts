@@ -1,5 +1,9 @@
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
-import { isCorpusExhibitionName } from "@/lib/museum/corpus";
+import {
+  isCorpusArtifactExternalId,
+  isCorpusExhibitionName,
+} from "@/lib/museum/corpus";
+import { getCorpusDocumentsWithRealityLabels } from "./document-reality";
 import type { Artifact, Exhibition } from "@/types/museum";
 
 export interface MuseumHomeGallery extends Pick<
@@ -30,9 +34,9 @@ export async function getMuseumHomeGalleries(): Promise<MuseumHomeGallery[]> {
       .order("title", { ascending: true }),
     supabase
       .from("artifacts")
-      .select("id, title, image_url, historical_period, exhibition_id")
+      .select("id, title, image_url, historical_period, exhibition_id, metadata")
       .order("created_at", { ascending: true }),
-    supabase.from("documents").select("id, exhibition_id, artifact_id"),
+    supabase.from("documents").select("*"),
   ]);
 
   if (exhibitionsResult.error) {
@@ -45,8 +49,12 @@ export async function getMuseumHomeGalleries(): Promise<MuseumHomeGallery[]> {
     throw new Error(`Impossible de charger les documents : ${documentsResult.error.message}`);
   }
 
-  const artifacts = artifactsResult.data ?? [];
-  const documents = documentsResult.data ?? [];
+  const artifacts = (artifactsResult.data ?? []).filter((artifact) =>
+    isCorpusArtifactExternalId(artifact.metadata?.corpus_external_id)
+  );
+  const documents = await getCorpusDocumentsWithRealityLabels(
+    documentsResult.data ?? []
+  );
 
   return (exhibitionsResult.data ?? [])
     .filter((exhibition) => {
