@@ -1,0 +1,111 @@
+/* ==========================================================================
+   ENQUÊTE TEMPORELLE — styles discrets, dans l'univers du Musée du Futur
+   ========================================================================== */
+
+/* Mode loupe : le curseur devient une loupe partout */
+html.enquete-loupe,
+html.enquete-loupe * { cursor: zoom-in !important; }
+html.enquete-loupe [data-enquete-ui],
+html.enquete-loupe [data-enquete-ui] * { cursor: auto !important; }
+html.enquete-loupe [data-enquete-ui] button { cursor: pointer !important; }
+
+/* Cadre fin couleur encre quand la loupe est sortie */
+.enquete-cadre {
+  box-shadow: inset 0 0 0 1px rgba(121, 56, 11, 0.45), inset 0 0 80px rgba(68, 16, 4, 0.12);
+}
+
+/* Anomalie relevée : cercle d'encre pointillé + numéro manuscrit */
+.enquete-found {
+  outline: 1.5px dashed #8b1e16;
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+.enquete-tag {
+  position: absolute; top: -14px; right: -14px; z-index: 5;
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9999px;
+  border: 1.5px solid #8b1e16; background: #fbf5d2; color: #8b1e16;
+  font: italic 700 11px/1 Georgia, serif; transform: rotate(-8deg); pointer-events: none;
+  animation: enquete-ink 0.5s ease-out both;
+}
+@keyframes enquete-ink { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } }
+
+/* Retour de clic : encre qui apparaît puis s'efface */
+.enquete-note {
+  position: fixed; z-index: 2147483000; pointer-events: none; transform: translate(-50%, -130%);
+  white-space: nowrap; font: italic 13px/1.2 Georgia, serif; color: #441004;
+  background: rgba(251, 245, 210, 0.95); border: 1px solid rgba(121, 56, 11, 0.35);
+  padding: 4px 9px; border-radius: 4px; box-shadow: 0 4px 14px rgba(68, 16, 4, 0.15);
+  animation: enquete-fade 1.5s ease-out forwards;
+}
+.enquete-note.is-found { color: #8b1e16; border-color: #8b1e16; font-weight: 700; }
+@keyframes enquete-fade {
+  0% { opacity: 0; transform: translate(-50%, -100%); }
+  15% { opacity: 1; transform: translate(-50%, -130%); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -150%); }
+}
+.enquete-ring {
+  position: fixed; z-index: 2147482999; pointer-events: none; width: 54px; height: 54px;
+  margin: -27px 0 0 -27px; border-radius: 9999px; border: 2px solid #8b1e16;
+  animation: enquete-ring 0.7s ease-out forwards;
+}
+@keyframes enquete-ring { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+
+/* Carnet : papier ligné */
+.enquete-papier {
+  background-color: #fbf5d2;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(121, 56, 11, 0.09) 27px 28px);
+}
+.enquete-pulse { animation: enquete-pulse 1.2s ease-out 2; }
+@keyframes enquete-pulse { 50% { box-shadow: 0 0 0 6px rgba(139, 30, 22, 0.25); } }
+
+/* Date instable : un micro-tremblement pendant la bascule */
+.enquete-flicker { display: inline-block; animation: enquete-flicker 0.16s steps(2) both; }
+@keyframes enquete-flicker {
+  0% { transform: translateX(-1px); opacity: 0.85; }
+  100% { transform: translateX(1px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enquete-tag, .enquete-note, .enquete-ring, .enquete-pulse, .enquete-flicker { animation-duration: 0.01s !important; }
+}
+
+/* ---------- Anomalies visuelles ---------- */
+/* Sablier : bulbes et filet de sable */
+.sab-top, .sab-bot { transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes sab-grow { from { transform: scaleY(0.06); } to { transform: scaleY(1); } }
+@keyframes sab-shrink { from { transform: scaleY(1); } to { transform: scaleY(0.06); } }
+@keyframes sab-monte { to { stroke-dashoffset: 5; } }
+@keyframes sab-tombe { to { stroke-dashoffset: -5; } }
+.sab-inverse .sab-top { animation: sab-grow 16s linear infinite; }
+.sab-inverse .sab-bot { animation: sab-shrink 16s linear infinite; }
+.sab-inverse .sab-stream { animation: sab-monte 0.45s linear infinite; }
+.sab-normal .sab-top { animation: sab-shrink 16s linear infinite; }
+.sab-normal .sab-bot { animation: sab-grow 16s linear infinite; }
+.sab-normal .sab-stream { animation: sab-tombe 0.45s linear infinite; }
+
+/* Flamme de la fusée */
+.enq-flamme { transform-box: fill-box; transform-origin: 50% 0%; animation: enq-flamme 0.18s ease-in-out infinite alternate; }
+@keyframes enq-flamme { to { transform: scaleY(0.78) scaleX(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sab-top, .sab-bot, .sab-stream, .enq-flamme { animation-duration: 60s !important; }
+}
+
+/* ---------- Ouverture de la faille (activation du mode enquête) ---------- */
+.enquete-faille {
+  background:
+    radial-gradient(ellipse 2px 60% at 50% 50%, rgba(255, 251, 234, 0.95), transparent),
+    radial-gradient(ellipse 40% 70% at 50% 50%, rgba(139, 30, 22, 0.28), transparent 70%);
+  animation: enquete-faille 1.2s ease-out forwards;
+}
+@keyframes enquete-faille {
+  0% { opacity: 0; transform: scaleX(0.02); filter: hue-rotate(0deg); }
+  20% { opacity: 1; transform: scaleX(1) skewX(-4deg); }
+  35% { transform: scaleX(1.05) skewX(3deg) translateX(4px); }
+  50% { transform: scaleX(1) skewX(0) translateX(-3px); filter: hue-rotate(25deg); }
+  100% { opacity: 0; transform: scaleX(2.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enquete-faille { animation-duration: 0.3s !important; }
+}

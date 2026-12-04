@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { BoutonEnquete } from "@/components/enquete/EnqueteContext";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -57,6 +58,7 @@ export function Navbar() {
               </Link>
             );
           })}
+          <BoutonEnquete />
         </nav>
 
         <button
@@ -99,6 +101,9 @@ export function Navbar() {
                 </Link>
               );
             })}
+            <div className="pt-2">
+              <BoutonEnquete className="w-full inline-flex items-center justify-center gap-2 border border-[#79380B] px-3.5 py-2.5 font-sans text-xs font-bold tracking-[0.12em] text-[#79380B] uppercase hover:bg-[#79380B] hover:text-[#FBF5D2]" />
+            </div>
           </div>
         </div>
       )}

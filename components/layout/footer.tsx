@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Compass } from "lucide-react";
+import { AnomalieHorloge } from "@/components/enquete/Anomalies";
 
 export function Footer() {
   return (
@@ -100,10 +101,13 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#FBF5D2]/15 pt-6 text-xs text-[#FBF5D2]/50 sm:flex-row sm:items-center">
-          <p>
-            © {new Date().getFullYear()} Musée du Futur — Une visite entre passé
-            et futur.
-          </p>
+          <div className="flex items-center gap-4">
+            <AnomalieHorloge size={64} className="shrink-0" />
+            <p>
+              © {new Date().getFullYear()} Musée du Futur — Une visite entre passé
+              et futur.
+            </p>
+          </div>
         </div>
       </div>
     </footer>

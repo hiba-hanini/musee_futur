@@ -4,6 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Clock3, Layers3 } from "lucide-react";
+import {
+  AnomalieCarte,
+  AnomalieOmbre,
+  AnomalieSablier,
+  CARTE_NORMALE,
+} from "@/components/enquete/Anomalies";
 import type { TimelineMilestone } from "@/types/museum";
 import type { MuseumHomeGallery } from "@/lib/services/museum-catalog";
 import { getFirstSentence } from "@/lib/utils";
@@ -33,6 +39,13 @@ export function EntranceHub({
     ...(cabinetGallery ? [cabinetGallery] : []),
     ...publishedGalleries.filter((gallery) => gallery.id !== cabinetGallery?.id),
   ].slice(0, 3);
+  const isSalle2Gallery = (gallery: MuseumHomeGallery) =>
+    gallery.slug === "salle-2-cap-sur-les-etoiles" ||
+    gallery.title.toLocaleLowerCase().includes("salle 2");
+  const carteAnomalyIndex = (() => {
+    const idx = featuredGalleries.findIndex((g) => !isSalle2Gallery(g));
+    return idx >= 0 ? idx : 0;
+  })();
 
   return (
     <main id="main-content">
@@ -56,12 +69,15 @@ export function EntranceHub({
             <p className="mb-5 text-[11px] font-semibold tracking-[0.28em] text-[#FEE39F] uppercase">
               Un voyageur revenu de 2046
             </p>
-            <h1 className="font-display max-w-2xl text-5xl leading-[0.92] font-medium sm:text-7xl lg:text-[86px]">
-              Je reviens de 2046.
-              <span className="block italic text-[#EFBB55]">
-                Voici ce que l’humanité a réussi.
-              </span>
-            </h1>
+            <div className="flex flex-wrap items-center gap-6">
+              <h1 className="font-display max-w-2xl text-5xl leading-[0.92] font-medium sm:text-7xl lg:text-[86px]">
+                Je reviens de 2046.
+                <span className="block italic text-[#EFBB55]">
+                  Voici ce que l’humanité a réussi.
+                </span>
+              </h1>
+              <AnomalieSablier size={84} className="shrink-0" />
+            </div>
             <p className="mt-7 max-w-xl text-base leading-7 text-[#FBF5D2]/90 sm:text-lg">
               Des inventions, des découvertes et des histoires humaines qui ont
               changé le monde — racontées depuis demain.
@@ -107,18 +123,15 @@ export function EntranceHub({
 
           {publishedGalleries.length > 0 ? (
             <div className="mt-10 grid gap-6 lg:grid-cols-3">
-              {featuredGalleries.map((gallery, index) => (
-                <motion.article
-                  key={gallery.id}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: index * 0.06 }}
-                  className="group"
-                >
+              {featuredGalleries.map((gallery, index) => {
+                const isSalle2 = isSalle2Gallery(gallery);
+                const isCarteAnomaly = index === carteAnomalyIndex && !isSalle2;
+                const cardInner = (
                   <Link href={`/exhibitions/${gallery.slug}`} className="block">
                     <div className="relative aspect-[4/3] overflow-hidden bg-[#FEE39F]">
-                      {gallery.cover_image_url ? (
+                      {isSalle2 ? (
+                        <AnomalieOmbre className="h-full w-full [&>svg]:h-full [&>svg]:w-full" />
+                      ) : gallery.cover_image_url ? (
                         <Image
                           src={gallery.cover_image_url}
                           alt=""
@@ -147,8 +160,31 @@ export function EntranceHub({
                       </p>
                     )}
                   </Link>
-                </motion.article>
-              ))}
+                );
+
+                return (
+                  <motion.article
+                    key={gallery.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: index * 0.06 }}
+                    className="group"
+                  >
+                    {isCarteAnomaly ? (
+                      <AnomalieCarte className="h-full border border-[#79380B]/15 bg-[#FBF5D2] p-4">
+                        {cardInner}
+                      </AnomalieCarte>
+                    ) : (
+                      <div
+                        className={`h-full border border-[#79380B]/15 bg-[#FBF5D2] p-4 ${CARTE_NORMALE}`}
+                      >
+                        {cardInner}
+                      </div>
+                    )}
+                  </motion.article>
+                );
+              })}
             </div>
           ) : (
             <p className="mt-10 border-l-2 border-[#EFBB55] pl-5 text-sm leading-7 text-[#441004]/70">

@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArtifactCard } from "@/components/museum/artifact-card";
 import { DocumentList } from "@/components/museum/document-list";
 import { Reveal } from "@/components/motion/reveal";
+import { AnomalieCasque, AnomalieReflet } from "@/components/enquete/Anomalies";
 import { formatDateFr } from "@/lib/utils";
 import {
   getPublishedExhibitionBySlug,
@@ -52,6 +53,9 @@ export default async function ExhibitionDetailPage({
   if (slug !== canonicalSlug) {
     redirect(`/exhibitions/${canonicalSlug}`);
   }
+  const isSalle2 =
+    canonicalSlug === "salle-2-cap-sur-les-etoiles" ||
+    exhibition.title.toLowerCase().includes("salle 2");
 
   const allExhibitions = await getPublishedExhibitions();
   const roomIndex = allExhibitions.findIndex((room) => room.id === exhibition.id);
@@ -170,6 +174,42 @@ export default async function ExhibitionDetailPage({
             </div>
           </div>
         </section>
+
+        {isSalle2 && (
+          <section className="border-b border-[#79380B]/15 bg-[#FBF5D2]/80 py-12 sm:py-14">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+                <div>
+                  <p className="text-[10px] font-bold tracking-[0.2em] text-[#AD6D15] uppercase">
+                    Iconographie de la galerie
+                  </p>
+                  <h2 className="font-display mt-1 text-3xl font-semibold text-[#441004] sm:text-4xl">
+                    Planches d&apos;archives — Cap sur les étoiles
+                  </h2>
+                </div>
+                <p className="text-xs text-[#441004]/60">
+                  Études visuelles tirées des missions orbitales et extravéhiculaires.
+                </p>
+              </div>
+
+              <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+                <figure className="border border-[#79380B]/20 bg-white/60 p-4 lg:col-span-7">
+                  <AnomalieReflet />
+                  <figcaption className="mt-3 text-xs text-[#441004]/65">
+                    Lancement orbital au crépuscule — étude d&apos;archive au bord du lac.
+                  </figcaption>
+                </figure>
+
+                <figure className="border border-[#79380B]/20 bg-white/60 p-4 lg:col-span-5">
+                  <AnomalieCasque className="mx-auto max-w-[300px]" />
+                  <figcaption className="mt-3 text-center text-xs text-[#441004]/65">
+                    Combinaison extravéhiculaire — étude optique de la visière.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Liste des œuvres associées */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../components";
 
 @theme inline {
   --color-background: #fbf5d2;
