@@ -6,18 +6,46 @@ export const CORPUS_EXHIBITION_NAMES = [
   "Salle 5 – Le numérique dans la poche",
   "Salle 6 – Les grandes découvertes",
   "Salle 7 – 2027-2046 : souvenirs du futur",
-  "Exposition éphémère – Le cabinet des curiosités",
   "Salle 8 – Climat, énergie et société",
+  "Exposition éphémère – Le cabinet des curiosités",
 ] as const;
 
 const corpusExhibitionNames = new Set(
   CORPUS_EXHIBITION_NAMES.map(normalizeExhibitionName)
+);
+const corpusExhibitionOrder = new Map(
+  CORPUS_EXHIBITION_NAMES.map((name, index) => [
+    normalizeExhibitionName(name),
+    index,
+  ])
 );
 
 const corpusDocumentIdsByKnownTitle = new Map([
   ["AR6 Synthesis Report – Climate Change 2023", "D35"],
   ["ITER Cooperation", "D51"],
   ["Grigori Perelman", "D53"],
+]);
+
+const corpusDocumentDuplicateNotes = new Map([
+  [
+    "D08",
+    "Même publication que D56 (arXiv 1706.03762) ; les deux fiches sont conservées séparément.",
+  ],
+  [
+    "D56",
+    "Même publication que D08 (arXiv 1706.03762) ; les deux fiches sont conservées séparément.",
+  ],
+]);
+
+const corpusThemeOverlapNotes = new Map([
+  [
+    normalizeExhibitionName("Salle 4 – L'énergie des étoiles"),
+    "Thématique proche de la Salle 8 autour de l’énergie et du climat ; les deux salles restent distinctes.",
+  ],
+  [
+    normalizeExhibitionName("Salle 8 – Climat, énergie et société"),
+    "Thématique proche de la Salle 4 autour de l’énergie ; les deux salles restent distinctes.",
+  ],
 ]);
 
 function normalizeExhibitionName(name: string): string {
@@ -31,6 +59,22 @@ function normalizeExhibitionName(name: string): string {
 
 export function isCorpusExhibitionName(name: string): boolean {
   return corpusExhibitionNames.has(normalizeExhibitionName(name));
+}
+
+export function getCorpusExhibitionOrder(name: string): number {
+  return corpusExhibitionOrder.get(normalizeExhibitionName(name)) ?? Number.MAX_SAFE_INTEGER;
+}
+
+export function getCorpusThemeOverlapNote(name: string): string | null {
+  return corpusThemeOverlapNotes.get(normalizeExhibitionName(name)) ?? null;
+}
+
+export function getCorpusDocumentDuplicateNote(
+  externalId: string | null | undefined
+): string | null {
+  return externalId
+    ? corpusDocumentDuplicateNotes.get(externalId) ?? null
+    : null;
 }
 
 export function isCorpusArtifactExternalId(value: unknown): value is string {

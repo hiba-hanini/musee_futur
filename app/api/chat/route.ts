@@ -7,7 +7,10 @@ import {
   isMuseumContentQuestion,
 } from "@/lib/museum/inventory-fallback";
 import { localizeZoneLabels } from "@/lib/museum/presentation";
-import { getRealityLabelFromChunkMetadata } from "@/lib/museum/reality";
+import {
+  getDocumentDisplayTitle,
+  getRealityLabelFromChunkMetadata,
+} from "@/lib/museum/reality";
 
 const chatSchema = z.object({
   question: z.string().trim().min(3).max(2000),
@@ -174,7 +177,10 @@ export async function POST(request: NextRequest) {
         sourcesByDocument.set(chunk.documentId, {
           chunkId: chunk.chunkId,
           documentId: chunk.documentId,
-          documentTitle: chunk.documentTitle,
+          documentTitle: getDocumentDisplayTitle(
+            chunk.documentTitle,
+            getRealityLabelFromChunkMetadata(chunk.metadata)
+          ),
           excerpt: localizeZoneLabels(chunk.content.slice(0, 360)),
           realityLabel: getRealityLabelFromChunkMetadata(chunk.metadata),
           pageReference: chunk.pageReference,

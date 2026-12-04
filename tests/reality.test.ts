@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getDocumentDisplayTitle,
   getRealityLabel,
   getRealityLabelFromChunkMetadata,
   getRealityLabelFromDocumentContent,
@@ -12,6 +13,18 @@ import {
 } from "@/lib/museum/corpus";
 
 describe("étiquettes de réalité", () => {
+  it("retire les références de revue accolées aux titres fictifs", () => {
+    expect(
+      getDocumentDisplayTitle(
+        "Titre inventé (The Lancet Digital Health)",
+        "Fiction 2046"
+      )
+    ).toBe("Titre inventé");
+    expect(getDocumentDisplayTitle("Titre réel (Nature)", "Réel")).toBe(
+      "Titre réel (Nature)"
+    );
+  });
+
   it("distingue les faits, la fiction et les prévisions non réalisées", () => {
     expect(getRealityLabel("Réel (projet en cours)")).toBe("Réel");
     expect(getRealityLabel("Imaginaire")).toBe("Fiction 2046");

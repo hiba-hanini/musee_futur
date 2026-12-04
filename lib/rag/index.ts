@@ -5,7 +5,10 @@ import {
   isCorpusDocumentExternalId,
   isCorpusExhibitionName,
 } from "@/lib/museum/corpus";
-import { getRealityLabelFromChunkMetadata } from "@/lib/museum/reality";
+import {
+  getDocumentDisplayTitle,
+  getRealityLabelFromChunkMetadata,
+} from "@/lib/museum/reality";
 import {
   EMBEDDING_DIMENSION,
   EMBEDDING_MODEL,
@@ -290,7 +293,11 @@ export async function buildRagPromptContext(
   const selected: RetrievedChunkContext[] = [];
   for (const chunk of unique) {
     const realityLabel = getRealityLabelFromChunkMetadata(chunk.metadata);
-    const source = `[Source: ${chunk.documentTitle} | Statut : ${realityLabel} | ${chunk.pageReference ?? "Emplacement non indiqué"}]`;
+    const sourceTitle = getDocumentDisplayTitle(
+      chunk.documentTitle,
+      realityLabel
+    );
+    const source = `[Source: ${sourceTitle} | Statut : ${realityLabel} | ${chunk.pageReference ?? "Emplacement non indiqué"}]`;
     const block = `${source}\n${chunk.content}`;
     if (currentLength + block.length > 10000) break;
     formattedContext += `${formattedContext ? "\n\n" : ""}${block}`;

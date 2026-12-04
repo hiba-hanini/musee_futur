@@ -2,10 +2,12 @@ import { ExternalLink, FileCode2, FileText, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDateFr } from "@/lib/utils";
 import {
+  getDocumentDisplayTitle,
   getRealityBadgeVariant,
   getRealityLabelFromDocumentContent,
   type RealityLabel,
 } from "@/lib/museum/reality";
+import { getCorpusDocumentDuplicateNote } from "@/lib/museum/corpus";
 import type { DocumentProcessingStatus, MuseumDocument } from "@/types/museum";
 
 const processingLabels: Record<
@@ -22,7 +24,12 @@ const processingLabels: Record<
 };
 
 interface DocumentListProps {
-  documents: Array<MuseumDocument & { reality_label?: RealityLabel }>;
+  documents: Array<
+    MuseumDocument & {
+      reality_label?: RealityLabel;
+      corpus_external_id?: string;
+    }
+  >;
   title?: string;
 }
 
@@ -56,6 +63,9 @@ export function DocumentList({
           const status = processingLabels[doc.processing_status];
           const realityLabel =
             doc.reality_label ?? getRealityLabelFromDocumentContent(doc.content);
+          const duplicateNote = getCorpusDocumentDuplicateNote(
+            doc.corpus_external_id
+          );
           return (
             <div
               key={doc.id}
@@ -76,7 +86,7 @@ export function DocumentList({
                         {doc.file_type}
                       </span>
                       <h3 className="font-display text-base font-semibold text-white">
-                        {doc.title}
+                        {getDocumentDisplayTitle(doc.title, realityLabel)}
                       </h3>
                     </div>
                   </div>
@@ -93,13 +103,18 @@ export function DocumentList({
                     {doc.description}
                   </p>
                 )}
+                {duplicateNote && (
+                  <p className="border-l-2 border-amber-400/70 pl-3 text-xs leading-5 text-amber-100/80">
+                    Doublon vérifié : {duplicateNote}
+                  </p>
+                )}
               </div>
 
               <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-3.5 text-xs">
                 <span className="text-slate-500">
                   Ajouté le {formatDateFr(doc.created_at)}
                 </span>
-                {doc.file_url ? (
+                {doc.file_url && realityLabel !== "Fiction 2046" ? (
                   <a
                     href={doc.file_url}
                     target="_blank"

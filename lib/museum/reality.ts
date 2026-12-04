@@ -10,6 +10,15 @@ export function isRealityLabel(value: unknown): value is RealityLabel {
   );
 }
 
+export function getDocumentDisplayTitle(
+  title: string,
+  realityLabel: RealityLabel
+): string {
+  return realityLabel === "Fiction 2046"
+    ? title.replace(/\s+\([^()]*\)\s*$/, "").trim()
+    : title;
+}
+
 export function getRealityLabel(status: unknown): RealityLabel {
   if (typeof status !== "string") return "Statut à vérifier";
 

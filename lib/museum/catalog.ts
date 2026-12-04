@@ -6,6 +6,7 @@ import {
   isCorpusExhibitionName,
 } from "@/lib/museum/corpus";
 import {
+  getDocumentDisplayTitle,
   getRealityLabel,
   getRealityLabelFromDocument,
 } from "@/lib/museum/reality";
@@ -162,7 +163,12 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
       const exhibition =
         exhibitionsById.get(document.exhibition_id ?? "") ??
         (artifact ? exhibitionsById.get(artifact.exhibition_id) : undefined);
-      return `ARCHIVE | ${document.title} | Réalité : ${getRealityLabelFromDocument(document.title, document.content, document.corpus_external_id)} | Galerie : ${exhibition?.title ?? "Galerie associée à un artefact"} | Format : ${document.file_type.toUpperCase()} | Description : ${document.description}`;
+      const realityLabel = getRealityLabelFromDocument(
+        document.title,
+        document.content,
+        document.corpus_external_id
+      );
+      return `ARCHIVE | ${getDocumentDisplayTitle(document.title, realityLabel)} | Réalité : ${realityLabel} | Galerie : ${exhibition?.title ?? "Galerie associée à un artefact"} | Format : ${document.file_type.toUpperCase()} | Description : ${document.description}`;
     }),
   ];
 
