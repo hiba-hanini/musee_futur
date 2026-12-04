@@ -236,13 +236,33 @@ export function InfoIntoxStudio({ exhibitions }: InfoIntoxStudioProps) {
                     </span>
                     <span className="font-louvre-label text-[11px] tracking-[0.12em] text-[#707070] uppercase">
                       {analysisResult.usedLlm
-                        ? "Maths + RAG + Groq LLM"
+                        ? "Maths + RAG + LLM"
                         : "Maths + RAG"}
                     </span>
                   </div>
                   <p className="text-sm leading-relaxed text-[#1A1A1A]">
                     {analysisResult.aiExplanation}
                   </p>
+                  {analysisResult.rejectionReason && (
+                    <div className="border border-[#9B2226]/35 bg-[#FBEAEA] px-4 py-3 text-xs text-[#9B2226]">
+                      <span className="font-louvre-label mr-1.5 font-semibold tracking-wider uppercase">
+                        Justification du refus :
+                      </span>
+                      {analysisResult.rejectionReason}
+                    </div>
+                  )}
+                  {analysisResult.supportingSources.length > 0 && (
+                    <div className="border border-[#007A7C]/35 bg-[#EEF7F7] px-4 py-3 text-xs text-[#005F61]">
+                      <p className="font-louvre-label font-semibold tracking-wider uppercase">
+                        Sources confirmant l&apos;information
+                      </p>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#1A1A1A]">
+                        {analysisResult.supportingSources.map((src) => (
+                          <li key={src}>{src}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -491,6 +511,12 @@ export function InfoIntoxStudio({ exhibitions }: InfoIntoxStudioProps) {
                       <h3 className="font-display text-2xl font-normal text-black">
                         {proposalResult.statusLabel}
                       </h3>
+                      {!proposalResult.accepted &&
+                        proposalResult.rejectionReason && (
+                          <p className="mt-1.5 text-xs font-medium text-[#9B2226]">
+                            {proposalResult.rejectionReason}
+                          </p>
+                        )}
                     </div>
                   </div>
                   {proposalResult.savedArtifactId && (
@@ -573,6 +599,21 @@ export function InfoIntoxStudio({ exhibitions }: InfoIntoxStudioProps) {
                   <p className="mt-2 text-xs leading-5 text-[#5A5A5A]">
                     {proposalResult.sourceCompatibility.verdict}
                   </p>
+                  {proposalResult.sourceCompatibility.supportingSources.length >
+                    0 && (
+                    <div className="mt-3 border border-[#007A7C]/30 bg-[#EEF7F7] p-2.5 text-[11px] text-[#005F61]">
+                      <p className="font-louvre-label font-semibold uppercase">
+                        Sources citées
+                      </p>
+                      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[#1A1A1A]">
+                        {proposalResult.sourceCompatibility.supportingSources.map(
+                          (src) => (
+                            <li key={src}>{src}</li>
+                          )
+                        )}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

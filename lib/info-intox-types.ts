@@ -19,6 +19,8 @@ export interface InfoIntoxAnalysisResult {
   criteria: InfoIntoxCriterion[];
   detectedClues: string[];
   uncertainties: string[];
+  supportingSources: string[];
+  rejectionReason?: string;
   ragReferences: InfoIntoxReference[];
   aiExplanation: string;
   usedLlm: boolean;
@@ -40,6 +42,7 @@ export interface InnovationVerificationResult {
     | "Publiée dans la galerie"
     | "À vérifier / En attente"
     | "Refusée (doublon ou incohérence)";
+  rejectionReason?: string;
   duplicateCheck: {
     hasDuplicate: boolean;
     closestMatch: DuplicateMatch | null;
@@ -56,6 +59,7 @@ export interface InnovationVerificationResult {
     uncertaintyMargin: number;
     compatible: boolean;
     verdict: string;
+    supportingSources: string[];
     uncertainties: string[];
     references: InfoIntoxReference[];
   };
@@ -75,7 +79,7 @@ export const INFO_INTOX_EXAMPLES: InfoIntoxDemoExample[] = [
     id: "ex-reliable",
     label: "1. Fiable — AlphaFold 2 (2020)",
     category: "Fiable",
-    text: "En 2020, lors du benchmark CASP14, le système d'intelligence artificielle AlphaFold 2 développé par DeepMind a atteint une précision médiane inférieure à 1,6 angström pour prédire la structure tridimensionnelle des protéines à partir de leur séquence d'acides aminés. Plus de 200 millions de structures ont ensuite été publiées en accès ouvert avec l'EMBL-EBI (DOI: 10.1038/s41586-021-03819-2), valant le prix Nobel de chimie 2024 à Demis Hassabis et John Jumper.",
+    text: "En 2020, lors du benchmark CASP14, le système d'intelligence artificielle AlphaFold 2 développé par DeepMind (publié dans Nature, DOI: 10.1038/s41586-021-03819-2) a atteint une précision médiane inférieure à 1,6 angström pour prédire la structure tridimensionnelle des protéines. Plus de 200 millions de structures ont ensuite été ouvertes avec l'EMBL-EBI, et le prix Nobel de chimie 2024 a récompensé Demis Hassabis et John Jumper (ainsi que David Baker).",
   },
   {
     id: "ex-misleading",

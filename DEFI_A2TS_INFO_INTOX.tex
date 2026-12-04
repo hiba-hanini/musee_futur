@@ -1,0 +1,182 @@
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage[french]{babel}
+\usepackage[top=1.8cm,bottom=1.9cm,left=1.8cm,right=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+% Palette officielle inspiree du Louvre (noirs, pierre, bleu canard, or museal)
+\definecolor{LouvreBlack}{HTML}{000000}
+\definecolor{LouvreCharcoal}{HTML}{1A1A1A}
+\definecolor{LouvreTeal}{HTML}{007A7C}
+\definecolor{LouvreTealLight}{HTML}{EEF7F7}
+\definecolor{LouvreGold}{HTML}{7A5610}
+\definecolor{LouvreGoldBg}{HTML}{FAF4E6}
+\definecolor{LouvreStone}{HTML}{F6F6F6}
+\definecolor{LouvreBorder}{HTML}{E5E5E5}
+\definecolor{LouvreDanger}{HTML}{9B2226}
+\definecolor{LouvreDangerBg}{HTML}{FBEAEA}
+\definecolor{LouvreMuted}{HTML}{5A5A5A}
+
+% En-tetes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{8}{10}\selectfont\color{LouvreMuted}\textsc{Nuit de l'Info 2026 $\cdot$ D\'efi A2TS (ESSTHS)}}
+\fancyhead[R]{\fontsize{8}{10}\selectfont\color{LouvreTeal}\textsc{Info ou Intox ? --- Mus\'ee du Futur (2006--2046)}}
+\fancyfoot[C]{\fontsize{8}{10}\selectfont\color{LouvreMuted}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{LouvreBorder}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% Titres de sections sobress et architecturaux
+\titleformat{\section}
+  {\large\bfseries\color{LouvreBlack}}
+  {\color{LouvreTeal}\thesection.}{0.6em}{}[\vspace{2pt}{\color{LouvreBorder}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{LouvreCharcoal}}
+  {\color{LouvreTeal}\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\newcommand{\callout}[3]{%
+  \vspace{4pt}%
+  \noindent\colorbox{#1}{%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep\relax}%
+      \vspace{2pt}%
+      {\small\textbf{\color{#2}#3}}%
+      \vspace{2pt}%
+    \end{minipage}%
+  }\par\vspace{4pt}%
+}
+
+\begin{document}
+
+% Bandeau titre Louvre noir
+\noindent\begingroup\setlength{\fboxsep}{12pt}\colorbox{LouvreBlack}{%
+  \begin{minipage}{\dimexpr\textwidth-24pt\relax}
+    {\fontsize{8}{10}\selectfont\color{LouvreGoldBg}\textsc{\textbf{Association Tunisienne des Sciences et Technologie de Sousse (A2TS) $\cdot$ Hub ESSTHS}}}\\[4pt]
+    {\LARGE\bfseries\color{white}Info ou Intox ? Les maths et l'IA \`a l'\'epreuve}\\[4pt]
+    {\small\color{LouvreBorder}Pr\'esentation technique, m\'ethodologie math\'ematique, d\'emonstration et limites --- Module int\'egr\'e au \textit{Mus\'ee du Futur (2006--2046)}}
+  \end{minipage}%
+}\endgroup
+
+\vspace{8pt}
+
+\section{Pr\'esentation g\'en\'erale et fonctionnalit\'es}
+
+Int\'egr\'e au projet national \textit{Mus\'ee du Futur (2006--2046)} sur la route interactive \texttt{/info-intox} (API \texttt{POST /api/info-intox}), le module aide \`a \'evaluer la fiabilit\'e d'une affirmation scientifique ou technologique tout en prot\'egeant le catalogue du mus\'ee contre les doublons et la d\'esinformation. Il s'articule autour de deux modes compl\'ementaires :
+
+\begin{itemize}
+  \item \textbf{Onglet 1 --- V\'erifier un texte (Info ou Intox)} : l'utilisateur colle un texte libre ou lance l'un des trois cas de d\'emonstration. Le syst\`eme produit un \textbf{indice de fiabilit\'e sur 100}, une \textbf{marge d'incertitude statistique} ($\pm\,\%$), un verdict (\textit{Fiable}, \textit{Incertain / \`A v\'erifier}, \textit{Trompeur / Intox probable}), la d\'ecomposition d\'etaill\'ee sur 5 crit\`eres, les indices rep\'er\'es, les sources proches retrouv\'ees par RAG et la liste explicite de \textbf{ce qui reste incertain}.
+  \item \textbf{Onglet 2 --- Proposer et v\'erifier une innovation} : un contributeur choisit une galerie du mus\'ee et soumet une nouvelle innovation (titre, cat\'egorie, p\'eriode, description, source). Avant toute publication dans Supabase (\texttt{public.artifacts}), la proposition traverse un pipeline strict en trois \'etapes :
+  \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+    \item \textit{Anti-doublon hybride (Maths + LLM)} sur l'ensemble des \oe{}uvres du mus\'ee ;
+    \item \textit{Contr\^ole de coh\'erence interne} (logique, physique et temporelle) ;
+    \item \textit{Compatibilit\'e avec les sources RAG et arbitrage critique par LLM}.
+  \end{enumerate}
+\end{itemize}
+
+\section{M\'ethodes math\'ematiques et usage de l'intelligence artificielle}
+
+\subsection{Mod\`ele de score pond\'er\'e \`a 5 crit\`eres}
+
+L'indice de fiabilit\'e $I \in [0, 100]$ est calcul\'e de mani\`ere d\'eterministe et explicable comme une combinaison lin\'eaire pond\'er\'ee de cinq sous-scores $S_1, \dots, S_5 \in [0, 100]$ :
+
+\begin{equation}
+I = \operatorname{round}\!\left(0{,}25\,S_1 + 0{,}25\,S_2 + 0{,}25\,S_3 + 0{,}15\,S_4 + 0{,}10\,S_5\right)
+\end{equation}
+
+Le poids majoritaire ($75\,\%$) est plac\'e sur les crit\`eres intrins\`eques ($S_1, S_2, S_3$) afin de ne pas rejeter automatiquement une d\'ecouverte r\'eelle absente du corpus local, tandis que la corroboration RAG ($15\,\%$) et la structure lexicale ($10\,\%$) affinent l'estimation.
+
+\vspace{4pt}
+\noindent\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.9cm} c >{\raggedright\arraybackslash}X}
+\toprule
+\rowcolor{LouvreStone}
+Crit\`ere & Poids & Formule et signal mesur\'e \\
+\midrule
+$S_1$ Sp\'ecificit\'e \& sources & $25\,\%$ & $\min(100,\; 10 + 50\cdot\mathbb{1}_{\text{source}} + \min(40,\,10\,N_{\text{chiffres}}))$. Exige un DOI, une URL ou une institution/revue reconnue (une simple ann\'ee ne suffit pas). \\
+$S_2$ Sobri\'et\'e rh\'etorique & $25\,\%$ & $\max(5,\; 100 - \min(95,\,28\,N_{\text{hype}} + 8\,N_{!} + 7\,N_{\text{MAJ}}))$. P\'enalise le sensationnalisme (\textit{choc, miracle, secret, infini}). \\
+$S_3$ Coh\'erence physique & $25\,\%$ & Vaut $5$ en cas d'impossibilit\'e thermodynamique, $48$ pour une projection future ($2027$--$2046$), $86$ si coh\'erent sur $2006$--$2026$. \\
+$S_4$ Corroboration RAG & $15\,\%$ & Similarit\'e vectorielle cosinus (\texttt{pgvector} sur \texttt{document\_chunks}) et lexicale sur \texttt{artifacts} ($\text{sim}_{\max} \in [0,1]$). \\
+$S_5$ Richesse lexicale & $10\,\%$ & $\min\!\left(95,\; \operatorname{round}\!\left(\min(1, N_{\text{mots}}/45)\cdot 55 + \text{TTR}\cdot 45\right)\right)$ o\`u $\text{TTR} = |V| / N_{\text{mots}}$ (Type-Token Ratio). \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Quantification statistique de l'incertitude}
+
+Pour \'eviter toute illusion de certitude absolue, la marge d'incertitude $M \in [5\,\%, 38\,\%]$ mesure le \textbf{d\'esaccord entre les 5 crit\`eres} via leur \'ecart-type $\sigma$, major\'e par des p\'enalit\'es d'information insuffisante :
+
+\begin{equation}
+\sigma = \sqrt{\frac{1}{5}\sum_{k=1}^{5}(S_k - \bar{S})^2}, \qquad
+M = \min\!\Big(38,\;\max\!\big(5,\;\operatorname{round}(0{,}34\,\sigma + p_{\text{longueur}} + p_{\text{RAG}} + p_{\text{source}})\big)\Big)
+\end{equation}
+
+o\`u $p_{\text{longueur}} \in \{0, 6, 12\}$ p\'enalise les textes courts ($< 40$ ou $< 25$ mots), $p_{\text{RAG}} \in \{0, 5, 9\}$ refl\`ete l'absence ou la faiblesse du recoupement RAG ($\text{sim}_{\max} < 0{,}40$), et $p_{\text{source}} = 8$ sanctionne l'absence de source primaire identifiable.
+
+\subsection{Posture de scepticisme strict (z\'ero faux positif)}
+
+Conform\'ement au principe qu'\textit{il est pr\'ef\'erable de bloquer un propos vrai mal sourc\'e que de laisser passer une intox} :
+\begin{itemize}
+  \item \textbf{Plafonds de s\'ecurit\'e} : toute violation thermodynamique plafonne $I \le 30$ (verdict \textit{Trompeur / Intox probable}) ; toute affirmation sans source primaire plafonne $I \le 64$ (impossible d'\^etre class\'e \textit{Fiable}).
+  \item \textbf{Seuils de verdict} : \textit{Fiable} exige $I \ge 80$, une source primaire v\'erifiable et $0$ marqueur sensationnaliste ; \textit{Incertain / \`A v\'erifier} couvre $55 \le I < 80$ ; \textit{Trompeur / Intox probable} correspond \`a $I < 55$.
+  \item \textbf{Publication d'innovation} : une soumission n'est enregistr\'ee dans \texttt{public.artifacts} que si elle est non-doublon, coh\'erente en interne ($\ge 65$), dot\'ee d'une source explicite, avec $I \ge 78$ et validation explicite du LLM.
+\end{itemize}
+
+\subsection{D\'etection de doublon hybride et r\^ole du LLM}
+
+La similarit\'e anti-doublon face aux \oe{}uvres existantes combine la similarit\'e de Jaccard sur les mots normalis\'es et les trigrammes de caract\`eres (pond\'er\'ee \`a $65\,\%$ sur le titre et $35\,\%$ sur la description) :
+\begin{equation}
+\operatorname{Sim}_{\text{doublon}}(p, a) = 0{,}65\,\max\!\big(J_{\text{titre}},\, T_{\text{titre}}\big) + 0{,}35\,J_{\text{description}}
+\end{equation}
+Une alerte math\'ematique est d\'eclench\'ee d\`es $\operatorname{Sim}_{\text{doublon}} \ge 0{,}50$ ou $\operatorname{Sim}_{\text{titre}} \ge 0{,}65$. Les 5 candidats les plus proches et les extraits RAG sont ensuite soumis au mod\`ele de langage (Groq) avec \texttt{temperature = 0.1} et sortie JSON stricte : le LLM arbitre les nuances s\'emantiques (doublon vs variante compl\'ementaire), rep\`ere les incoh\'erences logiques et r\'edige l'explication p\'edagogique sans jamais inventer de sources.
+
+\section{D\'emonstration sur trois exemples et soumission d'innovations}
+
+Le module int\`egre trois cas de d\'emonstration accessibles en un clic, illustrant les trois r\'egimes d'\'evaluation :
+
+\vspace{4pt}
+\noindent\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{4.2cm} c l >{\raggedright\arraybackslash}X}
+\toprule
+\rowcolor{LouvreStone}
+Cas de test & Indice estim\'e & Verdict & Analyse des crit\`eres et incertitudes \\
+\midrule
+1. AlphaFold 2 (2020, DOI Nature, CASP14) & $\approx 90\text{--}95/100$ ($\pm\,8\,\%$) & \textcolor{LouvreTeal}{\textbf{Fiable}} & Pr\'esence de DOI, chiffres pr\'ecis ($1{,}6$\,\AA, $200$\,M), ton sobre, coh\'erence historique et recoupement RAG. \\
+\addlinespace[3pt]
+2. G\'en\'erateur quantique perp\'etuel ($500\,\%$) & $\le 30/100$ ($\pm\,18\text{--}28\,\%$) & \textcolor{LouvreDanger}{\textbf{Intox probable}} & Contradiction thermodynamique ($S_3=5$), aucune source ($S_1$), marqueurs sensationnalistes ($S_2$). Plafonnement strict appliqu\'e. \\
+\addlinespace[3pt]
+3. R\'ecifs bior\'eceptifs (notes de 2044) & $\approx 50\text{--}64/100$ ($\pm\,16\text{--}24\,\%$) & \textcolor{LouvreGold}{\textbf{Incertain}} & Ton neutre ($S_2$ \'elev\'e) mais horizon sp\'eculatif $2044$ ($S_3=48$) et absence de protocole exp\'erimental publi\'e en $2026$. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+Dans l'onglet 2 (\textit{Proposer une innovation}), trois sc\'enarios v\'erifient le pipeline de bout en bout : (i) re-soumission d'une \oe{}uvre existante (ex. \textit{Charte de Rio+20}) imm\'ediatement bloqu\'ee comme doublon avec taux de similarit\'e affich\'e ; (ii) soumission pseudo-scientifique rejet\'ee pour incoh\'erence ; (iii) soumission originale et sourc\'ee par DOI publi\'ee automatiquement dans la galerie cible.
+
+\section{Limites du r\'esultat et esprit critique}
+
+\begin{itemize}
+  \item \textbf{Hyperparam\`etres heuristiques} : les poids ($0{,}25 / 0{,}25 / 0{,}25 / 0{,}15 / 0{,}10$) et les seuils forment une grille d'expertise transparente et explicable, et non un mod\`ele appris par r\'egression logistique sur un jeu de donn\'ees annot\'e (type FEVER) --- qui constitue la prochaine \'etape d'am\'elioration.
+  \item \textbf{D\'ependance au corpus index\'e} : le crit\`ere $S_4$ d\'epend des documents pr\'esents dans \texttt{document\_chunks} et \texttt{artifacts}. Un fait exact hors p\'erim\`etre voit sa marge d'incertitude augmenter.
+  \item \textbf{V\'erification formelle des r\'ef\'erences} : la d\'etection d'un motif DOI ou URL ne requ\^ete pas en direct le site externe pour confirmer la r\'ealit\'e de la page cit\'ee.
+  \item \textbf{Aide \`a la d\'ecision uniquement} : l'indice quantifie des indices discursifs et une coh\'erence avec la base, afin d'exercer l'esprit critique de l'utilisateur sans jamais se substituer \`a la v\'erification humaine des sources primaires.
+\end{itemize}
+
+\end{document}

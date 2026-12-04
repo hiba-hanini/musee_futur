@@ -1,7 +1,11 @@
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { buildRagPromptContext } from "@/lib/rag";
-import { createGroqClient, getGroqConfig } from "@/lib/rag/config";
+import {
+  createGeminiClient,
+  createGroqClient,
+  getGroqConfig,
+} from "@/lib/rag/config";
 import type {
   DuplicateMatch,
   InfoIntoxAnalysisResult,
@@ -70,11 +74,11 @@ function computeMathematicalCriteria(
 } {
   const clean = text.trim();
 
-  // 1. Spécificité factuelle & sources (strict : une simple année ne vaut pas source)
+  // 1. Spécificité factuelle & sources (strict : distinction noms de revues vs mots courants)
   const hasSources =
-    /(doi\s*:|10\.\d{4,9}\/|https?:\/\/|nobel|embl|nature|science|arxiv|cern|nasa|cnrs|ieee|lancet|nejm|ipcc|giec|casp14)/i.test(
+    /(doi\s*:|10\.\d{4,9}\/|https?:\/\/|\b(?:nobel|embl|arxiv|cern|nasa|cnrs|ieee|ipcc|giec|casp14)\b)/i.test(
       clean
-    );
+    ) || /\b(?:Nature|Science|Lancet|NEJM)\b/.test(clean);
   const numbersCount = (
     clean.match(
       /\b\d+(?:[.,]\d+)?\s*(?:%|°c|ans|millions|milliards|angstr[oö]m|gw|kwh|km|ms|l)\b/gi
@@ -105,10 +109,14 @@ function computeMathematicalCriteria(
     /(500\s*%\s*d'[eé]nergie|mouvement perp[eé]tuel|violant la thermodynamique|énergie infinie|[eé]nergie infinie|vibrations cosmiques|sans aucune perte|rendement sup[eé]rieur [àa] 100|plus vite que la lumi[èe]re|fusion froide miracle)/i.test(
       clean
     );
+  const hedgingRedFlags =
+    /(notes fragmentaires|aucun protocole|non (?:encore )?(?:disponible|confirm[ée]s?|v[ée]rifi[ée]s?)|auraient|serait|selon des rumeurs|non prouv[ée]s?|hypoth[èe]se|sp[ée]culati|fiction|souvenir de 20[2-4]\d)/i.test(
+      clean
+    );
   const futureYearMatch = clean.match(/\b(202[7-9]|203\d|204[0-6])\b/);
   const plausibilityScore = physicsRedFlags
     ? 5
-    : futureYearMatch
+    : futureYearMatch || hedgingRedFlags
       ? 48
       : 86;
 
@@ -155,7 +163,9 @@ function computeMathematicalCriteria(
         ? "Contradiction directe avec les lois de conservation de l'énergie / thermodynamique."
         : futureYearMatch
           ? `Projection future (${futureYearMatch[0]}) : non vérifiable empiriquement à ce jour.`
-          : "Cohérent avec les lois physiques et la fenêtre historique 2006–2026.",
+          : hedgingRedFlags
+            ? "Formulation conditionnelle ou absence de protocole expérimental confirmé."
+            : "Cohérent avec les lois physiques et la fenêtre historique 2006–2026.",
     },
     {
       name: "Corroboration RAG (Base du Musée)",
@@ -178,11 +188,11 @@ function computeMathematicalCriteria(
     (sum, c) => sum + c.score * c.weight,
     0
   );
-  // Plafond strict en cas d'impossibilité physique ou d'absence totale de source
+  // Plafond strict en cas d'impossibilité physique, projection future, conditionnel ou absence de source
   let reliabilityScore = Math.round(weightedSum);
   if (physicsRedFlags) {
     reliabilityScore = Math.min(reliabilityScore, 30);
-  } else if (!hasSources) {
+  } else if (futureYearMatch || hedgingRedFlags || !hasSources) {
     reliabilityScore = Math.min(reliabilityScore, 64);
   }
 
@@ -195,15 +205,29 @@ function computeMathematicalCriteria(
   const lengthUncertainty = words.length < 25 ? 12 : words.length < 40 ? 6 : 0;
   const ragUncertainty = ragRefs.length === 0 ? 9 : topSim < 0.4 ? 5 : 0;
   const sourceUncertainty = hasSources ? 0 : 8;
+  const hedgingUncertainty = futureYearMatch || hedgingRedFlags ? 10 : 0;
   const uncertaintyMargin = Math.min(
     38,
-    Math.max(5, Math.round(stdDev * 0.34 + lengthUncertainty + ragUncertainty + sourceUncertainty))
+    Math.max(
+      5,
+      Math.round(
+        stdDev * 0.34 +
+          lengthUncertainty +
+          ragUncertainty +
+          sourceUncertainty +
+          hedgingUncertainty
+      )
+    )
   );
 
   const verdict: InfoIntoxAnalysisResult["verdict"] =
     physicsRedFlags || reliabilityScore < 55
       ? "Trompeur / Intox probable"
-      : reliabilityScore >= 80 && hasSources && hypeMatches.length === 0
+      : reliabilityScore >= 80 &&
+          hasSources &&
+          !futureYearMatch &&
+          !hedgingRedFlags &&
+          hypeMatches.length === 0
         ? "Fiable"
         : "Incertain / À vérifier";
 
@@ -220,6 +244,8 @@ function computeMathematicalCriteria(
     uncertainties.push("Aucune source primaire (DOI, institution, lien) citée dans le texte.");
   if (futureYearMatch)
     uncertainties.push(`Référence à une année future (${futureYearMatch[0]}) : donnée prospective non vérifiable empiriquement.`);
+  if (hedgingRedFlags)
+    uncertainties.push("Marqueurs d'incertitude détectés (conditionnel, notes fragmentaires ou absence de protocole publié).");
   if (topSim < 0.35)
     uncertainties.push("Faible recoupement avec les documents actuellement indexés dans le musée.");
   if (words.length < 25)
@@ -298,6 +324,87 @@ async function fetchRagReferences(query: string): Promise<{
   return { refs: refs.slice(0, 5), formattedContext };
 }
 
+async function callStrictJsonLlm<T>(
+  systemPrompt: string,
+  userPrompt: string
+): Promise<T | null> {
+  if (process.env.GEMINI_API_KEY) {
+    try {
+      const ai = createGeminiClient();
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: `${systemPrompt}\n\n${userPrompt}`,
+        config: {
+          temperature: 0.1,
+          responseMimeType: "application/json",
+        },
+      });
+      const raw = response.text?.trim();
+      if (raw) {
+        return JSON.parse(raw) as T;
+      }
+    } catch (err) {
+      console.warn("[info-intox] Gemini fallback:", err);
+    }
+  }
+
+  if (process.env.GROQ_API_KEY) {
+    const groq = createGroqClient();
+    const configured = getGroqConfig().model;
+    const candidateModels = Array.from(
+      new Set([configured, "openai/gpt-oss-120b", "openai/gpt-oss-20b"])
+    );
+    for (const model of candidateModels) {
+      try {
+        const completion = await groq.chat.completions.create({
+          model,
+          temperature: 0.1,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+        });
+        const raw = completion.choices[0]?.message?.content?.trim();
+        if (raw) {
+          return JSON.parse(raw) as T;
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!/model_not_found|404|does not exist/i.test(msg)) {
+          console.warn(`[info-intox] Groq (${model}) fallback:`, msg);
+          break;
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+function extractFallbackSupportingSources(
+  text: string,
+  refs: InfoIntoxReference[],
+  extraUrl?: string
+): string[] {
+  const sources: string[] = [];
+  if (extraUrl?.trim()) {
+    sources.push(extraUrl.trim());
+  }
+  const urlAndDoiMatches =
+    text.match(/(?:https?:\/\/[^\s),;]+|doi\s*:\s*10\.\d{4,9}\/[^\s),;]+)/gi) ?? [];
+  for (const m of urlAndDoiMatches) {
+    const clean = m.trim();
+    if (clean && !sources.includes(clean)) sources.push(clean);
+  }
+  for (const r of refs) {
+    if (r.similarity >= 0.45 && !sources.includes(r.title)) {
+      sources.push(`${r.title} (${Math.round(r.similarity * 100)} % RAG)`);
+    }
+  }
+  return sources.slice(0, 5);
+}
+
 export async function analyzeInfoIntoxText(
   text: string
 ): Promise<InfoIntoxAnalysisResult> {
@@ -315,54 +422,79 @@ export async function analyzeInfoIntoxText(
   let usedLlm = false;
   const uncertainties = [...math.uncertainties];
 
-  if (process.env.GROQ_API_KEY) {
-    try {
-      const groq = createGroqClient();
-      const { model } = getGroqConfig();
-      const completion = await groq.chat.completions.create({
-        model,
-        temperature: 0.15,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content:
-              "Tu es le vérificateur scientifique ultra-critique du Musée du Futur (défi A2TS). Adopte une posture de scepticisme strict : il vaut mieux bloquer ou classer comme incertain un propos vrai mais insuffisamment sourcé que laisser passer une intox. Évalue la fiabilité du texte fourni à partir du score mathématique et du contexte RAG. Ne jamais inventer de sources. Retourne un JSON strict : {explanation: string, extraUncertainties: string[]}.",
-          },
-          {
-            role: "user",
-            content: `TEXTE:\n${clean}\n\nSCORE MATHÉMATIQUE: ${math.reliabilityScore}/100 (±${math.uncertaintyMargin}%)\nINDICES: ${math.detectedClues.join(" | ")}\n\nCONTEXTE RAG:\n${formattedContext || "Aucun extrait RAG disponible."}`,
-          },
-        ],
-      });
-      const raw = completion.choices[0]?.message?.content?.trim();
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
-          explanation?: string;
-          extraUncertainties?: string[];
-        };
-        if (parsed.explanation) {
-          aiExplanation = parsed.explanation;
-          usedLlm = true;
-        }
-        if (Array.isArray(parsed.extraUncertainties)) {
-          for (const u of parsed.extraUncertainties) {
-            if (u && !uncertainties.includes(u)) uncertainties.push(u);
-          }
-        }
+  let finalScore = math.reliabilityScore;
+  let finalVerdict = math.verdict;
+  let supportingSources: string[] = [];
+  let rejectionReason: string | undefined;
+
+  const parsed = await callStrictJsonLlm<{
+    explanation?: string;
+    supportingSources?: string[];
+    rejectionReason?: string | null;
+    extraUncertainties?: string[];
+    llmVerdict?: InfoIntoxAnalysisResult["verdict"];
+  }>(
+    'Tu es le vérificateur scientifique critique du Musée du Futur (défi A2TS). RÈGLE D\'OR : Les extraits fournis dans CONTEXTE RAG proviennent de la base documentaire officielle du Musée (NobelPrize, Nature, Science, CNRS, etc.) et FONT FOI par rapport à ta mémoire pré-entraînée (notamment pour 2024–2026). Si un extrait RAG ou un DOI/URL vérifiable confirme les faits du texte, classe-le "Fiable", explique pourquoi et cite exactement ces titres/sources dans supportingSources (sans jamais en inventer). Si aucune source fiable ni extrait RAG ne confirme le texte, ou si le texte contient une spéculation/projection future ou une incohérence, reste strict (classe "Incertain / À vérifier" ou "Trompeur / Intox probable"). En cas de refus ou d\'incohérence (thermodynamique, contradiction interne/RAG), rédige rejectionReason en UNE SEULE PHRASE directe (sinon null). Retourne un JSON strict : {explanation: string, supportingSources: string[], rejectionReason: string | null, extraUncertainties: string[], llmVerdict: "Fiable" | "Incertain / À vérifier" | "Trompeur / Intox probable"}.',
+    `TEXTE:\n${clean}\n\nSCORE MATHÉMATIQUE: ${math.reliabilityScore}/100 (±${math.uncertaintyMargin}%)\nVERDICT MATHÉMATIQUE: ${math.verdict}\nINDICES: ${math.detectedClues.join(" | ")}\n\nCONTEXTE RAG:\n${formattedContext || "Aucun extrait RAG disponible."}`
+  );
+
+  if (parsed) {
+    if (parsed.explanation) {
+      aiExplanation = parsed.explanation;
+      usedLlm = true;
+    }
+    if (Array.isArray(parsed.supportingSources)) {
+      supportingSources = parsed.supportingSources
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    if (typeof parsed.rejectionReason === "string" && parsed.rejectionReason.trim()) {
+      rejectionReason = parsed.rejectionReason.trim();
+    }
+    if (Array.isArray(parsed.extraUncertainties)) {
+      for (const u of parsed.extraUncertainties) {
+        if (u && !uncertainties.includes(u)) uncertainties.push(u);
       }
-    } catch {
-      // Keep deterministic math explanation
+    }
+    // Mode downgrade-only : le LLM peut abaisser un verdict trop optimiste, jamais promouvoir un texte incertain/intox en Fiable
+    if (parsed.llmVerdict === "Trompeur / Intox probable") {
+      finalVerdict = "Trompeur / Intox probable";
+      finalScore = Math.min(finalScore, 45);
+    } else if (
+      parsed.llmVerdict === "Incertain / À vérifier" &&
+      finalVerdict === "Fiable"
+    ) {
+      finalVerdict = "Incertain / À vérifier";
+      finalScore = Math.min(finalScore, 64);
     }
   }
 
+  if (finalVerdict === "Trompeur / Intox probable") {
+    supportingSources = [];
+    if (!rejectionReason) {
+      rejectionReason =
+        math.criteria[2].score <= 15
+          ? "Proposition rejetée car elle contredit les lois physiques connues (conservation de l'énergie / thermodynamique)."
+          : math.criteria[1].score < 60
+            ? "Proposition rejetée en raison d'un ton sensationnaliste non étayé par des sources scientifiques."
+            : "Proposition rejetée faute de sources vérifiables et de cohérence avec le corpus scientifique.";
+    }
+  } else if (finalVerdict === "Incertain / À vérifier") {
+    // Pour un cas spéculatif ou insuffisamment vérifié, on ne fabrique pas de confirmation automatique via le repli lexical
+    supportingSources = supportingSources.filter(Boolean);
+  } else if (supportingSources.length === 0) {
+    supportingSources = extractFallbackSupportingSources(clean, refs);
+  }
+
   return {
-    reliabilityScore: math.reliabilityScore,
+    reliabilityScore: finalScore,
     uncertaintyMargin: math.uncertaintyMargin,
-    verdict: math.verdict,
+    verdict: finalVerdict,
     criteria: math.criteria,
     detectedClues: math.detectedClues,
     uncertainties,
+    supportingSources,
+    rejectionReason,
     ragReferences: refs,
     aiExplanation,
     usedLlm,
@@ -470,83 +602,80 @@ export async function verifyAndSubmitInnovation(input: {
 
   let sourceCompatible = math.reliabilityScore >= 60 && !hasDuplicate;
   let sourceVerdict: string = math.verdict;
+  let supportingSources: string[] = [];
+  let rejectionReason: string | undefined;
   let usedLlm = false;
   const uncertainties = [...math.uncertainties];
 
-  // Arbitrage LLM (Groq) sur doublon + cohérence interne + compatibilité sources
-  if (process.env.GROQ_API_KEY) {
-    try {
-      const groq = createGroqClient();
-      const { model } = getGroqConfig();
-      const topCandidates = matches
-        .slice(0, 5)
-        .map(
-          (m) =>
-            `- "${m.title}" (${m.exhibitionTitle}, sim=${Math.round(m.lexicalSimilarity * 100)}%)`
-        )
-        .join("\n");
+  // Arbitrage LLM (Groq / Gemini) sur doublon + cohérence interne + compatibilité sources
+  const topCandidates = matches
+    .slice(0, 5)
+    .map(
+      (m) =>
+        `- "${m.title}" (${m.exhibitionTitle}, sim=${Math.round(m.lexicalSimilarity * 100)}%)`
+    )
+    .join("\n");
 
-      const completion = await groq.chat.completions.create({
-        model,
-        temperature: 0.1,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content:
-              "Tu es le comité scientifique ultra-strict du Musée du Futur. Adopte une tolérance zéro envers les approximations, doublons et affirmations non sourcées : il vaut mieux refuser une proposition vraie mais mal sourcée que laisser passer une erreur ou une intox. Vérifie en 3 axes : (1) doublon ou quasi-doublon par rapport aux œuvres existantes, (2) cohérence interne stricte du texte, (3) compatibilité avec les lois scientifiques et les sources RAG (refuse si aucune source vérifiable ou si affirmation extraordinaire sans preuve). Retourne un JSON strict : {isDuplicate:boolean, duplicateReason:string, internallyCoherent:boolean, coherenceExplanation:string, compatibleWithSources:boolean, sourceVerdict:string, extraUncertainties:string[]}.",
-          },
-          {
-            role: "user",
-            content: `GALERIE CHOISIE: ${exhibitionTitle}\nTITRE: ${input.title}\nPÉRIODE: ${input.historicalPeriod}\nDESCRIPTION: ${input.description}\nSOURCE FOURNIE: ${input.sourceUrl || "Aucune"}\n\nŒUVRES EXISTANTES LES PLUS PROCHES:\n${topCandidates || "Aucune"}\n\nEXTRAITS RAG:\n${formattedContext || "Aucun extrait RAG."}`,
-          },
-        ],
-      });
+  const parsedProposal = await callStrictJsonLlm<{
+    isDuplicate?: boolean;
+    duplicateReason?: string;
+    internallyCoherent?: boolean;
+    coherenceExplanation?: string;
+    compatibleWithSources?: boolean;
+    sourceVerdict?: string;
+    supportingSources?: string[];
+    rejectionReason?: string | null;
+    extraUncertainties?: string[];
+  }>(
+    "Tu es le comité scientifique strict du Musée du Futur. RÈGLE D'OR : Les extraits fournis dans EXTRAITS RAG proviennent de la base officielle du Musée et FONT FOI sur ta mémoire pré-entraînée. Adopte une posture rigoureuse : vérifie en 3 axes : (1) doublon ou quasi-doublon par rapport aux œuvres existantes, (2) cohérence interne stricte du texte, (3) compatibilité avec les lois scientifiques et les sources RAG (refuse si aucune source vérifiable ou si affirmation extraordinaire sans preuve). Si des sources (extraits RAG, URL ou DOI fourni) confirment la véracité, cite-les explicitement dans supportingSources (sinon [], sans jamais inventer de sources). Si tu refuses la proposition pour incohérence ou doublon, fournis rejectionReason en UNE SEULE PHRASE concise expliquant la cause exacte (sinon null). Retourne un JSON strict : {isDuplicate:boolean, duplicateReason:string, internallyCoherent:boolean, coherenceExplanation:string, compatibleWithSources:boolean, sourceVerdict:string, supportingSources:string[], rejectionReason:string|null, extraUncertainties:string[]}.",
+    `GALERIE CHOISIE: ${exhibitionTitle}\nTITRE: ${input.title}\nPÉRIODE: ${input.historicalPeriod}\nDESCRIPTION: ${input.description}\nSOURCE FOURNIE: ${input.sourceUrl || "Aucune"}\n\nŒUVRES EXISTANTES LES PLUS PROCHES:\n${topCandidates || "Aucune"}\n\nEXTRAITS RAG:\n${formattedContext || "Aucun extrait RAG."}`
+  );
 
-      const raw = completion.choices[0]?.message?.content?.trim();
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
-          isDuplicate?: boolean;
-          duplicateReason?: string;
-          internallyCoherent?: boolean;
-          coherenceExplanation?: string;
-          compatibleWithSources?: boolean;
-          sourceVerdict?: string;
-          extraUncertainties?: string[];
-        };
-        usedLlm = true;
-        if (typeof parsed.isDuplicate === "boolean") {
-          hasDuplicate = hasDuplicate || parsed.isDuplicate;
-          if (closestMatch) closestMatch.isDuplicate = hasDuplicate;
-        }
-        if (parsed.duplicateReason) llmDuplicateVerdict = parsed.duplicateReason;
-        if (typeof parsed.internallyCoherent === "boolean") {
-          internalCoherent = internalCoherent && parsed.internallyCoherent;
-          if (!parsed.internallyCoherent) internalScore = Math.min(internalScore, 45);
-        }
-        if (parsed.coherenceExplanation)
-          internalExplanation = parsed.coherenceExplanation;
-        if (typeof parsed.compatibleWithSources === "boolean") {
-          sourceCompatible =
-            parsed.compatibleWithSources && math.reliabilityScore >= 50;
-        }
-        if (parsed.sourceVerdict) sourceVerdict = parsed.sourceVerdict;
-        if (Array.isArray(parsed.extraUncertainties)) {
-          for (const u of parsed.extraUncertainties) {
-            if (u && !uncertainties.includes(u)) uncertainties.push(u);
-          }
-        }
+  if (parsedProposal) {
+    usedLlm = true;
+    if (typeof parsedProposal.isDuplicate === "boolean") {
+      hasDuplicate = hasDuplicate || parsedProposal.isDuplicate;
+      if (closestMatch) closestMatch.isDuplicate = hasDuplicate;
+    }
+    if (parsedProposal.duplicateReason)
+      llmDuplicateVerdict = parsedProposal.duplicateReason;
+    if (typeof parsedProposal.internallyCoherent === "boolean") {
+      internalCoherent = internalCoherent && parsedProposal.internallyCoherent;
+      if (!parsedProposal.internallyCoherent)
+        internalScore = Math.min(internalScore, 45);
+    }
+    if (parsedProposal.coherenceExplanation)
+      internalExplanation = parsedProposal.coherenceExplanation;
+    if (typeof parsedProposal.compatibleWithSources === "boolean") {
+      sourceCompatible =
+        parsedProposal.compatibleWithSources && math.reliabilityScore >= 50;
+    }
+    if (parsedProposal.sourceVerdict)
+      sourceVerdict = parsedProposal.sourceVerdict;
+    if (Array.isArray(parsedProposal.supportingSources)) {
+      supportingSources = parsedProposal.supportingSources
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    if (
+      typeof parsedProposal.rejectionReason === "string" &&
+      parsedProposal.rejectionReason.trim()
+    ) {
+      rejectionReason = parsedProposal.rejectionReason.trim();
+    }
+    if (Array.isArray(parsedProposal.extraUncertainties)) {
+      for (const u of parsedProposal.extraUncertainties) {
+        if (u && !uncertainties.includes(u)) uncertainties.push(u);
       }
-    } catch {
-      // Keep deterministic pipeline results
     }
   }
 
   const hasExplicitSource =
     Boolean(input.sourceUrl?.trim()) ||
-    /(doi\s*:|10\.\d{4,9}\/|https?:\/\/|nature|science|nobel|cern|nasa|cnrs|ieee|arxiv)/i.test(
+    /(doi\s*:|10\.\d{4,9}\/|https?:\/\/|\b(?:nobel|cern|nasa|cnrs|ieee|arxiv|embl|ipcc|giec)\b)/i.test(
       fullText
-    );
+    ) ||
+    /\b(?:Nature|Science|Lancet|NEJM)\b/.test(fullText);
 
   const accepted =
     !hasDuplicate &&
@@ -555,6 +684,24 @@ export async function verifyAndSubmitInnovation(input: {
     sourceCompatible &&
     hasExplicitSource &&
     math.reliabilityScore >= 78;
+
+  if (!accepted) {
+    if (!rejectionReason) {
+      rejectionReason = hasDuplicate
+        ? `Proposition refusée car elle recouvre une œuvre déjà présente dans le musée (« ${closestMatch?.title ?? "doublon détecté"} »).`
+        : !internalCoherent
+          ? `Proposition refusée pour incohérence interne : ${internalExplanation}`
+          : !hasExplicitSource
+            ? "Proposition refusée faute de source primaire vérifiable (DOI, URL ou institution reconnue)."
+            : "Proposition refusée car son score de fiabilité reste insuffisant au regard des critères scientifiques et du corpus RAG.";
+    }
+  } else if (supportingSources.length === 0) {
+    supportingSources = extractFallbackSupportingSources(
+      fullText,
+      refs,
+      input.sourceUrl
+    );
+  }
 
   let savedArtifactId: string | undefined;
   let statusLabel: InnovationVerificationResult["statusLabel"] = accepted
@@ -595,6 +742,7 @@ export async function verifyAndSubmitInnovation(input: {
     accepted,
     savedArtifactId,
     statusLabel,
+    rejectionReason,
     duplicateCheck: {
       hasDuplicate,
       closestMatch,
@@ -611,6 +759,7 @@ export async function verifyAndSubmitInnovation(input: {
       uncertaintyMargin: math.uncertaintyMargin,
       compatible: sourceCompatible,
       verdict: sourceVerdict,
+      supportingSources,
       uncertainties,
       references: refs,
     },
