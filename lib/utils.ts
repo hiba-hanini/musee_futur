@@ -8,11 +8,17 @@ export function cn(...inputs: ClassValue[]) {
 export function slugify(value: string): string {
   return value
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+export function getFirstSentence(value: string): string {
+  const trimmed = value.trim();
+  const match = trimmed.match(/^[\s\S]*?[.!?](?=\s|$)/);
+  return match?.[0] ?? trimmed;
 }
 
 export function formatDateFr(isoDate: string): string {

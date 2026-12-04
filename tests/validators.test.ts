@@ -18,6 +18,10 @@ describe("slugify", () => {
     expect(slugify("Les civilisations de demain — Édition 2")).toBe(
       "les-civilisations-de-demain-edition-2"
     );
+    expect(slugify("Salle 4 – L'énergie des étoiles")).toBe(
+      "salle-4-l-energie-des-etoiles"
+    );
+    expect(slugify("E\u0301nergie")).toBe("energie");
   });
 });
 
