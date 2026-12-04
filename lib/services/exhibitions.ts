@@ -3,6 +3,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { slugify } from "@/lib/utils";
 import {
   isCorpusArtifactExternalId,
+  getCorpusExhibitionOrder,
   isCorpusExhibitionName,
 } from "@/lib/museum/corpus";
 import { getCorpusDocumentsWithRealityLabels } from "./document-reality";
@@ -85,6 +86,7 @@ export async function getPublishedExhibitions(
       );
       return {
         ...exhibition,
+        slug: slugify(exhibition.title),
         artifact_count: artifacts.length,
         document_count: documents.length,
       };
@@ -92,6 +94,11 @@ export async function getPublishedExhibitions(
     .filter(
       (exhibition) =>
         exhibition.artifact_count > 0 || exhibition.document_count > 0
+    )
+    .sort(
+      (left, right) =>
+        getCorpusExhibitionOrder(left.title) -
+        getCorpusExhibitionOrder(right.title)
     );
 }
 
@@ -123,17 +130,23 @@ export async function getPublishedExhibitionBySlug(
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createServerSupabaseClient();
-  const { data: exhibition, error } = await supabase
+  const { data: publishedExhibitions, error } = await supabase
     .from("exhibitions")
     .select("*")
-    .eq("slug", slug)
-    .eq("status", "published")
-    .maybeSingle();
+    .eq("status", "published");
 
   if (error) {
     throw new Error(`Erreur lors du chargement de l'exposition : ${error.message}`);
   }
-  if (!exhibition || !isCorpusExhibitionName(exhibition.title)) return null;
+  const normalizedSlug = slugify(slug);
+  const exhibition = (publishedExhibitions ?? []).find(
+    (candidate) =>
+      isCorpusExhibitionName(candidate.title) &&
+      (candidate.slug === slug ||
+        slugify(candidate.slug) === normalizedSlug ||
+        slugify(candidate.title) === normalizedSlug)
+  );
+  if (!exhibition) return null;
 
   const [artifactsRes, directDocsRes] = await Promise.all([
     supabase
@@ -186,6 +199,7 @@ export async function getPublishedExhibitionBySlug(
 
   return {
     ...exhibition,
+    slug: slugify(exhibition.title),
     artifacts,
     documents: labeledDocuments,
   };

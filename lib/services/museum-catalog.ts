@@ -1,8 +1,10 @@
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import {
+  getCorpusExhibitionOrder,
   isCorpusArtifactExternalId,
   isCorpusExhibitionName,
 } from "@/lib/museum/corpus";
+import { slugify } from "@/lib/utils";
 import { getCorpusDocumentsWithRealityLabels } from "./document-reality";
 import type { Artifact, Exhibition } from "@/types/museum";
 
@@ -77,8 +79,14 @@ export async function getMuseumHomeGalleries(): Promise<MuseumHomeGallery[]> {
         )
       );
     })
+    .sort(
+      (left, right) =>
+        getCorpusExhibitionOrder(left.title) -
+        getCorpusExhibitionOrder(right.title)
+    )
     .map((exhibition) => ({
       ...exhibition,
+      slug: slugify(exhibition.title),
       artifacts: artifacts
         .filter((artifact) => artifact.exhibition_id === exhibition.id)
         .slice(0, 3),

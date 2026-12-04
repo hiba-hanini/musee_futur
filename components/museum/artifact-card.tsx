@@ -7,6 +7,7 @@ import {
   getRealityDetail,
   getRealityLabel,
 } from "@/lib/museum/reality";
+import { getFirstSentence } from "@/lib/utils";
 import type { Artifact } from "@/types/museum";
 
 interface ArtifactCardProps {
@@ -27,7 +28,7 @@ export function ArtifactCard({ artifact, exhibitionTitle }: ArtifactCardProps) {
       <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#79380B]/15 bg-[#FEE39F]">
         <Image
           src={artifact.image_url}
-          alt={artifact.title}
+          alt=""
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -62,7 +63,7 @@ export function ArtifactCard({ artifact, exhibitionTitle }: ArtifactCardProps) {
             {artifact.title}
           </h3>
           <p className="line-clamp-3 text-sm leading-relaxed text-[#441004]/65">
-            {artifact.description}
+            {getFirstSentence(artifact.description)}
           </p>
         </div>
 

@@ -2,7 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Calendar, FileText, Layers } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { formatDateFr } from "@/lib/utils";
+import { getCorpusThemeOverlapNote } from "@/lib/museum/corpus";
+import { formatDateFr, getFirstSentence } from "@/lib/utils";
 import type { ExhibitionStatus, ExhibitionWithCounts } from "@/types/museum";
 
 const statusLabel: Record<ExhibitionStatus, { label: string; variant: "emerald" | "amber" | "slate" }> = {
@@ -17,6 +18,7 @@ interface ExhibitionCardProps {
 
 export function ExhibitionCard({ exhibition }: ExhibitionCardProps) {
   const statusInfo = statusLabel[exhibition.status];
+  const themeOverlapNote = getCorpusThemeOverlapNote(exhibition.title);
 
   return (
     <Link
@@ -26,7 +28,7 @@ export function ExhibitionCard({ exhibition }: ExhibitionCardProps) {
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#79380B]/15 bg-[#FEE39F]">
         <Image
           src={exhibition.cover_image_url}
-          alt={exhibition.title}
+          alt=""
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -50,8 +52,13 @@ export function ExhibitionCard({ exhibition }: ExhibitionCardProps) {
             </span>
           </div>
           <p className="line-clamp-3 text-sm leading-relaxed text-[#441004]/65">
-            {exhibition.description}
+            {getFirstSentence(exhibition.description)}
           </p>
+          {themeOverlapNote && (
+            <p className="border-l-2 border-[#AD6D15] pl-3 text-xs leading-5 text-[#441004]/65">
+              Thématique voisine : {themeOverlapNote}
+            </p>
+          )}
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#79380B]/15 pt-4 text-xs text-[#441004]/60">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -43,6 +43,10 @@ export default async function ExhibitionDetailPage({
 
   if (!exhibition) {
     notFound();
+  }
+  const canonicalSlug = exhibition.slug;
+  if (slug !== canonicalSlug) {
+    redirect(`/exhibitions/${canonicalSlug}`);
   }
 
   return (
@@ -121,7 +125,7 @@ export default async function ExhibitionDetailPage({
                 <div className="glass-panel relative overflow-hidden p-2">
                   <Image
                     src={exhibition.cover_image_url}
-                    alt={exhibition.title}
+                    alt=""
                     width={1200}
                     height={750}
                     sizes="(max-width: 1024px) 100vw, 50vw"

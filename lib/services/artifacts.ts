@@ -5,6 +5,7 @@ import {
   isCorpusArtifactExternalId,
   isCorpusExhibitionName,
 } from "@/lib/museum/corpus";
+import { slugify } from "@/lib/utils";
 import { getCorpusDocumentsWithRealityLabels } from "./document-reality";
 import type {
   Artifact,
@@ -46,9 +47,14 @@ export async function getPublishedArtifacts(limit = 12): Promise<ArtifactWithExh
     .slice(0, limit)
     .map((row) => {
       const { exhibitions, ...artifact } = row;
+      const exhibition =
+        exhibitions as ArtifactWithExhibition["exhibition"];
       return {
         ...(artifact as Artifact),
-        exhibition: exhibitions as ArtifactWithExhibition["exhibition"],
+        exhibition: {
+          ...exhibition,
+          slug: slugify(exhibition.title),
+        },
       };
     });
 }
@@ -88,9 +94,13 @@ export async function getPublishedArtifactById(
   }
 
   const { exhibitions, ...artifact } = data;
+  const exhibition = exhibitions as ArtifactDetail["exhibition"];
   return {
     ...(artifact as Artifact),
-    exhibition: exhibitions as ArtifactDetail["exhibition"],
+    exhibition: {
+      ...exhibition,
+      slug: slugify(exhibition.title),
+    },
     documents: await getCorpusDocumentsWithRealityLabels(docs ?? []),
   };
 }
