@@ -7,19 +7,11 @@ export function SupabaseSetupBanner() {
         <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-[#79380B]" />
         <div className="space-y-2 text-sm">
           <h2 className="font-display text-xl font-semibold text-[#441004]">
-            Connexion Supabase non configurée
+            Le musée est momentanément indisponible
           </h2>
           <p className="text-[#441004]/70">
-            Aucune donnée fictive statique n&apos;est affichée en secours : ce
-            site charge exclusivement les expositions, œuvres et documents depuis
-            PostgreSQL via Supabase.
-          </p>
-          <p className="text-xs text-[#441004]/65">
-            Copiez <code>.env.example</code> vers <code>.env.local</code>,
-            renseignez <code>NEXT_PUBLIC_SUPABASE_URL</code> et{" "}
-            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, puis exécutez les
-            migrations <code>supabase/migrations/*.sql</code> et{" "}
-            <code>supabase/seed.sql</code>.
+            Les collections ne peuvent pas être chargées pour le moment.
+            Réessayez un peu plus tard.
           </p>
         </div>
       </div>

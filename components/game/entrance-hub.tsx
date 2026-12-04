@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Clock3, Layers3 } from "lucide-react";
 import type { TimelineMilestone } from "@/types/museum";
 import type { MuseumHomeGallery } from "@/lib/services/museum-catalog";
+import { getFirstSentence } from "@/lib/utils";
 
 interface EntranceHubProps {
   milestones: TimelineMilestone[];
@@ -25,9 +26,16 @@ export function EntranceHub({
   const publishedGalleries = galleries.filter(
     (gallery) => gallery.status === "published"
   );
+  const cabinetGallery = publishedGalleries.find((gallery) =>
+    gallery.title.toLocaleLowerCase().includes("cabinet des curiosités")
+  );
+  const featuredGalleries = [
+    ...(cabinetGallery ? [cabinetGallery] : []),
+    ...publishedGalleries.filter((gallery) => gallery.id !== cabinetGallery?.id),
+  ].slice(0, 3);
 
   return (
-    <main>
+    <main id="main-content">
       <section className="relative isolate min-h-[620px] overflow-hidden bg-[#441004] text-[#FBF5D2]">
         <Image
           src="/images/hero-museum.svg"
@@ -46,32 +54,31 @@ export function EntranceHub({
             className="max-w-3xl"
           >
             <p className="mb-5 text-[11px] font-semibold tracking-[0.28em] text-[#FEE39F] uppercase">
-              Musée du Futur · 2006—2046
+              Un voyageur revenu de 2046
             </p>
             <h1 className="font-display max-w-2xl text-5xl leading-[0.92] font-medium sm:text-7xl lg:text-[86px]">
-              Explorer le futur,
+              Je reviens de 2046.
               <span className="block italic text-[#EFBB55]">
-                comprendre le présent.
+                Voici ce que l’humanité a réussi.
               </span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-7 text-[#FBF5D2]/90 sm:text-lg">
-              Une institution numérique pour parcourir les transformations
-              technologiques, scientifiques et culturelles entre mémoire,
-              prospective et découvertes.
+              Des inventions, des découvertes et des histoires humaines qui ont
+              changé le monde — racontées depuis demain.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/exhibitions"
+                href="/guided"
                 className="inline-flex items-center justify-center gap-3 bg-[#EFBB55] px-6 py-4 text-xs font-bold tracking-[0.12em] text-[#441004] uppercase transition-colors hover:bg-[#FEE39F]"
               >
-                Découvrir les expositions
+                Commencer la visite guidée
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/timeline"
+                href="/exhibitions"
                 className="inline-flex items-center justify-center gap-3 border border-[#FBF5D2]/55 px-6 py-4 text-xs font-bold tracking-[0.12em] text-[#FBF5D2] uppercase transition-colors hover:bg-[#FBF5D2] hover:text-[#441004]"
               >
-                Parcourir la chronologie
+                Découvrir les expositions
               </Link>
             </div>
           </motion.div>
@@ -100,7 +107,7 @@ export function EntranceHub({
 
           {publishedGalleries.length > 0 ? (
             <div className="mt-10 grid gap-6 lg:grid-cols-3">
-              {publishedGalleries.slice(0, 3).map((gallery, index) => (
+              {featuredGalleries.map((gallery, index) => (
                 <motion.article
                   key={gallery.id}
                   initial={{ opacity: 0, y: 14 }}
@@ -114,7 +121,7 @@ export function EntranceHub({
                       {gallery.cover_image_url ? (
                         <Image
                           src={gallery.cover_image_url}
-                          alt={gallery.title}
+                          alt=""
                           fill
                           sizes="(max-width: 1024px) 100vw, 33vw"
                           className="object-cover transition-transform duration-700 group-hover:scale-[1.025]"
@@ -136,7 +143,7 @@ export function EntranceHub({
                     </h3>
                     {gallery.description && (
                       <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#441004]/70">
-                        {gallery.description}
+                        {getFirstSentence(gallery.description)}
                       </p>
                     )}
                   </Link>
@@ -145,8 +152,7 @@ export function EntranceHub({
             </div>
           ) : (
             <p className="mt-10 border-l-2 border-[#EFBB55] pl-5 text-sm leading-7 text-[#441004]/70">
-              Les expositions publiées apparaîtront ici depuis la base de données
-              du musée.
+              Les expositions choisies pour la visite apparaîtront ici bientôt.
             </p>
           )}
         </div>
@@ -164,15 +170,17 @@ export function EntranceHub({
           </div>
           {milestones.length > 0 ? (
             <div className="grid grid-cols-2 border-l border-[#FBF5D2]/20 sm:grid-cols-4">
-              {milestones.slice(0, 4).map((milestone) => (
+              {milestones.map((milestone) => (
                 <Link
                   key={milestone.id}
-                  href="/timeline"
+                  href={`/timeline#milestone-${milestone.id}`}
                   className="border-r border-t border-[#FBF5D2]/20 p-5 sm:border-t-0"
                 >
                   <Clock3 className="mb-8 h-5 w-5 text-[#EFBB55]" />
                   <span className="font-display block text-3xl">
-                    {milestone.year_start}
+                    {milestone.year_start === milestone.year_end
+                      ? milestone.year_start
+                      : `${milestone.year_start}–${milestone.year_end}`}
                   </span>
                   <span className="mt-2 block line-clamp-2 text-xs leading-5 text-[#FBF5D2]/65">
                     {milestone.title}
@@ -201,9 +209,9 @@ export function EntranceHub({
           <div className="border-l border-[#79380B]/30 pl-7 sm:pl-10">
             <BookOpen className="h-7 w-7 text-[#79380B]" />
             <p className="mt-6 max-w-xl text-base leading-8 text-[#441004]/80">
-              L’assistant recherche dans les documents indexés du musée,
-              distingue les faits documentés des déductions et présente les
-              références mobilisées pour chaque réponse.
+              Posez vos questions sur les collections : l’assistant vous
+              répond à partir des archives, cite ses sources et distingue les
+              faits réels des scénarios fictifs.
             </p>
             <Link
               href="/assistant"
@@ -213,6 +221,35 @@ export function EntranceHub({
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section
+        id="casse-musee"
+        className="bg-[#FEE39F] px-5 py-16 sm:px-8 lg:px-12"
+      >
+        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div>
+            <p className="text-[10px] font-bold tracking-[0.24em] text-[#79380B] uppercase">
+              Le jeu du musée
+            </p>
+            <h2 className="font-display mt-2 text-4xl font-medium text-[#441004] sm:text-5xl">
+              Casse-Musée
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#441004]/75">
+              Un casse-briques où les briques représentent le contenu du musée.
+              La partie est une simulation : les collections et les données
+              restent intactes.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("casse-musee:open"))}
+            className="inline-flex min-h-12 items-center gap-3 bg-[#79380B] px-6 py-3 text-xs font-bold tracking-[0.12em] text-[#FBF5D2] uppercase transition-colors hover:bg-[#441004] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#441004]"
+          >
+            Jouer au Casse-Musée
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </section>
 

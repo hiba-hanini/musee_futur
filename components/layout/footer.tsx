@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, Database, FileText, Layers } from "lucide-react";
+import { Compass } from "lucide-react";
 
 export function Footer() {
   return (
@@ -21,9 +21,8 @@ export function Footer() {
               </div>
             </div>
             <p className="text-sm leading-relaxed text-[#FBF5D2]/65">
-              Institution numérique dédiée aux récits prospectifs, aux œuvres
-              spéculatives et à l&apos;archivage documentaire structuré pour
-              l&apos;intelligence artificielle.
+              Un voyage de 2006 à 2046 à travers les réussites humaines, les
+              découvertes et les histoires qui nous rapprochent.
             </p>
           </div>
 
@@ -55,10 +54,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#vision"
+                  href="/about"
                   className="transition-colors hover:text-[#EFBB55]"
                 >
-                  Notre vision et architecture RAG
+                  Notre démarche
                 </Link>
               </li>
             </ul>
@@ -78,33 +77,36 @@ export function Footer() {
 
           <div className="space-y-3">
             <h3 className="text-xs font-semibold tracking-[0.2em] text-[#FEE39F] uppercase">
-              Recherche documentaire
+              À vivre
             </h3>
-            <div className="space-y-2.5 text-xs text-[#FBF5D2]/65">
-              <div className="flex items-center gap-2">
-                <Database className="h-3.5 w-3.5 text-[#EFBB55]" />
-                <span>PostgreSQL + Supabase + pgvector</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <FileText className="h-3.5 w-3.5 text-[#EFBB55]" />
-                <span>Corpus PDF / TXT dans Storage</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Layers className="h-3.5 w-3.5 text-[#EFBB55]" />
-                <span>Table des extraits indexés</span>
-              </div>
-            </div>
+            <ul className="space-y-2 text-sm text-[#FBF5D2]/65">
+              <li>
+                <Link href="/guided" className="hover:text-[#EFBB55]">
+                  Visite guidée depuis 2046
+                </Link>
+              </li>
+              <li>
+                <Link href="/#casse-musee" className="hover:text-[#EFBB55]">
+                  Le jeu Casse-Musée
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-[#EFBB55]">
+                  Équipe et sources
+                </Link>
+              </li>
+            </ul>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#FBF5D2]/15 pt-6 text-xs text-[#FBF5D2]/50 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} Musée du Futur — Prototype Next.js
-            &amp; Supabase.
+            © {new Date().getFullYear()} Musée du Futur — Une visite entre passé
+            et futur.
           </p>
           <p>
-            Les collections et documents de démonstration relèvent de la fiction
-            spéculative et ne constituent pas des faits historiques réels.
+            Le musée mêle des faits réels et des scénarios fictifs, clairement
+            étiquetés.
           </p>
         </div>
       </div>

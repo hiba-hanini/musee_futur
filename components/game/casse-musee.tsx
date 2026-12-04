@@ -501,6 +501,15 @@ export function CasseMusee() {
   }, [reduceMotion, state]);
 
   React.useEffect(() => {
+    function openFromMuseumStory() {
+      setState("launch-modal");
+    }
+
+    window.addEventListener("casse-musee:open", openFromMuseumStory);
+    return () => window.removeEventListener("casse-musee:open", openFromMuseumStory);
+  }, []);
+
+  React.useEffect(() => {
     if (state === "idle") return;
     function onEscape(event: KeyboardEvent) {
       if (event.key === "Escape") resetGame();
@@ -524,15 +533,16 @@ export function CasseMusee() {
     <>
       {state === "idle" && (
         <button
+          id="casse-musee-trigger"
           ref={triggerRef}
           type="button"
           title="Jouer au casse-briques du musée"
-          aria-label="Casse-Musée — Jouer au casse-briques"
+          aria-label="Jeu du musée : jouer à Casse-Musée, le casse-briques"
           onClick={() => setState("launch-modal")}
           className="casse-musee-trigger fixed right-4 bottom-4 z-[45] inline-flex items-center gap-2 border border-[#8B1E16] bg-[#441004] px-4 py-3 text-xs font-bold tracking-wide text-[#FBF5D2] shadow-lg transition-transform hover:-translate-y-1 hover:bg-[#79380B] sm:right-6 sm:bottom-6"
         >
           <span aria-hidden="true">🧱</span>
-          Casse-Musée
+          Jouer à Casse-Musée
         </button>
       )}
 
