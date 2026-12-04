@@ -1,7 +1,5 @@
 import { AdminShell } from "@/components/admin/admin-shell";
-import { SupabaseSetupBanner } from "@/components/layout/supabase-setup-banner";
 import { requireAdminUser } from "@/lib/supabase/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getAdminExhibitions } from "@/lib/services/exhibitions";
 import { getAdminArtifacts } from "@/lib/services/artifacts";
 import { getAdminDocuments } from "@/lib/services/documents";
@@ -13,14 +11,6 @@ export const metadata = {
 };
 
 export default async function AdminPage() {
-  if (!isSupabaseConfigured()) {
-    return (
-      <div className="min-h-screen px-4 py-12">
-        <SupabaseSetupBanner />
-      </div>
-    );
-  }
-
   const admin = await requireAdminUser();
 
   const [exhibitions, artifacts, documents] = await Promise.all([

@@ -61,14 +61,6 @@ export function Footer() {
                   Notre vision et architecture RAG
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/admin"
-                  className="transition-colors hover:text-[#EFBB55]"
-                >
-                  Console administrateur
-                </Link>
-              </li>
             </ul>
           </div>
 

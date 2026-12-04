@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, ShieldCheck, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -57,16 +57,6 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden lg:flex">
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-2 border border-[#79380B]/25 px-4 py-2.5 text-[11px] font-semibold tracking-[0.08em] text-[#79380B] uppercase transition-colors hover:bg-[#79380B] hover:text-[#FBF5D2]"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Administration
-          </Link>
-        </div>
-
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -102,14 +92,6 @@ export function Navbar() {
                 </Link>
               );
             })}
-            <Link
-              href="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="mt-3 inline-flex items-center justify-center gap-2 bg-[#79380B] px-4 py-3 text-xs font-semibold text-[#FBF5D2]"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Espace Administrateur
-            </Link>
           </div>
         </div>
       )}

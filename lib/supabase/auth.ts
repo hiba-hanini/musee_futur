@@ -1,17 +1,11 @@
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "./server";
-import { getAllowedAdminEmails, isSupabaseConfigured } from "./env";
+import { isSupabaseConfigured } from "./env";
+import { isAuthorizedAdminUser } from "./admin-access";
 
 export interface AdminUser {
   id: string;
   email: string;
-}
-
-export function isAuthorizedAdminEmail(email: string | undefined): boolean {
-  if (!email) return false;
-  const allowlist = getAllowedAdminEmails();
-  if (allowlist.length === 0) return true;
-  return allowlist.includes(email.toLowerCase());
 }
 
 export async function getCurrentAdminUser(): Promise<AdminUser | null> {
@@ -29,7 +23,7 @@ export async function getCurrentAdminUser(): Promise<AdminUser | null> {
     return null;
   }
 
-  if (!isAuthorizedAdminEmail(user.email)) {
+  if (!isAuthorizedAdminUser(user)) {
     return null;
   }
 
