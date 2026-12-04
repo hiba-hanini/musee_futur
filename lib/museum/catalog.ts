@@ -39,31 +39,67 @@ export interface MuseumInventoryData {
 }
 
 export function buildMuseumInventoryText(data: MuseumInventoryData): string {
+  const artifactsById = new Map(data.artifacts.map((artifact) => [artifact.id, artifact]));
   const exhibitionsById = new Map(
     data.exhibitions.map((exhibition) => [exhibition.id, exhibition])
   );
-  const artifactsById = new Map(data.artifacts.map((artifact) => [artifact.id, artifact]));
+  const publishedExhibitions = data.exhibitions.filter((exhibition) => {
+    if (exhibition.status !== "published") return false;
+    const artifactIds = new Set(
+      data.artifacts
+        .filter((artifact) => artifact.exhibition_id === exhibition.id)
+        .map((artifact) => artifact.id)
+    );
+    return (
+      artifactIds.size > 0 ||
+      data.documents.some(
+        (document) =>
+          document.exhibition_id === exhibition.id ||
+          (document.artifact_id !== null && artifactIds.has(document.artifact_id))
+      )
+    );
+  });
+  const publishedExhibitionIds = new Set(publishedExhibitions.map(({ id }) => id));
+  const publishedArtifactIds = new Set(
+    data.artifacts
+      .filter((artifact) => publishedExhibitionIds.has(artifact.exhibition_id))
+      .map((artifact) => artifact.id)
+  );
+  const publishedDocuments = data.documents.filter(
+    (document) =>
+      publishedExhibitionIds.has(document.exhibition_id ?? "") ||
+      (document.artifact_id !== null && publishedArtifactIds.has(document.artifact_id))
+  );
   const sections = [
     "# Inventaire du Musée du Futur — 2006–2046",
-    "Inventaire factuel construit depuis les fiches Supabase du musée. Les fiches en brouillon sont signalées comme en préparation. Les périodes futures sont des scénarios spéculatifs.",
+    "Inventaire public construit depuis les fiches publiées du musée. Les périodes futures sont des scénarios spéculatifs.",
     "",
     "## Galeries et zones",
-    ...data.exhibitions.map((exhibition) => {
+    ...publishedExhibitions.map((exhibition) => {
       const artifacts = data.artifacts.filter((artifact) => {
         return artifact.exhibition_id === exhibition.id;
       });
+      const artifactIds = new Set(artifacts.map((artifact) => artifact.id));
+      const documents = data.documents.filter(
+        (document) =>
+          document.exhibition_id === exhibition.id ||
+          (document.artifact_id !== null && artifactIds.has(document.artifact_id))
+      );
       return [
-        `GALERIE | ${exhibition.status === "published" ? "Publiée" : exhibition.status === "draft" ? "En préparation" : "Archivée"} | ${exhibition.title} | Zone : ${exhibition.zone_code} | Période : ${exhibition.era_start}–${exhibition.era_end} | Catégorie : ${exhibition.category}`,
+        `GALERIE | Publiée | ${exhibition.title} | Zone : ${exhibition.zone_code} | Période : ${exhibition.era_start}–${exhibition.era_end} | Catégorie : ${exhibition.category}`,
         `Description : ${exhibition.description}`,
         `Artefacts associés : ${artifacts.length ? artifacts.map((artifact) => artifact.title).join(" ; ") : "Aucun artefact associé dans la base."}`,
+        `Documents associés : ${documents.length ? documents.map((document) => document.title).join(" ; ") : "Aucun document associé dans la base."}`,
       ].join("\n");
     }),
     "",
     "## Artefacts",
-    ...data.artifacts.map((artifact) => {
+    ...data.artifacts
+      .filter((artifact) => publishedExhibitionIds.has(artifact.exhibition_id))
+      .map((artifact) => {
       const exhibition = exhibitionsById.get(artifact.exhibition_id);
       return `ARTEFACT | ${artifact.title} | Galerie : ${exhibition?.title ?? "Galerie non identifiée"} | Zone : ${exhibition?.zone_code ?? "Non renseignée"} | Période : ${artifact.historical_period} | Catégorie : ${artifact.category} | Description : ${artifact.description}`;
-    }),
+      }),
     "",
     "## Ères chronologiques",
     ...data.milestones.map(
@@ -72,7 +108,7 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
     ),
     "",
     "## Archives documentaires disponibles",
-    ...data.documents.map((document) => {
+    ...publishedDocuments.map((document) => {
       const artifact = document.artifact_id
         ? artifactsById.get(document.artifact_id)
         : undefined;

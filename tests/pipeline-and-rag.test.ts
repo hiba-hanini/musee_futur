@@ -149,16 +149,23 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
       "GALERIE | Publiée | La révolution numérique et mobile (2006–2020) | Zone : DIGITAL REVOLUTION | Période : 2006–2020 | Catégorie : Histoire Numérique",
       "Description : Une galerie documentaire.",
       "Artefacts associés : Terminal Tactile Capacitif (Génération 2007) ; Lame de Calcul Cloud & Grappe GPU (2012–2018)",
+      "Documents associés : Aucun document associé dans la base.",
       "GALERIE | En préparation | Archives quantiques et cryptographie post-humaine | Zone : AI LAB | Période : 2041–2046 | Catégorie : Physique & Calcul",
       "Description : Fiche de curation.",
       "Artefacts associés : Aucun artefact associé dans la base.",
+      "Documents associés : Aucun document associé dans la base.",
+      "GALERIE | Publiée | Galerie vide | Zone : AI LAB | Période : 2041–2046 | Catégorie : Physique & Calcul",
+      "Description : Galerie sans contenu.",
+      "Artefacts associés : Aucun artefact associé dans la base.",
+      "Documents associés : Aucun document associé dans la base.",
     ].join("\n");
 
     const fallback = buildMuseumInventoryFallback(inventory, "chunk-inventaire");
     expect(fallback?.answer).toContain("La révolution numérique et mobile (2006–2020)");
     expect(fallback?.answer).toContain("Terminal Tactile Capacitif (Génération 2007)");
-    expect(fallback?.answer).toContain("Archives quantiques et cryptographie post-humaine");
-    expect(fallback?.answer).toContain("en préparation");
+    expect(fallback?.answer).not.toContain("Archives quantiques et cryptographie post-humaine");
+    expect(fallback?.answer).not.toContain("Galerie vide");
+    expect(fallback?.answer).not.toContain("en préparation");
     expect(fallback?.source.chunkId).toBe("chunk-inventaire");
   });
 });

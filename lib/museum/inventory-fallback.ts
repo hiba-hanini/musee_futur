@@ -33,7 +33,6 @@ export function buildMuseumInventoryFallback(
   const galleryEntries: string[] = [];
   const citedLines: string[] = [];
   let publishedCount = 0;
-  let preparationCount = 0;
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
@@ -44,36 +43,33 @@ export function buildMuseumInventoryFallback(
     const title = fields[2];
     const zone = line.match(/\| Zone : ([^|]+)/)?.[1]?.trim();
     const artifactsLine = lines[index + 2] ?? "";
+    const documentsLine = lines[index + 3] ?? "";
     const artifactNames = artifactsLine
       .replace(/^Artefacts associés : /, "")
       .split(" ; ")
       .filter((name) => name && name !== "Aucun artefact associé dans la base.")
       .slice(0, 3);
 
-    if (!title || !status) continue;
-    if (status === "Publiée") publishedCount += 1;
-    if (status === "En préparation") preparationCount += 1;
+    if (!title || status !== "Publiée") continue;
+    const hasDocuments =
+      documentsLine.startsWith("Documents associés : ") &&
+      !documentsLine.includes("Aucun document associé");
+    if (artifactNames.length === 0 && !hasDocuments) continue;
+    publishedCount += 1;
 
     galleryEntries.push(
-      `- **${title}**${zone ? ` — zone ${getFrenchZoneLabel(zone)}` : ""} (${status.toLowerCase()}). ${
+      `- **${title}**${zone ? ` — zone ${getFrenchZoneLabel(zone)}` : ""}. ${
         artifactNames.length
           ? `Artefacts : ${artifactNames.join(", ")}.`
-          : "Aucun artefact n'est encore associé."
+          : ""
       }`
     );
-    citedLines.push(line, lines[index + 1] ?? "", artifactsLine);
+    citedLines.push(line, lines[index + 1] ?? "", artifactsLine, documentsLine);
   }
 
   if (galleryEntries.length === 0) return null;
 
-  const statusSummary = [
-    publishedCount ? `${publishedCount} publiée${publishedCount > 1 ? "s" : ""}` : "",
-    preparationCount
-      ? `${preparationCount} en préparation`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(" et ");
+  const statusSummary = `${publishedCount} publiée${publishedCount > 1 ? "s" : ""}`;
 
   return {
     answer: `Le catalogue du musée répertorie ${statusSummary} :\n\n${galleryEntries.join("\n")}`,

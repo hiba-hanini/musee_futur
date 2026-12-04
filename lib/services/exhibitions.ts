@@ -40,33 +40,35 @@ export async function getPublishedExhibitions(
     throw new Error(`Impossible de charger les expositions : ${error.message}`);
   }
 
-  return (data ?? []).map((row) => {
-    const artifactsCount = Array.isArray(row.artifacts)
-      ? (row.artifacts[0]?.count ?? 0)
-      : 0;
-    const documentsCount = Array.isArray(row.documents)
-      ? (row.documents[0]?.count ?? 0)
-      : 0;
-    return {
-      id: row.id,
-      title: row.title,
-      slug: row.slug,
-      description: row.description,
-      cover_image_url: row.cover_image_url,
-      category: row.category,
-      status: row.status,
-      era_start: row.era_start,
-      era_end: row.era_end,
-      zone_code: row.zone_code,
-      is_speculative: row.is_speculative,
-      map_x: row.map_x,
-      map_y: row.map_y,
-      created_at: row.created_at,
-      updated_at: row.updated_at,
-      artifact_count: artifactsCount,
-      document_count: documentsCount,
-    };
-  });
+  return (data ?? [])
+    .map((row) => {
+      const artifactsCount = Array.isArray(row.artifacts)
+        ? (row.artifacts[0]?.count ?? 0)
+        : 0;
+      const documentsCount = Array.isArray(row.documents)
+        ? (row.documents[0]?.count ?? 0)
+        : 0;
+      return {
+        id: row.id,
+        title: row.title,
+        slug: row.slug,
+        description: row.description,
+        cover_image_url: row.cover_image_url,
+        category: row.category,
+        status: row.status,
+        era_start: row.era_start,
+        era_end: row.era_end,
+        zone_code: row.zone_code,
+        is_speculative: row.is_speculative,
+        map_x: row.map_x,
+        map_y: row.map_y,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+        artifact_count: artifactsCount,
+        document_count: documentsCount,
+      };
+    })
+    .filter((exhibition) => exhibition.artifact_count > 0 || exhibition.document_count > 0);
 }
 
 export async function getPublishedExhibitionCategories(): Promise<string[]> {
@@ -75,7 +77,7 @@ export async function getPublishedExhibitionCategories(): Promise<string[]> {
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase
     .from("exhibitions")
-    .select("category")
+    .select("category, artifacts(count), documents(count)")
     .eq("status", "published")
     .order("category", { ascending: true });
 
@@ -83,7 +85,19 @@ export async function getPublishedExhibitionCategories(): Promise<string[]> {
     throw new Error(`Impossible de charger les catégories : ${error.message}`);
   }
 
-  const unique = new Set((data ?? []).map((item) => item.category));
+  const unique = new Set(
+    (data ?? [])
+      .filter((item) => {
+        const artifacts = Array.isArray(item.artifacts)
+          ? item.artifacts[0]?.count ?? 0
+          : 0;
+        const documents = Array.isArray(item.documents)
+          ? item.documents[0]?.count ?? 0
+          : 0;
+        return artifacts > 0 || documents > 0;
+      })
+      .map((item) => item.category)
+  );
   return Array.from(unique);
 }
 
@@ -147,6 +161,8 @@ export async function getPublishedExhibitionBySlug(
       }
     }
   }
+
+  if (artifacts.length === 0 && artifactDocs.length === 0) return null;
 
   return {
     ...exhibition,
