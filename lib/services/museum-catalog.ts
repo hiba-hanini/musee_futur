@@ -1,4 +1,5 @@
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
+import { isCorpusExhibitionName } from "@/lib/museum/corpus";
 import type { Artifact, Exhibition } from "@/types/museum";
 
 export interface MuseumHomeGallery extends Pick<
@@ -19,7 +20,7 @@ export interface MuseumHomeGallery extends Pick<
 
 export async function getMuseumHomeGalleries(): Promise<MuseumHomeGallery[]> {
   const supabase = createServiceRoleSupabaseClient();
-  const [exhibitionsResult, artifactsResult] = await Promise.all([
+  const [exhibitionsResult, artifactsResult, documentsResult] = await Promise.all([
     supabase
       .from("exhibitions")
       .select(
@@ -31,6 +32,7 @@ export async function getMuseumHomeGalleries(): Promise<MuseumHomeGallery[]> {
       .from("artifacts")
       .select("id, title, image_url, historical_period, exhibition_id")
       .order("created_at", { ascending: true }),
+    supabase.from("documents").select("id, exhibition_id, artifact_id"),
   ]);
 
   if (exhibitionsResult.error) {
@@ -39,11 +41,38 @@ export async function getMuseumHomeGalleries(): Promise<MuseumHomeGallery[]> {
   if (artifactsResult.error) {
     throw new Error(`Impossible de charger les artefacts : ${artifactsResult.error.message}`);
   }
+  if (documentsResult.error) {
+    throw new Error(`Impossible de charger les documents : ${documentsResult.error.message}`);
+  }
 
-  return (exhibitionsResult.data ?? []).map((exhibition) => ({
-    ...exhibition,
-    artifacts: (artifactsResult.data ?? [])
-      .filter((artifact) => artifact.exhibition_id === exhibition.id)
-      .slice(0, 3),
-  }));
+  const artifacts = artifactsResult.data ?? [];
+  const documents = documentsResult.data ?? [];
+
+  return (exhibitionsResult.data ?? [])
+    .filter((exhibition) => {
+      if (exhibition.status !== "published" || !isCorpusExhibitionName(exhibition.title)) {
+        return false;
+      }
+
+      const exhibitionArtifactIds = new Set(
+        artifacts
+          .filter((artifact) => artifact.exhibition_id === exhibition.id)
+          .map(({ id }) => id)
+      );
+      return (
+        exhibitionArtifactIds.size > 0 ||
+        documents.some(
+          (document) =>
+            document.exhibition_id === exhibition.id ||
+            (document.artifact_id !== null &&
+              exhibitionArtifactIds.has(document.artifact_id))
+        )
+      );
+    })
+    .map((exhibition) => ({
+      ...exhibition,
+      artifacts: artifacts
+        .filter((artifact) => artifact.exhibition_id === exhibition.id)
+        .slice(0, 3),
+    }));
 }

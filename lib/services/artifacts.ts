@@ -1,5 +1,9 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import {
+  CORPUS_EXHIBITION_NAMES,
+  isCorpusExhibitionName,
+} from "@/lib/museum/corpus";
 import type {
   Artifact,
   ArtifactDetail,
@@ -12,10 +16,23 @@ export async function getPublishedArtifacts(limit = 12): Promise<ArtifactWithExh
   if (!isSupabaseConfigured()) return [];
 
   const supabase = await createServerSupabaseClient();
+  const { data: exhibitions, error: exhibitionsError } = await supabase
+    .from("exhibitions")
+    .select("id")
+    .eq("status", "published")
+    .in("title", [...CORPUS_EXHIBITION_NAMES]);
+
+  if (exhibitionsError) {
+    throw new Error(`Impossible de charger les expositions du corpus : ${exhibitionsError.message}`);
+  }
+  const exhibitionIds = (exhibitions ?? []).map(({ id }) => id);
+  if (exhibitionIds.length === 0) return [];
+
   const { data, error } = await supabase
     .from("artifacts")
     .select("*, exhibitions!inner(id, title, slug, status, category)")
     .eq("exhibitions.status", "published")
+    .in("exhibition_id", exhibitionIds)
     .order("created_at", { ascending: false })
     .limit(limit);
 
@@ -48,7 +65,7 @@ export async function getPublishedArtifactById(
   if (error) {
     throw new Error(`Erreur lors du chargement de l'œuvre : ${error.message}`);
   }
-  if (!data) return null;
+  if (!data || !isCorpusExhibitionName(data.exhibitions.title)) return null;
 
   const { data: docs, error: docsError } = await supabase
     .from("documents")

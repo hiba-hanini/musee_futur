@@ -1,4 +1,5 @@
 import type { Artifact, Exhibition, MuseumDocument, TimelineMilestone } from "@/types/museum";
+import { isCorpusExhibitionName } from "@/lib/museum/corpus";
 
 export const MUSEUM_INVENTORY_ID = "33333333-3333-4333-8333-333333333999";
 export const MUSEUM_INVENTORY_TITLE = "Inventaire des galeries, collections et archives";
@@ -44,7 +45,12 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
     data.exhibitions.map((exhibition) => [exhibition.id, exhibition])
   );
   const publishedExhibitions = data.exhibitions.filter((exhibition) => {
-    if (exhibition.status !== "published") return false;
+    if (
+      exhibition.status !== "published" ||
+      !isCorpusExhibitionName(exhibition.title)
+    ) {
+      return false;
+    }
     const artifactIds = new Set(
       data.artifacts
         .filter((artifact) => artifact.exhibition_id === exhibition.id)
@@ -97,8 +103,8 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
     ...data.artifacts
       .filter((artifact) => publishedExhibitionIds.has(artifact.exhibition_id))
       .map((artifact) => {
-      const exhibition = exhibitionsById.get(artifact.exhibition_id);
-      return `ARTEFACT | ${artifact.title} | Galerie : ${exhibition?.title ?? "Galerie non identifiée"} | Zone : ${exhibition?.zone_code ?? "Non renseignée"} | Période : ${artifact.historical_period} | Catégorie : ${artifact.category} | Description : ${artifact.description}`;
+        const exhibition = exhibitionsById.get(artifact.exhibition_id);
+        return `ARTEFACT | ${artifact.title} | Galerie : ${exhibition?.title ?? "Galerie non identifiée"} | Zone : ${exhibition?.zone_code ?? "Non renseignée"} | Période : ${artifact.historical_period} | Catégorie : ${artifact.category} | Description : ${artifact.description}`;
       }),
     "",
     "## Ères chronologiques",

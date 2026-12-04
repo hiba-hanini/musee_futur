@@ -1,5 +1,7 @@
 import { PLANNED_RAG_STAGES } from "./stages";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
+import { MUSEUM_INVENTORY_ID } from "@/lib/museum/catalog";
+import { isCorpusExhibitionName } from "@/lib/museum/corpus";
 import {
   EMBEDDING_DIMENSION,
   EMBEDDING_MODEL,
@@ -151,7 +153,7 @@ export async function searchSemanticChunks(
   const supabase = createServiceRoleSupabaseClient();
   const { data, error } = await supabase.rpc("match_document_chunks", {
     query_embedding: queryEmbedding,
-    match_count: filters?.topK ?? 8,
+    match_count: Math.min(Math.max((filters?.topK ?? 8) * 8, 64), 200),
     match_threshold: filters?.similarityThreshold ?? 0.55,
     filter_exhibition_id: filters?.exhibitionId ?? null,
     filter_document_id: filters?.documentId ?? null,
@@ -160,20 +162,101 @@ export async function searchSemanticChunks(
   });
   if (error) throw new Error(`Recherche vectorielle échouée : ${error.message}`);
 
-  return (data ?? []).map((row) => ({
-    chunkId: row.chunk_id,
-    documentId: row.document_id,
-    documentTitle: row.document_title,
-    content: row.content,
-    similarity: row.similarity,
-    metadata: row.metadata,
-    pageReference:
-      typeof row.metadata?.page === "number"
-        ? `Page ${row.metadata.page}`
-        : typeof row.metadata?.paragraph === "number"
-          ? `Paragraphe ${row.metadata.paragraph}`
-          : undefined,
-  }));
+  const rows = (data ?? []).filter((row) => row.document_id !== MUSEUM_INVENTORY_ID);
+  const documentIds = Array.from(new Set(rows.map((row) => row.document_id)));
+  if (documentIds.length === 0) return [];
+
+  const { data: documents, error: documentsError } = await supabase
+    .from("documents")
+    .select("id, exhibition_id, artifact_id")
+    .in("id", documentIds);
+  if (documentsError) {
+    throw new Error(`Impossible de vérifier les documents de la recherche : ${documentsError.message}`);
+  }
+
+  const artifactIds = Array.from(
+    new Set(
+      (documents ?? [])
+        .map((document) => document.artifact_id)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+  const { data: artifacts, error: artifactsError } =
+    artifactIds.length > 0
+      ? await supabase
+          .from("artifacts")
+          .select("id, exhibition_id")
+          .in("id", artifactIds)
+      : { data: [], error: null };
+  if (artifactsError) {
+    throw new Error(`Impossible de vérifier les œuvres des documents : ${artifactsError.message}`);
+  }
+
+  const artifactExhibitionIds = new Map(
+    (artifacts ?? []).map((artifact) => [artifact.id, artifact.exhibition_id])
+  );
+  const exhibitionIds = Array.from(
+    new Set(
+      (documents ?? [])
+        .map(
+          (document) =>
+            document.exhibition_id ??
+            (document.artifact_id
+              ? artifactExhibitionIds.get(document.artifact_id)
+              : null)
+        )
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+  if (exhibitionIds.length === 0) return [];
+
+  const { data: exhibitions, error: exhibitionsError } = await supabase
+    .from("exhibitions")
+    .select("id, title, status")
+    .in("id", exhibitionIds);
+  if (exhibitionsError) {
+    throw new Error(`Impossible de vérifier les expositions des documents : ${exhibitionsError.message}`);
+  }
+
+  const publicExhibitionIds = new Set(
+    (exhibitions ?? [])
+      .filter(
+        (exhibition) =>
+          exhibition.status === "published" &&
+          isCorpusExhibitionName(exhibition.title)
+      )
+      .map(({ id }) => id)
+  );
+  const publicDocumentIds = new Set(
+    (documents ?? [])
+      .filter((document) => {
+        const exhibitionId =
+          document.exhibition_id ??
+          (document.artifact_id
+            ? artifactExhibitionIds.get(document.artifact_id)
+            : null);
+        return Boolean(exhibitionId && publicExhibitionIds.has(exhibitionId));
+      })
+      .map(({ id }) => id)
+  );
+
+  return rows
+    .filter((row) => publicDocumentIds.has(row.document_id))
+    .slice(0, filters?.topK ?? 8)
+    .map((row) => ({
+      chunkId: row.chunk_id,
+      documentId: row.document_id,
+      documentTitle: row.document_title,
+      content: row.content,
+      similarity: row.similarity,
+      metadata: row.metadata,
+      pageReference:
+        typeof row.metadata?.page === "number"
+          ? `Page ${row.metadata.page}`
+          : typeof row.metadata?.paragraph === "number"
+            ? `Paragraphe ${row.metadata.paragraph}`
+            : undefined,
+    }));
 }
 
 export async function buildRagPromptContext(

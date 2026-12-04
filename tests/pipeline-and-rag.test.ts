@@ -95,8 +95,8 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
     const inventory = buildMuseumInventoryText({
       exhibitions: [{
         id: "gallery-1",
-        title: "Galerie de test",
-        slug: "galerie-de-test",
+        title: "Salle 1 – L'éveil des machines",
+        slug: "salle-1-eveil-des-machines",
         description: "Description de test suffisamment longue.",
         category: "Histoire",
         status: "published",
@@ -132,10 +132,14 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
       }],
     });
 
-    expect(inventory).toContain("GALERIE | Publiée | Galerie de test");
-    expect(inventory).toContain("ARTEFACT | Artefact de test | Galerie : Galerie de test");
+    expect(inventory).toContain("GALERIE | Publiée | Salle 1 – L'éveil des machines");
+    expect(inventory).toContain(
+      "ARTEFACT | Artefact de test | Galerie : Salle 1 – L'éveil des machines"
+    );
     expect(inventory).toContain("ÈRE | 2006-2010 | 2006–2010 | Ère de test");
-    expect(inventory).toContain("ARCHIVE | Archive de test | Galerie : Galerie de test");
+    expect(inventory).toContain(
+      "ARCHIVE | Archive de test | Galerie : Salle 1 – L'éveil des machines"
+    );
   });
 
   it("traduit les codes de zones affichés dans les réponses sans modifier les sources", () => {
@@ -146,12 +150,20 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
 
   it("fournit les galeries et artefacts réels à partir de l'inventaire en repli", () => {
     const inventory = [
-      "GALERIE | Publiée | La révolution numérique et mobile (2006–2020) | Zone : DIGITAL REVOLUTION | Période : 2006–2020 | Catégorie : Histoire Numérique",
+      "GALERIE | Publiée | Salle 1 – L'éveil des machines | Zone : AI LAB | Période : 2006–2020 | Catégorie : Informatique",
       "Description : Une galerie documentaire.",
       "Artefacts associés : Terminal Tactile Capacitif (Génération 2007) ; Lame de Calcul Cloud & Grappe GPU (2012–2018)",
       "Documents associés : Aucun document associé dans la base.",
+      "GALERIE | Publiée | La révolution numérique et mobile (2006–2020) | Zone : DIGITAL REVOLUTION | Période : 2006–2020 | Catégorie : Histoire Numérique",
+      "Description : Ancienne galerie hors corpus.",
+      "Artefacts associés : Ancien artefact",
+      "Documents associés : Aucun document associé dans la base.",
       "GALERIE | En préparation | Archives quantiques et cryptographie post-humaine | Zone : AI LAB | Période : 2041–2046 | Catégorie : Physique & Calcul",
       "Description : Fiche de curation.",
+      "Artefacts associés : Aucun artefact associé dans la base.",
+      "Documents associés : Aucun document associé dans la base.",
+      "GALERIE | Publiée | histoire d'info quantique | Zone : AI LAB | Période : 2026–2030 | Catégorie : Informatique",
+      "Description : bla bla bla blaaa",
       "Artefacts associés : Aucun artefact associé dans la base.",
       "Documents associés : Aucun document associé dans la base.",
       "GALERIE | Publiée | Galerie vide | Zone : AI LAB | Période : 2041–2046 | Catégorie : Physique & Calcul",
@@ -161,8 +173,10 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
     ].join("\n");
 
     const fallback = buildMuseumInventoryFallback(inventory, "chunk-inventaire");
-    expect(fallback?.answer).toContain("La révolution numérique et mobile (2006–2020)");
+    expect(fallback?.answer).toContain("Salle 1 – L'éveil des machines");
     expect(fallback?.answer).toContain("Terminal Tactile Capacitif (Génération 2007)");
+    expect(fallback?.answer).not.toContain("La révolution numérique et mobile");
+    expect(fallback?.answer).not.toContain("histoire d'info quantique");
     expect(fallback?.answer).not.toContain("Archives quantiques et cryptographie post-humaine");
     expect(fallback?.answer).not.toContain("Galerie vide");
     expect(fallback?.answer).not.toContain("en préparation");

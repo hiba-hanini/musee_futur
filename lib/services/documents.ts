@@ -7,6 +7,7 @@ import type {
 } from "@/types/museum";
 import { deleteStorageObjectByUrl, DOCUMENTS_BUCKET } from "./storage";
 import { MUSEUM_INVENTORY_ID } from "@/lib/museum/catalog";
+import { getPublishedExhibitions } from "./exhibitions";
 
 /**
  * Vérifie côté serveur la cohérence entre exhibition_id et artifact_id :
@@ -149,23 +150,56 @@ export async function getMuseumStats() {
   }
 
   const supabase = await createServerSupabaseClient();
-  const [publishedExpos, allExpos, artifacts, docs] = await Promise.all([
-    supabase
-      .from("exhibitions")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "published"),
-    supabase.from("exhibitions").select("id", { count: "exact", head: true }),
-    supabase.from("artifacts").select("id", { count: "exact", head: true }),
+  const exhibitions = await getPublishedExhibitions();
+  const exhibitionIds = exhibitions.map(({ id }) => id);
+  if (exhibitionIds.length === 0) {
+    return {
+      publishedExhibitions: 0,
+      totalExhibitions: 0,
+      totalArtifacts: 0,
+      totalDocuments: 0,
+    };
+  }
+
+  const { data: artifacts, error: artifactsError } = await supabase
+    .from("artifacts")
+    .select("id")
+    .in("exhibition_id", exhibitionIds);
+  if (artifactsError) {
+    throw new Error(`Impossible de compter les œuvres publiques : ${artifactsError.message}`);
+  }
+
+  const artifactIds = (artifacts ?? []).map(({ id }) => id);
+  const [directDocuments, artifactDocuments] = await Promise.all([
     supabase
       .from("documents")
-      .select("id", { count: "exact", head: true })
+      .select("id")
+      .in("exhibition_id", exhibitionIds)
       .neq("id", MUSEUM_INVENTORY_ID),
+    artifactIds.length > 0
+      ? supabase
+          .from("documents")
+          .select("id")
+          .in("artifact_id", artifactIds)
+          .neq("id", MUSEUM_INVENTORY_ID)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (directDocuments.error || artifactDocuments.error) {
+    throw new Error(
+      `Impossible de compter les documents publics : ${
+        directDocuments.error?.message ?? artifactDocuments.error?.message
+      }`
+    );
+  }
+  const documentIds = new Set([
+    ...(directDocuments.data ?? []).map(({ id }) => id),
+    ...(artifactDocuments.data ?? []).map(({ id }) => id),
   ]);
 
   return {
-    publishedExhibitions: publishedExpos.count ?? 0,
-    totalExhibitions: allExpos.count ?? 0,
-    totalArtifacts: artifacts.count ?? 0,
-    totalDocuments: docs.count ?? 0,
+    publishedExhibitions: exhibitions.length,
+    totalExhibitions: exhibitions.length,
+    totalArtifacts: artifacts?.length ?? 0,
+    totalDocuments: documentIds.size,
   };
 }

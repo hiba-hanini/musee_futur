@@ -3,6 +3,7 @@ import {
   MUSEUM_INVENTORY_ID,
   MUSEUM_INVENTORY_TITLE,
 } from "@/lib/museum/catalog";
+import { isCorpusExhibitionName } from "@/lib/museum/corpus";
 import { getFrenchZoneLabel } from "@/lib/museum/presentation";
 
 export interface MuseumInventoryFallback {
@@ -50,7 +51,13 @@ export function buildMuseumInventoryFallback(
       .filter((name) => name && name !== "Aucun artefact associé dans la base.")
       .slice(0, 3);
 
-    if (!title || status !== "Publiée") continue;
+    if (
+      !title ||
+      status !== "Publiée" ||
+      !isCorpusExhibitionName(title)
+    ) {
+      continue;
+    }
     const hasDocuments =
       documentsLine.startsWith("Documents associés : ") &&
       !documentsLine.includes("Aucun document associé");

@@ -1,6 +1,7 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { slugify } from "@/lib/utils";
+import { isCorpusExhibitionName } from "@/lib/museum/corpus";
 import type {
   Exhibition,
   ExhibitionDetail,
@@ -68,7 +69,11 @@ export async function getPublishedExhibitions(
         document_count: documentsCount,
       };
     })
-    .filter((exhibition) => exhibition.artifact_count > 0 || exhibition.document_count > 0);
+    .filter(
+      (exhibition) =>
+        isCorpusExhibitionName(exhibition.title) &&
+        (exhibition.artifact_count > 0 || exhibition.document_count > 0)
+    );
 }
 
 export async function getPublishedExhibitionCategories(): Promise<string[]> {
@@ -77,7 +82,7 @@ export async function getPublishedExhibitionCategories(): Promise<string[]> {
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase
     .from("exhibitions")
-    .select("category, artifacts(count), documents(count)")
+    .select("title, category, artifacts(count), documents(count)")
     .eq("status", "published")
     .order("category", { ascending: true });
 
@@ -94,7 +99,10 @@ export async function getPublishedExhibitionCategories(): Promise<string[]> {
         const documents = Array.isArray(item.documents)
           ? item.documents[0]?.count ?? 0
           : 0;
-        return artifacts > 0 || documents > 0;
+        return (
+          isCorpusExhibitionName(item.title) &&
+          (artifacts > 0 || documents > 0)
+        );
       })
       .map((item) => item.category)
   );
@@ -117,7 +125,7 @@ export async function getPublishedExhibitionBySlug(
   if (error) {
     throw new Error(`Erreur lors du chargement de l'exposition : ${error.message}`);
   }
-  if (!exhibition) return null;
+  if (!exhibition || !isCorpusExhibitionName(exhibition.title)) return null;
 
   const [artifactsRes, directDocsRes] = await Promise.all([
     supabase
