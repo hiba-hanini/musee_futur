@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/explore", label: "Free Exploration" },
   { href: "/timeline", label: "Timeline" },
   { href: "/assistant", label: "Assistant IA" },
+  { href: "/info-intox", label: "Info ou Intox ?" },
   { href: "/about", label: "About the Museum" },
 ];
 
