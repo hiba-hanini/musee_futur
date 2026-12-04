@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CasseMusee } from "@/components/game/casse-musee";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({
           Aller au contenu principal
         </a>
         {children}
+        <CasseMusee />
       </body>
     </html>
   );
