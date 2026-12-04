@@ -76,6 +76,32 @@ def load_corpus():
     }
 
 
+def public_image_url(path):
+    return "/" + path.relative_to(ROOT / "public").as_posix()
+
+
+def find_object_image(external_id):
+    candidates = sorted(
+        (ROOT / "public" / "images").glob(f"salle*/{external_id}_*")
+    )
+    primary_images = [
+        path for path in candidates if not path.stem.endswith("_variante")
+    ]
+    selected_images = primary_images or candidates
+    if len(selected_images) > 1:
+        raise RuntimeError(
+            f"Plusieurs images principales trouvées pour {external_id}."
+        )
+    return public_image_url(selected_images[0]) if selected_images else None
+
+
+def find_exhibition_image(external_id):
+    path = ROOT / "public" / "images" / "salles_photos" / f"{external_id}.webp"
+    if not path.is_file():
+        raise FileNotFoundError(f"Image de salle introuvable pour {external_id}: {path}")
+    return public_image_url(path)
+
+
 def parse_period(period):
     years = [int(value) for value in re.findall(r"\d{4}", period)]
     if len(years) >= 2:
@@ -219,21 +245,33 @@ def main():
         f"{len(corpus['chunks'])} extraits RAG"
     )
 
+    object_images = {
+        row["ID objet"]: find_object_image(row["ID objet"])
+        for row in corpus["objects"]
+    }
+    missing_object_images = sorted(
+        external_id for external_id, image_url in object_images.items() if not image_url
+    )
+    print(
+        f"Images d'objets détectées : "
+        f"{len(object_images) - len(missing_object_images)}/{len(object_images)}"
+    )
+    if missing_object_images:
+        print(
+            "Images absentes (illustration générique conservée) : "
+            + ", ".join(missing_object_images),
+            file=sys.stderr,
+        )
+
+    exhibition_images = {
+        row["ID exposition"]: find_exhibition_image(row["ID exposition"])
+        for row in corpus["exhibitions"]
+    }
+    print(f"Photos de salles détectées : {len(exhibition_images)}")
+
     if not args.apply:
         print("Mode aperçu uniquement. Relancer avec --apply pour importer.")
         return
-
-    cover_by_exhibition = {
-        "EXP01": "/images/expo-ia.svg",
-        "EXP02": "/images/expo-espace.svg",
-        "EXP03": "/images/expo-tomorrow.svg",
-        "EXP04": "/images/expo-tomorrow.svg",
-        "EXP05": "/images/expo-digital.svg",
-        "EXP06": "/images/expo-quantique.svg",
-        "EXP07": "/images/expo-immersif.svg",
-        "EXP08": "/images/expo-civilisations.svg",
-        "EXP09": "/images/expo-espace.svg",
-    }
 
     existing_exhibitions = rest_get("exhibitions?select=id,slug,title")
     exhibition_by_external = {}
@@ -249,7 +287,7 @@ def main():
             "title": title,
             "slug": record_slug,
             "description": row["Description (texte de salle)"],
-            "cover_image_url": cover_by_exhibition[external_id],
+            "cover_image_url": exhibition_images[external_id],
             "category": row["Thématique"],
             "status": "published",
             "era_start": era_start,
@@ -311,7 +349,7 @@ def main():
             "description": row["Cartel (texte affiché au public)"],
             "category": row["Statut"] or "Objet documentaire",
             "historical_period": year,
-            "image_url": "/images/hero-museum.svg",
+            "image_url": object_images[external_id] or "/images/hero-museum.svg",
             "metadata": metadata,
         }
         existing_id = artifact_ids_by_title.get((title, exhibition_id))
