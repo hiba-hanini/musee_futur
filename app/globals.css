@@ -1,52 +1,39 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #030712;
-  --color-foreground: #f8fafc;
-  --font-sans: "Inter", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-background: #fbf5d2;
+  --color-foreground: #441004;
+  --font-sans: "Manrope", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", "Bodoni Moda", Georgia, serif;
+  --font-display: "Cormorant Garamond", "Bodoni Moda", Georgia, serif;
+  --font-mono: "Manrope", "Helvetica Neue", "Segoe UI", sans-serif;
 }
 
 :root {
-  color-scheme: dark;
-  --bg-obsidian: #030712;
-  --bg-midnight: #070d1f;
-  --accent-cyan: #22d3ee;
-  --accent-violet: #a855f7;
-  --accent-electric: #3b82f6;
+  color-scheme: light;
+  --museum-ivory: #fbf5d2;
+  --museum-light: #fee39f;
+  --museum-gold: #efbb55;
+  --museum-sobre: #ad6d15;
+  --museum-bronze: #79380b;
+  --museum-brown: #441004;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-obsidian);
+  background-color: var(--museum-ivory);
 }
 
 body {
-  background: radial-gradient(
-      1200px 650px at 15% -10%,
-      rgba(34, 211, 238, 0.08),
-      transparent 60%
-    ),
-    radial-gradient(
-      950px 580px at 85% 5%,
-      rgba(168, 85, 247, 0.09),
-      transparent 55%
-    ),
-    #030712;
-  color: #f1f5f9;
+  background: var(--museum-ivory);
+  color: var(--museum-brown);
   font-family: var(--font-sans);
   overflow-x: hidden;
-}
-
-/* Raise the muted palette to WCAG AA contrast on the museum's dark backgrounds. */
-.text-slate-500,
-.text-slate-600 {
-  color: #94a3b8;
+  -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
-  outline: 2px solid #67e8f9;
+  outline: 2px solid var(--museum-sobre);
   outline-offset: 3px;
 }
 
@@ -54,28 +41,27 @@ body {
   font-family: var(--font-display);
 }
 
+.font-serif {
+  font-family: var(--font-serif);
+}
+
 .museum-grid-bg {
   background-image: linear-gradient(
       to right,
-      rgba(148, 163, 184, 0.05) 1px,
+      rgba(68, 16, 4, 0.055) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      rgba(148, 163, 184, 0.05) 1px,
+      rgba(68, 16, 4, 0.055) 1px,
       transparent 1px
     );
-  background-size: 56px 56px;
+  background-size: 64px 64px;
 }
 
 .glass-panel {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.05),
-    rgba(255, 255, 255, 0.015)
-  );
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(121, 56, 11, 0.18);
 }
 
 .glass-panel-hover {
@@ -85,10 +71,9 @@ body {
 }
 
 .glass-panel-hover:hover {
-  transform: translateY(-4px);
-  border-color: rgba(34, 211, 238, 0.35);
-  box-shadow: 0 20px 50px -20px rgba(34, 211, 238, 0.25),
-    0 0 30px -15px rgba(168, 85, 247, 0.25);
+  transform: translateY(-3px);
+  border-color: rgba(121, 56, 11, 0.48);
+  box-shadow: 0 16px 36px -24px rgba(68, 16, 4, 0.28);
 }
 
 @keyframes floatSlow {

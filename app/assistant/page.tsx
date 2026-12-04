@@ -1,5 +1,5 @@
 import { Navbar } from "@/components/layout/navbar";
-import { AmbientField } from "@/components/game/ambient-field";
+import { Footer } from "@/components/layout/footer";
 import { DocumentAssistant } from "@/components/assistant/document-assistant";
 
 export const metadata = {
@@ -10,12 +10,12 @@ export const metadata = {
 
 export default function AssistantPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#02050f]">
-      <AmbientField />
+    <div className="flex min-h-screen flex-col bg-[#FBF5D2]">
       <Navbar />
-      <main id="main-content" className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main id="main-content" className="flex-1">
         <DocumentAssistant />
       </main>
+      <Footer />
     </div>
   );
 }

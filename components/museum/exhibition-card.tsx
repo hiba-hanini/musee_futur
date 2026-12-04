@@ -20,15 +20,15 @@ export function ExhibitionCard({ exhibition }: ExhibitionCardProps) {
   return (
     <Link
       href={`/exhibitions/${exhibition.slug}`}
-      className="group glass-panel glass-panel-hover flex flex-col overflow-hidden rounded-2xl"
+      className="group glass-panel glass-panel-hover flex flex-col overflow-hidden"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-slate-950">
+      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#79380B]/15 bg-[#FEE39F]">
         <img
           src={exhibition.cover_image_url}
           alt={exhibition.title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#441004]/45 via-transparent to-transparent" />
 
         <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
           <Badge variant="cyan">{exhibition.category}</Badge>
@@ -39,30 +39,30 @@ export function ExhibitionCard({ exhibition }: ExhibitionCardProps) {
       <div className="flex flex-1 flex-col justify-between p-6">
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-xl font-semibold leading-snug text-white transition-colors group-hover:text-cyan-200">
+            <h3 className="font-display text-2xl font-semibold leading-snug text-[#441004] transition-colors group-hover:text-[#79380B]">
               {exhibition.title}
             </h3>
-            <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300 transition-all group-hover:border-cyan-400/50 group-hover:bg-cyan-400/15 group-hover:text-cyan-200">
+            <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center border border-[#79380B]/20 text-[#79380B] transition-colors group-hover:bg-[#79380B] group-hover:text-[#FBF5D2]">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </div>
-          <p className="line-clamp-3 text-sm leading-relaxed text-slate-400">
+          <p className="line-clamp-3 text-sm leading-relaxed text-[#441004]/65">
             {exhibition.description}
           </p>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4 text-xs text-slate-400">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#79380B]/15 pt-4 text-xs text-[#441004]/60">
           <span className="inline-flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5 text-cyan-400/80" />
+            <Calendar className="h-3.5 w-3.5 text-[#AD6D15]" />
             {formatDateFr(exhibition.created_at)}
           </span>
-          <div className="flex items-center gap-3 font-mono text-[11px] text-slate-300">
+          <div className="flex items-center gap-3 text-[11px] text-[#441004]/75">
             <span className="inline-flex items-center gap-1">
-              <Layers className="h-3.5 w-3.5 text-violet-400" />
+              <Layers className="h-3.5 w-3.5 text-[#79380B]" />
               {exhibition.artifact_count} œuvre{exhibition.artifact_count > 1 ? "s" : ""}
             </span>
             <span className="inline-flex items-center gap-1">
-              <FileText className="h-3.5 w-3.5 text-blue-400" />
+              <FileText className="h-3.5 w-3.5 text-[#79380B]" />
               {exhibition.document_count} doc{exhibition.document_count > 1 ? "s" : ""}
             </span>
           </div>

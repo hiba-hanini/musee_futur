@@ -2,15 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Compass, Menu, ShieldCheck, X } from "lucide-react";
+import { Menu, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { FontSizeControl } from "@/components/layout/font-size-control";
 
 const navLinks = [
   { href: "/", label: "Accueil" },
-  { href: "/guided", label: "Visite guidée" },
-  { href: "/explore", label: "Exploration libre" },
+  { href: "/exhibitions", label: "Expositions" },
   { href: "/timeline", label: "Chronologie" },
   { href: "/assistant", label: "Assistant IA" },
   { href: "/about", label: "À propos" },
@@ -19,30 +18,22 @@ const navLinks = [
 export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [fontSize, setFontSize] = React.useState<90 | 100 | 120>(100);
-
-  React.useEffect(() => {
-    document.documentElement.style.fontSize = `${fontSize}%`;
-  }, [fontSize]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/8 bg-[#02050f]/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/40 bg-cyan-400/10 text-cyan-300 transition-transform duration-300 group-hover:scale-105">
-            <Compass className="h-4 w-4" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-xs font-bold tracking-[0.22em] text-white uppercase sm:text-sm">
-              MUSÉE
-            </span>
-            <span className="font-mono text-[11px] text-cyan-300/80">
-              2006–2046
-            </span>
-          </div>
+    <header className="sticky top-0 z-40 border-b border-[#79380B]/15 bg-[#FBF5D2]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        <Link href="/" aria-label="Accueil du Musée du Futur" className="relative block h-12 w-[190px] sm:w-[220px]">
+          <Image
+            src="/Futur-Museum.svg"
+            alt="Musée du Futur"
+            fill
+            sizes="220px"
+            className="object-contain"
+            priority
+          />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Navigation principale" className="hidden items-center gap-7 lg:flex">
           {navLinks.map((item) => {
             const isActive =
               item.href === "/"
@@ -54,10 +45,10 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-colors",
+                  "relative py-7 text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors",
                   isActive
-                    ? "bg-white/10 text-cyan-200 border border-cyan-400/30"
-                    : "text-slate-400 hover:bg-white/[0.05] hover:text-white"
+                    ? "text-[#79380B] after:absolute after:right-0 after:bottom-5 after:left-0 after:h-px after:bg-[#AD6D15]"
+                    : "text-[#441004]/75 hover:text-[#79380B]"
                 )}
               >
                 {item.label}
@@ -66,13 +57,12 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <FontSizeControl size={fontSize} onChange={setFontSize} />
+        <div className="hidden lg:flex">
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-slate-300 transition-colors hover:border-violet-400/40 hover:text-white"
+            className="inline-flex items-center gap-2 border border-[#79380B]/25 px-4 py-2.5 text-[11px] font-semibold tracking-[0.08em] text-[#79380B] uppercase transition-colors hover:bg-[#79380B] hover:text-[#FBF5D2]"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-violet-300" />
+            <ShieldCheck className="h-3.5 w-3.5" />
             Administration
           </Link>
         </div>
@@ -82,21 +72,15 @@ export function Navbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Ouvrir le menu de navigation"
           aria-expanded={mobileOpen}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-200 md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center border border-[#79380B]/25 text-[#441004] lg:hidden"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div
-          className="border-t border-white/10 bg-[#030712]/95 px-4 py-4 md:hidden"
-        >
+        <div className="border-t border-[#79380B]/15 bg-[#FBF5D2] px-5 py-5 lg:hidden">
           <div className="flex flex-col gap-1.5">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs text-slate-300">Taille du texte</span>
-              <FontSizeControl size={fontSize} onChange={setFontSize} />
-            </div>
             {navLinks.map((item) => {
               const isActive =
                 item.href === "/"
@@ -108,10 +92,10 @@ export function Navbar() {
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "rounded-xl px-3.5 py-2.5 text-sm font-medium",
+                    "border-l-2 px-3 py-3 text-sm font-semibold",
                     isActive
-                      ? "bg-cyan-400/15 text-cyan-200 border border-cyan-400/30"
-                      : "text-slate-300 hover:bg-white/5"
+                      ? "border-[#AD6D15] bg-[#FEE39F]/45 text-[#79380B]"
+                      : "border-transparent text-[#441004]/75"
                   )}
                 >
                   {item.label}
@@ -121,7 +105,7 @@ export function Navbar() {
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-2.5 text-xs font-medium text-violet-200"
+              className="mt-3 inline-flex items-center justify-center gap-2 bg-[#79380B] px-4 py-3 text-xs font-semibold text-[#FBF5D2]"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               Espace Administrateur

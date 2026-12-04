@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Send, ShieldCheck, Sparkles, User } from "lucide-react";
+import { Bot, Send, ShieldCheck, Sparkles } from "lucide-react";
 
 interface ChatSource {
   chunkId: string;
@@ -25,11 +25,10 @@ interface ChatMessage {
 }
 
 const suggestions = [
+  "Quelles expositions sont actuellement disponibles ?",
   "Comment imagine-t-on les villes en 2040 ?",
-  "Quelles sont les innovations majeures présentées dans le musée ?",
   "Compare les évolutions technologiques entre 2026 et 2046.",
-  "Quelles expositions abordent la transition écologique ?",
-  "Que sait-on de l'avenir de l'intelligence artificielle ?",
+  "Quelles œuvres abordent la transition écologique ?",
 ];
 
 export function DocumentAssistant() {
@@ -38,7 +37,7 @@ export function DocumentAssistant() {
       id: "welcome",
       role: "assistant",
       content:
-        "Bonjour. Je suis l'intelligence documentaire du Musée du Futur. Interrogez-moi sur les expositions, les œuvres ou les archives disponibles.",
+        "Bonjour. Je suis l’assistant documentaire du Musée du Futur. Vous pouvez m’interroger sur les expositions, les œuvres et les archives disponibles.",
     },
   ]);
   const [question, setQuestion] = React.useState("");
@@ -100,215 +99,196 @@ export function DocumentAssistant() {
   }
 
   return (
-    <div className="grid min-h-[680px] min-w-0 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="min-w-0 rounded-[2rem] border border-white/10 bg-slate-950/55 p-5">
-        <div className="flex items-center gap-2 border-b border-white/8 pb-4">
-          <ShieldCheck className="h-4 w-4 text-cyan-300" />
-          <span className="font-mono text-[10px] tracking-[0.18em] text-cyan-200 uppercase">
-            Corpus vérifiable
-          </span>
+    <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12 lg:py-16">
+      <div className="mb-8 flex flex-col justify-between gap-5 border-b border-[#79380B]/20 pb-7 md:flex-row md:items-end">
+        <div>
+          <p className="text-[10px] font-bold tracking-[0.24em] text-[#AD6D15] uppercase">
+            Recherche augmentée
+          </p>
+          <h1 className="font-display mt-2 text-4xl font-medium sm:text-6xl">
+            Assistant documentaire
+          </h1>
         </div>
-        <p className="mt-4 text-sm leading-6 text-slate-400">
-          Les réponses sont construites uniquement à partir des chunks indexés
-          dans Supabase. Chaque réponse citée conserve ses sources.
-        </p>
-        <div className="mt-6 space-y-2">
-          <p className="font-mono text-[10px] tracking-[0.16em] text-slate-500 uppercase">
+        <div className="inline-flex items-center gap-2 border border-[#79380B]/20 px-3 py-2 text-xs text-[#79380B]">
+          <ShieldCheck className="h-4 w-4" />
+          Réponses fondées sur le corpus
+        </div>
+      </div>
+
+      <div className="grid min-h-[620px] gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside>
+          <p className="text-[10px] font-bold tracking-[0.18em] text-[#79380B] uppercase">
             Questions proposées
           </p>
-          {suggestions.map((suggestion) => (
-            <button
-              key={suggestion}
-              type="button"
-              onClick={() => void submit(suggestion)}
-              className="w-full rounded-xl border border-white/8 bg-white/[0.025] px-3 py-2.5 text-left text-xs leading-5 text-slate-300 transition-colors hover:border-cyan-400/30 hover:text-cyan-100"
-            >
-              {suggestion}
-            </button>
-          ))}
-        </div>
-      </aside>
+          <div className="mt-4 space-y-2">
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => void submit(suggestion)}
+                disabled={loading}
+                className="w-full border border-[#79380B]/15 bg-white/45 px-4 py-3.5 text-left text-sm leading-6 text-[#441004]/75 transition-colors hover:border-[#79380B]/45 hover:bg-[#FEE39F]/35 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+          <p className="mt-6 text-xs leading-6 text-[#441004]/55">
+            Les références documentaires sont distinctes des analyses et
+            déductions formulées par l’assistant.
+          </p>
+        </aside>
 
-      <section className="flex min-h-[680px] min-w-0 flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-[#050a18]/85">
-        <div className="flex items-center justify-between border-b border-white/8 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/10">
-              <Bot className="h-4 w-4 text-cyan-300" />
+        <section className="flex min-h-[620px] flex-col border border-[#79380B]/20 bg-white/55">
+          <header className="flex items-center gap-3 border-b border-[#79380B]/15 px-5 py-4 sm:px-6">
+            <div className="flex h-9 w-9 items-center justify-center bg-[#441004] text-[#FEE39F]">
+              <Bot className="h-4 w-4" />
             </div>
             <div>
-              <h1 className="font-display text-sm font-semibold text-white">
-                Assistant documentaire
-              </h1>
-              <p className="text-[11px] text-slate-400">Recherche augmentée dans le corpus du musée</p>
+              <p className="font-display text-lg font-semibold">Conversation</p>
+              <p className="text-[11px] text-[#441004]/55">
+                Archives indexées du musée
+              </p>
             </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1 font-mono text-[9px] text-emerald-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Assistant prêt
-          </span>
-        </div>
+          </header>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-6">
-          <AnimatePresence initial={false}>
-            {messages.map((message) => (
-              <motion.article
-                key={message.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`flex gap-3 ${message.role === "user" ? "justify-end" : ""}`}
-              >
-                {message.role === "assistant" && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-400/10">
-                    <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-                  </div>
-                )}
-                <div
-                  className={`min-w-0 max-w-[85%] rounded-2xl border px-4 py-3 ${
-                    message.role === "user"
-                      ? "border-violet-400/25 bg-violet-500/12 text-violet-50"
-                      : "border-white/8 bg-white/[0.035] text-slate-200"
-                  }`}
+          <div className="flex-1 space-y-6 overflow-y-auto px-5 py-7 sm:px-8">
+            <AnimatePresence initial={false}>
+              {messages.map((message) => (
+                <motion.article
+                  key={message.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex gap-3 ${message.role === "user" ? "justify-end" : ""}`}
                 >
-                  <p className="break-words text-sm leading-7">{message.content}</p>
+                  {message.role === "assistant" && (
+                    <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center bg-[#FEE39F] text-[#79380B]">
+                      <Sparkles className="h-3.5 w-3.5" />
+                    </div>
+                  )}
+                  <div
+                    className={`min-w-0 max-w-[88%] border px-4 py-4 sm:max-w-[78%] ${
+                      message.role === "user"
+                        ? "border-[#79380B] bg-[#79380B] text-[#FBF5D2]"
+                        : "border-[#79380B]/12 bg-[#FBF5D2]/70 text-[#441004]"
+                    }`}
+                  >
+                    <p className="break-words text-sm leading-7">{message.content}</p>
 
-                  {message.role === "assistant" && message.confidence && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/8 pt-3">
-                      <span className="font-mono text-[9px] tracking-wider text-slate-500 uppercase">
-                        Confiance
-                      </span>
-                      <span
-                        className={`rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase ${
-                          message.confidence === "high"
-                            ? "border-emerald-400/30 text-emerald-300"
-                            : message.confidence === "medium"
-                              ? "border-cyan-400/30 text-cyan-300"
-                              : "border-rose-400/30 text-rose-300"
-                        }`}
-                      >
-                        {{
-                          high: "Élevée",
-                          medium: "Moyenne",
-                          low: "Faible",
-                        }[message.confidence]}
-                      </span>
-                      {message.insufficientEvidence && (
-                        <span className="text-[10px] text-amber-300">
-                          Sources insuffisantes
+                    {message.role === "assistant" && message.confidence && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#79380B]/12 pt-3">
+                        <span className="text-[9px] font-bold tracking-[0.14em] text-[#79380B]/65 uppercase">
+                          Confiance
                         </span>
-                      )}
-                    </div>
-                  )}
+                        <span className="border border-[#AD6D15]/35 px-2 py-1 text-[9px] font-bold text-[#79380B] uppercase">
+                          {message.confidence === "high"
+                            ? "Élevée"
+                            : message.confidence === "medium"
+                              ? "Moyenne"
+                              : "Faible"}
+                        </span>
+                        {message.insufficientEvidence && (
+                          <span className="text-[10px] text-[#79380B]">
+                            Sources insuffisantes
+                          </span>
+                        )}
+                      </div>
+                    )}
 
-                  {message.facts && message.facts.length > 0 && (
-                    <div className="mt-3 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.04] p-3">
-                      <p className="font-mono text-[9px] text-cyan-300 uppercase">Faits</p>
-                      <ul className="mt-1 list-disc pl-4 text-xs leading-5 text-slate-300">
-                        {message.facts.map((fact) => <li key={fact}>{fact}</li>)}
-                      </ul>
-                    </div>
-                  )}
+                    {message.facts && message.facts.length > 0 && (
+                      <div className="mt-3 border-l-2 border-[#EFBB55] pl-3">
+                        <p className="text-[9px] font-bold tracking-[0.14em] text-[#79380B] uppercase">
+                          Faits documentés
+                        </p>
+                        <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-5">
+                          {message.facts.map((fact) => (
+                            <li key={fact}>{fact}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
-                  {message.deductions && message.deductions.length > 0 && (
-                    <div className="mt-2 rounded-xl border border-violet-400/15 bg-violet-400/[0.04] p-3">
-                      <p className="font-mono text-[9px] text-violet-300 uppercase">Déductions</p>
-                      <ul className="mt-1 list-disc pl-4 text-xs leading-5 text-slate-300">
-                        {message.deductions.map((deduction) => <li key={deduction}>{deduction}</li>)}
-                      </ul>
-                    </div>
-                  )}
+                    {message.deductions && message.deductions.length > 0 && (
+                      <div className="mt-3 border-l-2 border-[#AD6D15]/50 pl-3">
+                        <p className="text-[9px] font-bold tracking-[0.14em] text-[#79380B] uppercase">
+                          Déductions
+                        </p>
+                        <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-5">
+                          {message.deductions.map((deduction) => (
+                            <li key={deduction}>{deduction}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
-                  {message.sources && message.sources.length > 0 && (
-                    <div className="mt-3 space-y-2 border-t border-white/8 pt-3">
-                      <p className="font-mono text-[9px] tracking-wider text-slate-500 uppercase">
-                        Sources utilisées
-                      </p>
-                      {message.sources.map((source) => (
-                        <div
-                          key={source.chunkId}
-                          className="rounded-xl border border-white/8 bg-slate-950/55 p-3"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="break-words text-xs font-medium text-cyan-200">
-                              {source.documentTitle}
-                            </p>
-                            {source.similarity !== undefined && (
-                              <span className="shrink-0 font-mono text-[9px] text-slate-300">
-                                Pertinence {Math.round(source.similarity * 100)} %
-                              </span>
-                            )}
-                          </div>
-                          {source.pageReference && (
-                            <p className="mt-1 font-mono text-[9px] text-violet-300">
-                              {source.pageReference}
-                            </p>
-                          )}
-                          <p className="mt-2 line-clamp-3 text-[11px] leading-5 text-slate-400">
-                            {source.excerpt}
-                          </p>
+                    {message.sources && message.sources.length > 0 && (
+                      <div className="mt-4 border-t border-[#79380B]/12 pt-4">
+                        <p className="text-[9px] font-bold tracking-[0.14em] text-[#79380B] uppercase">
+                          Sources documentaires
+                        </p>
+                        <div className="mt-2 space-y-2">
+                          {message.sources.map((source) => (
+                            <details
+                              key={source.chunkId}
+                              className="border border-[#79380B]/12 bg-white/50 px-3 py-2"
+                            >
+                              <summary className="cursor-pointer text-xs font-semibold text-[#79380B]">
+                                {source.documentTitle}
+                                {source.pageReference
+                                  ? ` · ${source.pageReference}`
+                                  : ""}
+                              </summary>
+                              <p className="mt-2 text-xs leading-5 text-[#441004]/65">
+                                {source.excerpt}
+                              </p>
+                            </details>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                {message.role === "user" && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-400/25 bg-violet-500/10">
-                    <User className="h-3.5 w-3.5 text-violet-300" />
+                      </div>
+                    )}
                   </div>
-                )}
-              </motion.article>
-            ))}
-          </AnimatePresence>
+                </motion.article>
+              ))}
+            </AnimatePresence>
 
-          {loading && (
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-400/10">
-                <Sparkles className="h-3.5 w-3.5 animate-pulse text-cyan-300" />
+            {loading && (
+              <div className="flex items-center gap-3 text-xs text-[#79380B]">
+                <span className="h-2 w-2 animate-pulse bg-[#EFBB55]" />
+                Consultation du corpus documentaire…
               </div>
-              <div className="rounded-2xl border border-white/8 bg-white/[0.035] px-4 py-3">
-                <span className="text-xs text-slate-400">Analyse du corpus…</span>
-              </div>
-            </div>
-          )}
-          <div ref={endRef} />
-        </div>
+            )}
+            <div ref={endRef} />
+          </div>
 
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void submit(question);
-          }}
-          className="border-t border-white/8 p-4"
-        >
-          <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-slate-950/75 p-2 focus-within:border-cyan-400/35">
-            <label htmlFor="assistant-question" className="sr-only">
-              Votre question au musée
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit(question);
+            }}
+            className="flex gap-2 border-t border-[#79380B]/15 p-4 sm:p-5"
+          >
+            <label htmlFor="museum-question" className="sr-only">
+              Votre question
             </label>
-            <textarea
-              id="assistant-question"
+            <input
+              id="museum-question"
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  void submit(question);
-                }
-              }}
-              rows={1}
               maxLength={2000}
-              placeholder="Interroger les connaissances du musée…"
-              className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-slate-600"
+              placeholder="Poser une question au musée…"
+              className="h-12 min-w-0 flex-1 border border-[#79380B]/20 bg-[#FBF5D2]/60 px-4 text-sm text-[#441004] outline-none placeholder:text-[#441004]/40 focus:border-[#79380B]"
             />
             <button
               type="submit"
-              disabled={!question.trim() || loading}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-300 text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
-              aria-label="Envoyer"
+              disabled={loading || !question.trim()}
+              aria-label="Envoyer la question"
+              className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#79380B] text-[#FBF5D2] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Send className="h-4 w-4" />
             </button>
-          </div>
-        </form>
-      </section>
+          </form>
+        </section>
+      </div>
     </div>
   );
 }

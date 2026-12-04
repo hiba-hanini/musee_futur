@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/layout/footer";
 import { SupabaseSetupBanner } from "@/components/layout/supabase-setup-banner";
-import { AmbientField } from "@/components/game/ambient-field";
 import { EntranceHub } from "@/components/game/entrance-hub";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getGuidedTimelineChapters } from "@/lib/services/timeline";
@@ -60,11 +60,10 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#02050f]">
-      <AmbientField />
+    <div className="flex min-h-screen flex-col overflow-x-hidden">
       <Navbar />
 
-      <main id="main-content" className="relative z-10 flex-1">
+      <div id="main-content" className="relative z-10 flex-1">
         {!configured && (
           <div className="px-4 pt-4 sm:px-6 lg:px-8">
             <SupabaseSetupBanner />
@@ -72,7 +71,7 @@ export default async function HomePage() {
         )}
 
         {loadError && (
-          <div className="mx-auto mt-6 max-w-4xl rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-200">
+        <div className="mx-auto mt-6 max-w-4xl border border-[#79380B]/30 bg-[#FEE39F] p-4 text-xs text-[#441004]">
             {loadError}
           </div>
         )}
@@ -84,7 +83,8 @@ export default async function HomePage() {
           totalDocuments={stats.totalDocuments}
           galleries={galleries}
         />
-      </main>
+      </div>
+      <Footer />
     </div>
   );
 }
