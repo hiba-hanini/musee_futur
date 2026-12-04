@@ -40,7 +40,7 @@ export default function AboutPage() {
               {
                 icon: Sparkles,
                 title: "Des projections clairement identifiées",
-                text: "Les faits documentés sont distingués des scénarios prospectifs afin de ne jamais présenter une vision futuriste comme un événement historique.",
+                text: "Je suis un voyageur revenu de 2046. J'ai traversé le temps pour vous raconter ce que l'humanité a accompli.",
               },
               {
                 icon: Library,
