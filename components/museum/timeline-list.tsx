@@ -125,15 +125,6 @@ export function TimelineList({ chapters }: { chapters: TimelineChapter[] }) {
                 >
                   {milestone.year_start}
                 </button>
-                <span
-                  className={`border px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] uppercase ${
-                    milestone.is_speculative
-                      ? "border-[#AD6D15]/35 text-[#79380B]"
-                      : "border-[#79380B]/25 text-[#441004]/70"
-                  }`}
-                >
-                  {milestone.is_speculative ? "Spéculatif" : "Documenté"}
-                </span>
               </span>
               <span className="mt-3 block text-[10px] font-bold tracking-[0.16em] text-[#AD6D15] uppercase">
                 {milestone.period_code}

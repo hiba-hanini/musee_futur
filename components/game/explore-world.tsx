@@ -162,13 +162,6 @@ export function ExploreWorld({ nodes }: ExploreWorldProps) {
                   <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 font-mono text-[9px] text-violet-200">
                     {getFrenchZoneLabel(selected.zone_code)}
                   </span>
-                  <span className={`rounded-full border px-2.5 py-1 font-mono text-[9px] ${
-                    selected.is_speculative
-                      ? "border-violet-400/30 text-violet-200"
-                      : "border-cyan-400/30 text-cyan-200"
-                  }`}>
-                    {selected.is_speculative ? "Vision spéculative" : "Corpus documenté"}
-                  </span>
                 </div>
                 <h1 className="font-display mt-4 text-2xl font-bold text-white">
                   {selected.title}

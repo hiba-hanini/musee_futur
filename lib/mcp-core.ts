@@ -9,6 +9,11 @@ import type {
   McpVoyageTemporelPayload,
 } from "@/lib/mcp-events";
 import { buildRagPromptContext } from "@/lib/rag";
+import {
+  getCorpusExhibitionOrder,
+  isCorpusArtifactExternalId,
+  isCorpusExhibitionName,
+} from "@/lib/museum/corpus";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -336,7 +341,17 @@ export function createMuseumMcpServer(): McpServer {
       },
     },
     async ({ requete, limite = 5 }) => {
-      const needle = normalizeTitleKey(requete);
+      const wantsExhibitionListing =
+        /\b(expositions?|galeries?)\b/i.test(requete) &&
+        /\b(quelles?|liste|lister|disponibles?|actuelles?|toutes?|catalogue|présentes?|propose)\b/i.test(
+          requete
+        );
+      const resultLimit = wantsExhibitionListing ? 12 : limite;
+      const needle = wantsExhibitionListing ? "" : normalizeTitleKey(requete);
+      const asksForSpeculation =
+        /\b(fiction|imaginer|imagine|sc[eé]nario|sp[eé]cul|futur|avenir)\b/i.test(
+          requete
+        );
       let ragExcerpts: Array<{
         documentTitle: string;
         similarity: number;
@@ -360,10 +375,11 @@ export function createMuseumMcpServer(): McpServer {
       if (isSupabaseConfigured()) {
         try {
           const rag = await buildRagPromptContext(requete, {
-            topK: limite,
+            topK: resultLimit,
             similarityThreshold: 0.42,
+            excludeFiction: !asksForSpeculation,
           });
-          ragExcerpts = rag.retrievedChunks.slice(0, limite).map((chunk) => ({
+          ragExcerpts = rag.retrievedChunks.slice(0, resultLimit).map((chunk) => ({
             documentTitle: chunk.documentTitle,
             similarity: Number(chunk.similarity.toFixed(3)),
             excerpt: chunk.content.slice(0, 320),
@@ -381,16 +397,26 @@ export function createMuseumMcpServer(): McpServer {
             const [exposRes, artifactsRes] = await Promise.all([
               supabase
                 .from("exhibitions")
-                .select("title, slug, description, category, era_start, era_end")
+                .select("id, title, slug, description, category, era_start, era_end")
                 .eq("status", "published")
                 .limit(40),
               supabase
                 .from("artifacts")
-                .select("title, description, category, historical_period")
-                .limit(60),
+                .select("title, description, category, historical_period, exhibition_id, metadata")
+                .limit(200),
             ]);
 
-            for (const expo of exposRes.data ?? []) {
+            const corpusExhibitions = (exposRes.data ?? [])
+              .filter((expo) => isCorpusExhibitionName(expo.title))
+              .sort(
+                (left, right) =>
+                  getCorpusExhibitionOrder(left.title) -
+                  getCorpusExhibitionOrder(right.title)
+              );
+            const corpusExhibitionIds = new Set(
+              corpusExhibitions.map((exhibition) => exhibition.id)
+            );
+            for (const expo of corpusExhibitions) {
               const hay = normalizeTitleKey(
                 `${expo.title} ${expo.category} ${expo.description}`
               );
@@ -409,7 +435,11 @@ export function createMuseumMcpServer(): McpServer {
               }
             }
 
-            for (const art of artifactsRes.data ?? []) {
+            for (const art of (artifactsRes.data ?? []).filter(
+              (artifact) =>
+                corpusExhibitionIds.has(artifact.exhibition_id) &&
+                isCorpusArtifactExternalId(artifact.metadata?.corpus_external_id)
+            )) {
               const hay = normalizeTitleKey(
                 `${art.title} ${art.category} ${art.historical_period} ${art.description}`
               );
@@ -434,12 +464,18 @@ export function createMuseumMcpServer(): McpServer {
         }
       }
 
-      for (const item of [...mcpState.ephemeralExhibitions, ...fallbackCorpus]) {
+      const supplementalExhibitions = asksForSpeculation
+        ? [
+            ...mcpState.ephemeralExhibitions,
+            ...(isSupabaseConfigured() ? [] : fallbackCorpus),
+          ]
+        : [];
+      for (const item of supplementalExhibitions) {
         const hay = normalizeTitleKey(
           `${item.exposition} ${item.objet} ${item.thematique} ${item.resume}`
         );
         if (
-          matchingExhibitions.length < limite &&
+          matchingExhibitions.length < resultLimit &&
           (!needle ||
             needle.split(" ").some((t) => t.length > 2 && hay.includes(t)))
         ) {
@@ -459,11 +495,11 @@ export function createMuseumMcpServer(): McpServer {
             type: "text",
             text: JSON.stringify({
               requete,
-              ragExcerpts: ragExcerpts.slice(0, limite),
-              expositions: matchingExhibitions.slice(0, limite),
-              oeuvres: matchingArtifacts.slice(0, limite),
+              ragExcerpts: ragExcerpts.slice(0, resultLimit),
+              expositions: matchingExhibitions.slice(0, resultLimit),
+              oeuvres: matchingArtifacts.slice(0, resultLimit),
               source: isSupabaseConfigured()
-                ? "Supabase + RAG + Corpus de repli"
+                ? "Supabase + RAG"
                 : "Corpus en mémoire",
             }),
           },

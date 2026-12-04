@@ -188,27 +188,46 @@ export async function persistDocumentChunks(
 ): Promise<void> {
   if (chunks.length === 0) throw new Error("Aucun chunk à enregistrer.");
   const supabase = createServiceRoleSupabaseClient();
-  const { error: deleteError } = await supabase
+  const { data: existingChunks, error: existingError } = await supabase
     .from("document_chunks")
-    .delete()
-    .eq("document_id", documentId);
-  if (deleteError) {
-    throw new Error(`Impossible de remplacer les anciens chunks : ${deleteError.message}`);
+    .select("chunk_index, content")
+    .eq("document_id", documentId)
+    .order("chunk_index", { ascending: true });
+  if (existingError) {
+    throw new Error(`Impossible de vérifier les anciens chunks : ${existingError.message}`);
   }
 
-  const { error: insertError } = await supabase
-    .from("document_chunks")
-    .insert(
-      chunks.map((chunk) => ({
-        document_id: documentId,
-        chunk_index: chunk.chunkIndex,
-        content: chunk.content,
-        metadata: chunk.metadata,
-        embedding: null,
-      }))
+  const chunksAreUnchanged =
+    existingChunks?.length === chunks.length &&
+    chunks.every(
+      (chunk, index) =>
+        existingChunks[index]?.chunk_index === chunk.chunkIndex &&
+        existingChunks[index]?.content === chunk.content
     );
-  if (insertError) {
-    throw new Error(`Impossible d'enregistrer les chunks : ${insertError.message}`);
+
+  if (!chunksAreUnchanged) {
+    const { error: deleteError } = await supabase
+      .from("document_chunks")
+      .delete()
+      .eq("document_id", documentId);
+    if (deleteError) {
+      throw new Error(`Impossible de remplacer les anciens chunks : ${deleteError.message}`);
+    }
+
+    const { error: insertError } = await supabase
+      .from("document_chunks")
+      .insert(
+        chunks.map((chunk) => ({
+          document_id: documentId,
+          chunk_index: chunk.chunkIndex,
+          content: chunk.content,
+          metadata: chunk.metadata,
+          embedding: null,
+        }))
+      );
+    if (insertError) {
+      throw new Error(`Impossible d'enregistrer les chunks : ${insertError.message}`);
+    }
   }
 
   const { error: updateError } = await supabase

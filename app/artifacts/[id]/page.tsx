@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   Calendar,
   Clock,
   Compass,
@@ -15,11 +16,9 @@ import { Badge } from "@/components/ui/badge";
 import { DocumentList } from "@/components/museum/document-list";
 import { formatDateFr } from "@/lib/utils";
 import {
-  getRealityBadgeVariant,
-  getRealityDetail,
-  getRealityLabel,
-} from "@/lib/museum/reality";
-import { getPublishedArtifactById } from "@/lib/services/artifacts";
+  getPublishedArtifactById,
+  getPublishedArtifactNavigation,
+} from "@/lib/services/artifacts";
 
 export const dynamic = "force-dynamic";
 
@@ -63,12 +62,23 @@ export default async function ArtifactDetailPage({
     notFound();
   }
 
-  const metadataEntries = Object.entries(artifact.metadata ?? {}).filter(
-    ([, val]) => val !== null && val !== undefined && val !== ""
+  const navigation = await getPublishedArtifactNavigation(
+    artifact.exhibition_id,
+    artifact.id
   );
-  const realityStatus = artifact.metadata?.status ?? artifact.metadata?.statut_corpus;
-  const realityLabel = getRealityLabel(realityStatus);
-  const realityDetail = getRealityDetail(realityStatus);
+  const metadataEntries = Object.entries(artifact.metadata ?? {}).filter(
+    ([key, val]) =>
+      val !== null &&
+      val !== undefined &&
+      val !== "" &&
+      !["status", "statut_corpus", "reality_label"].includes(key)
+  );
+  const isRealityCategory = /^(réel|fiction(?: 2046)?|statut à vérifier)$/i.test(
+    artifact.category.trim()
+  );
+  const isWiiRemote = artifact.title.startsWith("Wii Remote");
+  const isAlphaGo = artifact.title.startsWith("AlphaGo");
+  const isAlexNet = artifact.title.startsWith("AlexNet");
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -76,17 +86,34 @@ export default async function ArtifactDetailPage({
 
       <main id="main-content" className="flex-1 bg-[#FBF5D2]">
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[#79380B]/70">
-            <Link
-              href={`/exhibitions/${artifact.exhibition.slug}`}
-              className="inline-flex items-center gap-1.5 font-semibold text-[#79380B] transition-colors hover:text-[#AD6D15]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {artifact.exhibition.title}
-            </Link>
-            <span>/</span>
-            <span className="text-[#441004]">{artifact.title}</span>
-          </div>
+          <nav aria-label="Fil d’Ariane" className="text-xs">
+            <ol className="flex flex-wrap items-center gap-2 text-[#79380B]">
+              <li>
+                <Link href="/" className="hover:text-[#441004]">
+                  Accueil
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link href="/exhibitions" className="hover:text-[#441004]">
+                  Expositions
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link
+                  href={`/exhibitions/${artifact.exhibition.slug}`}
+                  className="hover:text-[#441004]"
+                >
+                  {artifact.exhibition.title}
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="font-semibold text-[#441004]">
+                {artifact.title}
+              </li>
+            </ol>
+          </nav>
 
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
@@ -97,7 +124,17 @@ export default async function ArtifactDetailPage({
                   width={1200}
                   height={900}
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="aspect-[4/3] w-full rounded-2xl object-cover"
+                  className={`aspect-[4/3] w-full rounded-2xl ${
+                    isAlexNet
+                      ? "bg-[#FBF5D2] object-contain"
+                      : `object-cover ${
+                          isWiiRemote
+                            ? "contrast-[1.35]"
+                            : isAlphaGo
+                              ? "contrast-[1.1] saturate-[1.15]"
+                              : ""
+                        }`
+                  }`}
                 />
                 <div className="flex items-center justify-between px-4 py-3 text-xs text-[#79380B]/70">
                   <span className="font-mono">
@@ -105,7 +142,7 @@ export default async function ArtifactDetailPage({
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#79380B]">
                     <Sparkles className="h-3.5 w-3.5 text-[#AD6D15]" />
-                    Archive spéculative du Musée
+                    Objet du Musée du Futur
                   </span>
                 </div>
               </div>
@@ -114,18 +151,14 @@ export default async function ArtifactDetailPage({
             <div className="space-y-8 lg:col-span-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <Badge variant="violet" className="border-[#79380B]/30 bg-[#FEE39F]/55 text-[#79380B]">
-                    {artifact.category}
-                  </Badge>
+                  {!isRealityCategory && (
+                    <Badge variant="violet" className="border-[#79380B]/30 bg-[#FEE39F]/55 text-[#79380B]">
+                      {artifact.category}
+                    </Badge>
+                  )}
                   <Badge variant="cyan" className="border-[#AD6D15]/35 bg-white/70 text-[#79380B]">
                     {artifact.historical_period}
                   </Badge>
-                  <Badge variant={getRealityBadgeVariant(realityLabel)} className="border-[#AD6D15]/35 bg-[#FEE39F]/55 text-[#79380B]">
-                    {realityLabel}
-                  </Badge>
-                  {realityDetail && (
-                    <span className="text-xs text-[#79380B]">{realityDetail}</span>
-                  )}
                 </div>
 
                 <h1 className="font-display text-3xl font-bold text-[#441004] sm:text-4xl lg:text-5xl">
@@ -217,6 +250,50 @@ export default async function ArtifactDetailPage({
             </div>
           </div>
         </section>
+
+        {(navigation.previous || navigation.next) && (
+          <nav
+            aria-label="Navigation entre les œuvres"
+            className="mx-auto grid max-w-7xl gap-3 px-4 pb-14 sm:grid-cols-2 sm:px-6 lg:px-8"
+          >
+            {navigation.previous ? (
+              <Link
+                href={`/artifacts/${navigation.previous.id}`}
+                rel="prev"
+                className="flex items-center gap-3 border border-[#79380B]/20 bg-white/55 p-4 text-[#441004] transition hover:border-[#AD6D15]/60 hover:bg-[#FEE39F]/45"
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0 text-[#AD6D15]" />
+                <span>
+                  <span className="block text-[10px] font-bold tracking-wider text-[#79380B] uppercase">
+                    Œuvre précédente
+                  </span>
+                  <span className="mt-1 block font-display text-lg font-semibold">
+                    {navigation.previous.title}
+                  </span>
+                </span>
+              </Link>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+            {navigation.next && (
+              <Link
+                href={`/artifacts/${navigation.next.id}`}
+                rel="next"
+                className="flex items-center justify-between gap-3 border border-[#79380B]/20 bg-white/55 p-4 text-right text-[#441004] transition hover:border-[#AD6D15]/60 hover:bg-[#FEE39F]/45"
+              >
+                <span className="ml-auto">
+                  <span className="block text-[10px] font-bold tracking-wider text-[#79380B] uppercase">
+                    Œuvre suivante
+                  </span>
+                  <span className="mt-1 block font-display text-lg font-semibold">
+                    {navigation.next.title}
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#AD6D15]" />
+              </Link>
+            )}
+          </nav>
+        )}
 
         {artifact.documents.length > 0 && (
           <section className="border-t border-[#79380B]/15 bg-[#FEE39F]/30 py-14">

@@ -105,6 +105,41 @@ export async function getPublishedArtifactById(
   };
 }
 
+export async function getPublishedArtifactNavigation(
+  exhibitionId: string,
+  artifactId: string
+): Promise<{
+  previous: Pick<Artifact, "id" | "title"> | null;
+  next: Pick<Artifact, "id" | "title"> | null;
+}> {
+  if (!isSupabaseConfigured()) return { previous: null, next: null };
+
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("artifacts")
+    .select("id, title, metadata")
+    .eq("exhibition_id", exhibitionId)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
+
+  if (error) {
+    throw new Error(`Impossible de charger le parcours des œuvres : ${error.message}`);
+  }
+
+  const artifacts = (data ?? []).filter((artifact) =>
+    isCorpusArtifactExternalId(artifact.metadata?.corpus_external_id)
+  );
+  const currentIndex = artifacts.findIndex(({ id }) => id === artifactId);
+  if (currentIndex < 0) return { previous: null, next: null };
+
+  const previous = artifacts[currentIndex - 1];
+  const next = artifacts[currentIndex + 1];
+  return {
+    previous: previous ? { id: previous.id, title: previous.title } : null,
+    next: next ? { id: next.id, title: next.title } : null,
+  };
+}
+
 export async function getAdminArtifacts(): Promise<ArtifactWithExhibition[]> {
   if (!isSupabaseConfigured()) return [];
 

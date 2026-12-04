@@ -89,15 +89,16 @@ export async function generateChunkEmbeddings(
 
   const { data: chunkRows, error: chunkError } = await supabase
     .from("document_chunks")
-    .select("id, content, metadata")
+    .select("id, content, metadata, embedding")
     .eq("document_id", documentId)
     .order("chunk_index", { ascending: true });
   if (chunkError) throw new Error(chunkError.message);
   if (!chunkRows?.length) throw new Error("Aucun chunk disponible.");
 
+  const chunksNeedingEmbeddings = chunkRows.filter((row) => row.embedding === null);
   const ai = createGeminiClient();
-  for (let offset = 0; offset < chunkRows.length; offset += 16) {
-    const batch = chunkRows.slice(offset, offset + 16);
+  for (let offset = 0; offset < chunksNeedingEmbeddings.length; offset += 16) {
+    const batch = chunksNeedingEmbeddings.slice(offset, offset + 16);
     const response = await ai.models.embedContent({
       model: EMBEDDING_MODEL,
       contents: batch.map((row) => row.content),
@@ -161,7 +162,7 @@ export async function searchSemanticChunks(
   const { data, error } = await supabase.rpc("match_document_chunks", {
     query_embedding: queryEmbedding,
     match_count: Math.min(Math.max((filters?.topK ?? 8) * 8, 64), 200),
-    match_threshold: filters?.similarityThreshold ?? 0.55,
+    match_threshold: Math.max(filters?.similarityThreshold ?? 0.55, 0.58),
     filter_exhibition_id: filters?.exhibitionId ?? null,
     filter_document_id: filters?.documentId ?? null,
     embedding_provider: EMBEDDING_PROVIDER,
@@ -171,8 +172,10 @@ export async function searchSemanticChunks(
 
   const rows = (data ?? []).filter(
     (row) =>
-      row.document_id !== MUSEUM_INVENTORY_ID &&
-      isCorpusDocumentExternalId(row.metadata?.document_external_id)
+      (row.document_id === MUSEUM_INVENTORY_ID ||
+        isCorpusDocumentExternalId(row.metadata?.document_external_id)) &&
+      (!filters?.excludeFiction ||
+        getRealityLabelFromChunkMetadata(row.metadata) !== "Fiction 2046")
   );
   const documentIds = Array.from(new Set(rows.map((row) => row.document_id)));
   if (documentIds.length === 0) return [];

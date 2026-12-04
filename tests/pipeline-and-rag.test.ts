@@ -16,6 +16,7 @@ import * as ragConfig from "@/lib/rag/config";
 import { generateGeminiEmbedding, validateEmbeddingVector } from "@/lib/rag";
 import {
   buildMuseumInventoryFallback,
+  isExhibitionAvailabilityQuestion,
   isMuseumContentQuestion,
 } from "@/lib/museum/inventory-fallback";
 import { buildMuseumInventoryText } from "@/lib/museum/catalog";
@@ -89,6 +90,14 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
     expect(isMuseumContentQuestion("Quelles expositions sont disponibles ?")).toBe(true);
     expect(isMuseumContentQuestion("Quels artefacts sont exposés ?")).toBe(true);
     expect(isMuseumContentQuestion("Quel temps fera-t-il demain ?")).toBe(false);
+    expect(
+      isExhibitionAvailabilityQuestion("Quelles expositions sont disponibles ?")
+    ).toBe(true);
+    expect(
+      isExhibitionAvailabilityQuestion(
+        "Quelles expositions abordent la transition écologique ?"
+      )
+    ).toBe(true);
   });
 
   it("construit l'inventaire à partir des galeries, artefacts, ères et archives fournis", () => {
@@ -207,5 +216,52 @@ describe("Architecture documentaire & RAG futur (non simulés)", () => {
     expect(fallback?.answer).not.toContain("Galerie vide");
     expect(fallback?.answer).not.toContain("en préparation");
     expect(fallback?.source.chunkId).toBe("chunk-inventaire");
+  });
+
+  it("filtre les réponses écologiques sur les salles réellement concernées", () => {
+    const inventory = [
+      "GALERIE | Publiée | Salle 2 – Cap sur les étoiles | Zone : Salle 2 | Période : 2006–2045 | Catégorie : Spatial",
+      "Description : Une salle consacrée à l'exploration spatiale.",
+      "Artefacts associés : Artemis II — Réel",
+      "Documents associés : Un document",
+      "GALERIE | Publiée | Salle 8 – Climat, énergie et société | Zone : Salle 8 | Période : 2012–2044 | Catégorie : Écologie",
+      "Description : Cette salle aborde la transition écologique et climatique.",
+      "Artefacts associés : Une œuvre",
+      "Documents associés : Un document",
+    ].join("\n");
+
+    const fallback = buildMuseumInventoryFallback(
+      inventory,
+      "chunk-inventaire",
+      "Quelles expositions abordent la transition écologique ?"
+    );
+
+    expect(fallback?.answer).toContain("Salle 8 – Climat, énergie et société");
+    expect(fallback?.answer).not.toContain("Salle 2 – Cap sur les étoiles");
+    expect(fallback?.answer).not.toContain("9 publiées");
+    expect(fallback?.answer).not.toContain(" — Réel");
+  });
+
+  it("ordonne les expositions disponibles selon le catalogue du musée", () => {
+    const inventory = [
+      "GALERIE | Publiée | Salle 3 – Le code du vivant | Zone : Salle 3 | Période : 2006–2044 | Catégorie : Sciences",
+      "Description : Une salle.",
+      "Artefacts associés : Une œuvre",
+      "Documents associés : Un document",
+      "GALERIE | Publiée | Salle 1 – L'éveil des machines | Zone : Salle 1 | Période : 2006–2045 | Catégorie : Intelligence artificielle",
+      "Description : Une salle.",
+      "Artefacts associés : Une œuvre",
+      "Documents associés : Un document",
+    ].join("\n");
+
+    const fallback = buildMuseumInventoryFallback(
+      inventory,
+      "chunk-inventaire",
+      "Quelles expositions sont disponibles ?"
+    );
+
+    expect(fallback?.answer.indexOf("Salle 1")).toBeLessThan(
+      fallback?.answer.indexOf("Salle 3") ?? -1
+    );
   });
 });

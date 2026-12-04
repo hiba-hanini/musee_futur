@@ -3,15 +3,13 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Send, ShieldCheck, Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { isRealityLabel, type RealityLabel } from "@/lib/museum/reality";
+import { MarkdownText } from "@/components/ui/markdown-text";
 
 interface ChatSource {
   chunkId: string;
   documentId: string;
   documentTitle: string;
   excerpt: string;
-  realityLabel: RealityLabel;
   pageReference?: string;
   similarity?: number;
 }
@@ -25,7 +23,8 @@ interface ChatMessage {
   insufficientEvidence?: boolean;
   facts?: string[];
   deductions?: string[];
-  realityLabels?: RealityLabel[];
+  warning?: string;
+  modelUsed?: string;
 }
 
 const suggestions = [
@@ -81,9 +80,8 @@ export function DocumentAssistant() {
           insufficientEvidence: data.insufficientEvidence,
           facts: data.facts,
           deductions: data.deductions,
-          realityLabels: Array.isArray(data.realityLabels)
-            ? data.realityLabels.filter(isRealityLabel)
-            : [],
+          warning: data.warning,
+          modelUsed: data.modelUsed,
         },
       ]);
     } catch (error) {
@@ -180,25 +178,23 @@ export function DocumentAssistant() {
                         : "border-[#79380B]/12 bg-[#FBF5D2]/70 text-[#441004]"
                     }`}
                   >
-                    {message.realityLabels && message.realityLabels.length > 0 && (
-                      <div className="mb-3 flex flex-wrap gap-1.5">
-                        {message.realityLabels.map((label) => (
-                          <Badge
-                            key={label}
-                            variant={
-                              label === "Réel"
-                                ? "emerald"
-                                : label === "Fiction 2046"
-                                  ? "amber"
-                                  : "slate"
-                            }
-                          >
-                            {label}
-                          </Badge>
-                        ))}
-                      </div>
+                    <MarkdownText
+                      content={message.content}
+                      className="break-words text-sm leading-7 [&>*+*]:mt-2"
+                    />
+                    {message.warning && (
+                      <p
+                        role="status"
+                        className="mt-3 border-l-2 border-[#AD6D15] bg-[#FEE39F]/45 px-3 py-2 text-xs leading-5 text-[#441004]"
+                      >
+                        {message.warning}
+                      </p>
                     )}
-                    <p className="break-words text-sm leading-7">{message.content}</p>
+                    {message.modelUsed && (
+                      <p className="mt-2 text-[10px] text-[#441004]/60">
+                        Modèle : {message.modelUsed}
+                      </p>
+                    )}
 
                     {message.role === "assistant" && message.confidence && (
                       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#79380B]/12 pt-3">
@@ -264,17 +260,6 @@ export function DocumentAssistant() {
                                     ? ` · ${source.pageReference}`
                                     : ""}
                                 </span>
-                                <Badge
-                                  variant={
-                                    source.realityLabel === "Réel"
-                                      ? "emerald"
-                                      : source.realityLabel === "Fiction 2046"
-                                        ? "amber"
-                                        : "slate"
-                                  }
-                                >
-                                  {source.realityLabel}
-                                </Badge>
                               </summary>
                               <p className="mt-2 text-xs leading-5 text-[#441004]/65">
                                 {source.excerpt}

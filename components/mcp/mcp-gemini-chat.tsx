@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useMcpBridge } from "@/components/mcp/mcp-bridge-provider";
+import { MarkdownText } from "@/components/ui/markdown-text";
 
 interface ChatToolBadge {
   name: string;
@@ -308,7 +309,7 @@ export function McpGeminiChat() {
                 }`}
               >
                 <div
-                  className={`max-w-[90%] border px-3 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[90%] border px-3 py-2.5 text-xs leading-relaxed ${
                     msg.role === "user"
                       ? "border-[#79380B] bg-[#79380B] text-[#FBF5D2]"
                       : msg.isError
@@ -316,7 +317,10 @@ export function McpGeminiChat() {
                         : "border-[#79380B]/20 bg-white/80 text-[#441004]"
                   }`}
                 >
-                  {msg.content}
+                  <MarkdownText
+                    content={msg.content}
+                    className="[&>*+*]:mt-2"
+                  />
                 </div>
 
                 {msg.pendingConfirmation && (

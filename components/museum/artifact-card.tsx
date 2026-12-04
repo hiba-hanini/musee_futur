@@ -2,11 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  getRealityBadgeVariant,
-  getRealityDetail,
-  getRealityLabel,
-} from "@/lib/museum/reality";
 import { getFirstSentence } from "@/lib/utils";
 import type { Artifact } from "@/types/museum";
 
@@ -16,9 +11,9 @@ interface ArtifactCardProps {
 }
 
 export function ArtifactCard({ artifact, exhibitionTitle }: ArtifactCardProps) {
-  const realityStatus = artifact.metadata?.status ?? artifact.metadata?.statut_corpus;
-  const realityLabel = getRealityLabel(realityStatus);
-  const realityDetail = getRealityDetail(realityStatus);
+  const isWiiRemote = artifact.title.startsWith("Wii Remote");
+  const isAlphaGo = artifact.title.startsWith("AlphaGo");
+  const isAlexNet = artifact.title.startsWith("AlexNet");
 
   return (
     <Link
@@ -31,22 +26,19 @@ export function ArtifactCard({ artifact, exhibitionTitle }: ArtifactCardProps) {
           alt=""
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+            isAlexNet
+              ? "bg-[#FBF5D2] object-contain"
+              : `object-cover ${
+                  isWiiRemote
+                    ? "contrast-[1.35]"
+                    : isAlphaGo
+                      ? "contrast-[1.1] saturate-[1.15]"
+                      : ""
+                }`
+          }`}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#441004]/55 via-transparent to-transparent" />
-        <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
-          <Badge
-            variant={getRealityBadgeVariant(realityLabel)}
-            className="border-[#AD6D15]/35 bg-[#FEE39F]/75 text-[#79380B]"
-          >
-            {realityLabel}
-          </Badge>
-          {realityDetail && (
-            <span className="bg-[#441004]/85 px-2 py-1 text-[10px] text-[#FBF5D2]">
-              {realityDetail}
-            </span>
-          )}
-        </div>
         <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
           <Badge
             variant="violet"

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import {
   ArrowLeft,
+  ArrowRight,
   Calendar,
   FileText,
   Layers,
@@ -15,7 +16,10 @@ import { ArtifactCard } from "@/components/museum/artifact-card";
 import { DocumentList } from "@/components/museum/document-list";
 import { Reveal } from "@/components/motion/reveal";
 import { formatDateFr } from "@/lib/utils";
-import { getPublishedExhibitionBySlug } from "@/lib/services/exhibitions";
+import {
+  getPublishedExhibitionBySlug,
+  getPublishedExhibitions,
+} from "@/lib/services/exhibitions";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +53,14 @@ export default async function ExhibitionDetailPage({
     redirect(`/exhibitions/${canonicalSlug}`);
   }
 
+  const allExhibitions = await getPublishedExhibitions();
+  const roomIndex = allExhibitions.findIndex((room) => room.id === exhibition.id);
+  const previousRoom = roomIndex > 0 ? allExhibitions[roomIndex - 1] : null;
+  const nextRoom =
+    roomIndex >= 0 && roomIndex < allExhibitions.length - 1
+      ? allExhibitions[roomIndex + 1]
+      : null;
+
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
@@ -57,13 +69,25 @@ export default async function ExhibitionDetailPage({
         {/* Hero couverture exposition */}
         <section className="relative border-b border-[#79380B]/15 bg-[#FBF5D2] py-12 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <Link
-              href="/exhibitions"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#79380B] transition-colors hover:text-[#441004]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Retour aux expositions
-            </Link>
+            <nav aria-label="Fil d’Ariane" className="text-xs">
+              <ol className="flex flex-wrap items-center gap-2 text-[#79380B]">
+                <li>
+                  <Link href="/" className="hover:text-[#441004]">
+                    Accueil
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link href="/exhibitions" className="hover:text-[#441004]">
+                    Expositions
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" className="font-semibold text-[#441004]">
+                  {exhibition.title}
+                </li>
+              </ol>
+            </nav>
 
             <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-6 lg:col-span-6">
@@ -188,6 +212,50 @@ export default async function ExhibitionDetailPage({
               <DocumentList documents={exhibition.documents} />
             </div>
           </section>
+        )}
+
+        {(previousRoom || nextRoom) && (
+          <nav
+            aria-label="Navigation entre les salles"
+            className="mx-auto grid max-w-7xl gap-3 px-4 pb-14 sm:grid-cols-2 sm:px-6 lg:px-8"
+          >
+            {previousRoom ? (
+              <Link
+                href={`/exhibitions/${previousRoom.slug}`}
+                rel="prev"
+                className="flex items-center gap-3 border border-[#79380B]/20 bg-white/55 p-4 text-[#441004] transition hover:border-[#AD6D15]/60 hover:bg-[#FEE39F]/45"
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0 text-[#AD6D15]" />
+                <span>
+                  <span className="block text-[10px] font-bold tracking-wider text-[#79380B] uppercase">
+                    Salle précédente
+                  </span>
+                  <span className="mt-1 block font-display text-lg font-semibold">
+                    {previousRoom.title}
+                  </span>
+                </span>
+              </Link>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+            {nextRoom && (
+              <Link
+                href={`/exhibitions/${nextRoom.slug}`}
+                rel="next"
+                className="flex items-center justify-between gap-3 border border-[#79380B]/20 bg-white/55 p-4 text-right text-[#441004] transition hover:border-[#AD6D15]/60 hover:bg-[#FEE39F]/45"
+              >
+                <span className="ml-auto">
+                  <span className="block text-[10px] font-bold tracking-wider text-[#79380B] uppercase">
+                    Salle suivante
+                  </span>
+                  <span className="mt-1 block font-display text-lg font-semibold">
+                    {nextRoom.title}
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#AD6D15]" />
+              </Link>
+            )}
+          </nav>
         )}
       </main>
 

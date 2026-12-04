@@ -87,45 +87,19 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="bg-white/45 px-5 py-16 sm:px-8 lg:px-12">
-          <div className="mx-auto grid max-w-[1440px] gap-8 md:grid-cols-2">
-            <article className="border-t border-[#79380B]/25 pt-6">
-              <h2 className="font-display text-3xl text-[#441004]">
-                Équipe — à compléter
-              </h2>
-              <ul className="mt-4 space-y-2 text-sm leading-7 text-[#441004]/70">
-                <li>Nom de l’équipe : à renseigner</li>
-                <li>Membres et rôles : à renseigner</li>
-                <li>Établissement ou formation : à renseigner</li>
-                <li>Contact : à renseigner</li>
-              </ul>
-            </article>
-            <article className="border-t border-[#79380B]/25 pt-6">
-              <h2 className="font-display text-3xl text-[#441004]">
-                Sources — références à compléter
-              </h2>
-              <p className="mt-4 text-sm leading-7 text-[#441004]/70">
-                Pour chaque référence, ajouter :
-              </p>
-              <ul className="mt-2 space-y-2 text-sm leading-7 text-[#441004]/70">
-                <li>Titre et auteur ou organisme</li>
-                <li>URL et date de consultation</li>
-                <li>Licence et conditions de réutilisation</li>
-                <li>Œuvre ou document du musée concerné</li>
-              </ul>
-            </article>
-          </div>
-        </section>
-
-        <section className="px-5 py-16 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-[1440px] border-l-2 border-[#EFBB55] pl-6">
-            <h2 className="font-display text-3xl text-[#441004]">
-              Coulisses techniques
+        <section>
+          <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12">
+            <p className="text-[10px] font-bold tracking-[0.24em] text-[#AD6D15] uppercase">
+              Sources documentaires
+            </p>
+            <h2 className="font-display mt-3 text-4xl sm:text-5xl">
+              Un corpus de documents et d’artefacts
             </h2>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-[#441004]/65">
-              Le site utilise Next.js, Supabase et PostgreSQL. pgvector sert à
-              rapprocher les questions des documents du musée, et Supabase
-              Storage héberge les fichiers.
+            <p className="mt-5 max-w-3xl text-sm leading-7 text-[#441004]/75">
+              Le musée s’appuie sur un corpus de documents et d’artefacts pour
+              construire ses expositions et jalons chronologiques. L’assistant
+              documentaire interroge ce corpus pour répondre aux questions des
+              visiteurs.
             </p>
           </div>
         </section>

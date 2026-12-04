@@ -104,10 +104,6 @@ export function Footer() {
             © {new Date().getFullYear()} Musée du Futur — Une visite entre passé
             et futur.
           </p>
-          <p>
-            Le musée mêle des faits réels et des scénarios fictifs, clairement
-            étiquetés.
-          </p>
         </div>
       </div>
     </footer>

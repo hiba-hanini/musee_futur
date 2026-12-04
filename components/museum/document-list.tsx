@@ -3,7 +3,6 @@ import { formatDateFr } from "@/lib/utils";
 import {
   getDocumentDisplayTitle,
   getRealityLabelFromDocumentContent,
-  type RealityLabel,
 } from "@/lib/museum/reality";
 import { getCorpusDocumentDuplicateNote } from "@/lib/museum/corpus";
 import type { DocumentProcessingStatus, MuseumDocument } from "@/types/museum";
@@ -21,16 +20,10 @@ const processingLabels: Record<
   failed: { label: "Erreur", className: "border-[#9B2226]/30 bg-rose-100/70 text-[#9B2226]" },
 };
 
-const realityBadgeClasses: Record<RealityLabel, string> = {
-  "Réel": "border-emerald-800/25 bg-emerald-100/60 text-emerald-950",
-  "Fiction 2046": "border-[#AD6D15]/40 bg-[#FEE39F]/55 text-[#79380B]",
-  "Statut à vérifier": "border-[#79380B]/25 bg-white/60 text-[#79380B]",
-};
-
 interface DocumentListProps {
   documents: Array<
     MuseumDocument & {
-      reality_label?: RealityLabel;
+      reality_label?: "Réel" | "Fiction 2046" | "Statut à vérifier";
       corpus_external_id?: string;
     }
   >;
@@ -56,9 +49,9 @@ export function DocumentList({
             {title}
           </h2>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#AD6D15]/30 bg-[#FEE39F]/45 px-3 py-1 text-xs font-medium text-[#79380B]">
+        <div className="inline-flex items-center gap-2 border border-[#AD6D15]/30 bg-[#FEE39F]/45 px-3 py-1 text-xs font-medium text-[#79380B]">
           <Sparkles className="h-3.5 w-3.5 text-[#AD6D15]" />
-          <span>Indexation sémantique RAG prévue en version 2</span>
+          <span>Sources associées aux expositions et aux œuvres</span>
         </div>
       </div>
 
@@ -95,9 +88,6 @@ export function DocumentList({
                     </div>
                   </div>
                   <div className="flex flex-wrap justify-end gap-1.5">
-                    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase ${realityBadgeClasses[realityLabel]}`}>
-                      {realityLabel}
-                    </span>
                     {status.label && (
                       <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase ${status.className}`}>
                         {status.label}
@@ -134,9 +124,7 @@ export function DocumentList({
                   </a>
                 ) : (
                   <span className="text-right text-[#79380B]/65">
-                    {realityLabel === "Fiction 2046"
-                      ? "Document fictif sans source réelle"
-                      : "Aucune source externe renseignée"}
+                    Aucune source externe renseignée
                   </span>
                 )}
               </div>

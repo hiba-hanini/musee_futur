@@ -4,13 +4,32 @@ import {
   MUSEUM_INVENTORY_ID,
   MUSEUM_INVENTORY_TITLE,
 } from "@/lib/museum/catalog";
-import { getCorpusDocumentExternalId } from "@/lib/museum/corpus";
-import { isCorpusExhibitionName } from "@/lib/museum/corpus";
+import {
+  getCorpusDocumentExternalId,
+  getCorpusExhibitionOrder,
+  isCorpusExhibitionName,
+} from "@/lib/museum/corpus";
 import { getFrenchZoneLabel } from "@/lib/museum/presentation";
 import {
   isRealityLabel,
   type RealityLabel,
 } from "@/lib/museum/reality";
+
+function removeRealityAnnotations(text: string): string {
+  return text.replace(
+    /\s+—\s+(?:Réel|Fiction 2046|Statut à vérifier)\b/gi,
+    ""
+  );
+}
+
+function normalizeInventoryText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 export interface MuseumInventoryFallback {
   answer: string;
@@ -34,15 +53,30 @@ export function isMuseumContentQuestion(question: string): boolean {
   );
 }
 
+export function isExhibitionAvailabilityQuestion(question: string): boolean {
+  const normalized = question
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+  return /\b(expositions?|galeries?)\b/.test(normalized) &&
+    /\b(disponibles?|propose|proposees|abordent|traitent|parlent|ecologique|ecologie|climat|transition)\b/.test(
+      normalized
+    );
+}
+
 export function buildMuseumInventoryFallback(
   inventory: string,
-  chunkId = "inventaire-musee"
+  chunkId = "inventaire-musee",
+  question?: string
 ): MuseumInventoryFallback | null {
   const lines = inventory.split(/\r?\n/);
-  const galleryEntries: string[] = [];
-  const citedLines: string[] = [];
+  const galleries: Array<{ title: string; entry: string; excerpt: string }> = [];
   const realityLabels = new Set<RealityLabel>();
-  let publishedCount = 0;
+  const ecologicalQuestion =
+    question !== undefined &&
+    /\b(ecolog|climat|transition|environnement|carbone|durable|energie|regener)/i.test(
+      question.normalize("NFD").replace(/\p{Diacritic}/gu, "")
+    );
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
@@ -52,6 +86,8 @@ export function buildMuseumInventoryFallback(
     const status = fields[1];
     const title = fields[2];
     const zone = line.match(/\| Zone : ([^|]+)/)?.[1]?.trim();
+    const descriptionLine = lines[index + 1] ?? "";
+    const description = descriptionLine.replace(/^Description : /, "").trim();
     const artifactsLine = lines[index + 2] ?? "";
     const documentsLine = lines[index + 3] ?? "";
     const artifactNames = artifactsLine
@@ -63,6 +99,7 @@ export function buildMuseumInventoryFallback(
       .replace(/^Documents associés : /, "")
       .split(" ; ")
       .filter((name) => name && name !== "Aucun document associé dans la base.")
+      .slice(0, 3);
 
     if (
       !title ||
@@ -71,48 +108,71 @@ export function buildMuseumInventoryFallback(
     ) {
       continue;
     }
+    const zoneLabel =
+      zone && normalizeInventoryText(zone) !== normalizeInventoryText(title)
+        ? ` — zone ${getFrenchZoneLabel(zone)}`
+        : "";
     const hasDocuments =
       documentsLine.startsWith("Documents associés : ") &&
       !documentsLine.includes("Aucun document associé");
     if (artifactNames.length === 0 && !hasDocuments) continue;
-    publishedCount += 1;
     for (const name of [...artifactNames, ...documentNames]) {
       const label = name.match(/ — (Réel|Fiction 2046|Statut à vérifier)$/)?.[1];
       if (isRealityLabel(label)) realityLabels.add(label);
     }
 
-    galleryEntries.push(
-      `- **${title}**${zone ? ` — zone ${getFrenchZoneLabel(zone)}` : ""}. ${
-        artifactNames.length
-          ? `Artefacts : ${artifactNames.join(", ")}.`
-          : ""
-      }`
-    );
-    citedLines.push(line, lines[index + 1] ?? "", artifactsLine, documentsLine);
+    if (
+      ecologicalQuestion &&
+      !/\b(climat|écolog|transition|environnement|carbone|durable|énergie|regénér)/i.test(
+        `${title} ${description}`
+      )
+    ) {
+      continue;
+    }
+
+    galleries.push({
+      title,
+      entry: `- **${title}**${zoneLabel}. ${
+        description ? `${description} ` : ""
+      }${artifactNames.length ? `Œuvres associées : ${artifactNames.map(removeRealityAnnotations).join(", ")}.` : ""}`,
+      excerpt: removeRealityAnnotations(
+        [line, descriptionLine, artifactsLine, documentsLine].join("\n")
+      ),
+    });
   }
 
-  if (galleryEntries.length === 0) return null;
+  if (galleries.length === 0) return null;
+  galleries.sort(
+    (left, right) =>
+      getCorpusExhibitionOrder(left.title) -
+      getCorpusExhibitionOrder(right.title)
+  );
 
-  const statusSummary = `${publishedCount} publiée${publishedCount > 1 ? "s" : ""}`;
   const responseRealityLabels = Array.from(realityLabels);
   if (responseRealityLabels.length === 0) {
     responseRealityLabels.push("Statut à vérifier");
   }
+  const title = ecologicalQuestion
+    ? "Expositions liées au climat et à l’écologie"
+    : "Expositions actuellement disponibles";
+  const answer = `${title} :\n\n${galleries.map(({ entry }) => entry).join("\n")}`;
 
   return {
-    answer: `Le catalogue du musée répertorie ${statusSummary} :\n\n${galleryEntries.join("\n")}`,
+    answer,
     realityLabels: responseRealityLabels,
     source: {
       chunkId,
       documentId: MUSEUM_INVENTORY_ID,
       documentTitle: MUSEUM_INVENTORY_TITLE,
-      excerpt: citedLines.join("\n").slice(0, 1200),
+      excerpt: galleries.map(({ excerpt }) => excerpt).join("\n").slice(0, 1200),
       realityLabel: "Statut à vérifier",
     },
   };
 }
 
-export async function getMuseumInventoryFallback(): Promise<MuseumInventoryFallback | null> {
+export async function getMuseumInventoryFallback(
+  question?: string
+): Promise<MuseumInventoryFallback | null> {
   const supabase = createServiceRoleSupabaseClient();
   const [
     { data: exhibitions, error: exhibitionsError },
@@ -181,5 +241,5 @@ export async function getMuseumInventoryFallback(): Promise<MuseumInventoryFallb
   const sourceChunk = chunks?.find(
     (chunk) => chunk.document_id === MUSEUM_INVENTORY_ID
   );
-  return buildMuseumInventoryFallback(inventory, sourceChunk?.id);
+  return buildMuseumInventoryFallback(inventory, sourceChunk?.id, question);
 }

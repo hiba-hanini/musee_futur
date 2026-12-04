@@ -243,7 +243,7 @@ export function ArtifactManager({
                   required
                   value={historicalPeriod}
                   onChange={(e) => setHistoricalPeriod(e.target.value)}
-                  placeholder="Ex: Ère Holo-Spatialisée (v. 2058, fiction)"
+                  placeholder="Ex: Ère Holo-Spatialisée (v. 2058)"
                 />
               </div>
 

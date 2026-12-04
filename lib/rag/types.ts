@@ -16,6 +16,7 @@ export interface SemanticSearchFilters {
   exhibitionId?: string;
   artifactId?: string;
   documentId?: string;
+  excludeFiction?: boolean;
   topK?: number;
   similarityThreshold?: number;
 }

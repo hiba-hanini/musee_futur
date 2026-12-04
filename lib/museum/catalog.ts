@@ -1,6 +1,7 @@
 import type { Artifact, Exhibition, MuseumDocument, TimelineMilestone } from "@/types/museum";
 import {
   getCorpusDocumentExternalId,
+  getCorpusExhibitionOrder,
   isCorpusArtifactExternalId,
   isCorpusDocumentExternalId,
   isCorpusExhibitionName,
@@ -79,27 +80,33 @@ export function buildMuseumInventoryText(data: MuseumInventoryData): string {
   const exhibitionsById = new Map(
     data.exhibitions.map((exhibition) => [exhibition.id, exhibition])
   );
-  const publishedExhibitions = data.exhibitions.filter((exhibition) => {
-    if (
-      exhibition.status !== "published" ||
-      !isCorpusExhibitionName(exhibition.title)
-    ) {
-      return false;
-    }
-    const artifactIds = new Set(
-      corpusArtifacts
-        .filter((artifact) => artifact.exhibition_id === exhibition.id)
-        .map((artifact) => artifact.id)
+  const publishedExhibitions = data.exhibitions
+    .filter((exhibition) => {
+      if (
+        exhibition.status !== "published" ||
+        !isCorpusExhibitionName(exhibition.title)
+      ) {
+        return false;
+      }
+      const artifactIds = new Set(
+        corpusArtifacts
+          .filter((artifact) => artifact.exhibition_id === exhibition.id)
+          .map((artifact) => artifact.id)
+      );
+      return (
+        artifactIds.size > 0 ||
+        corpusDocuments.some(
+          (document) =>
+            document.exhibition_id === exhibition.id ||
+            (document.artifact_id !== null && artifactIds.has(document.artifact_id))
+        )
+      );
+    })
+    .sort(
+      (left, right) =>
+        getCorpusExhibitionOrder(left.title) -
+        getCorpusExhibitionOrder(right.title)
     );
-    return (
-      artifactIds.size > 0 ||
-      corpusDocuments.some(
-        (document) =>
-          document.exhibition_id === exhibition.id ||
-          (document.artifact_id !== null && artifactIds.has(document.artifact_id))
-      )
-    );
-  });
   const publishedExhibitionIds = new Set(publishedExhibitions.map(({ id }) => id));
   const publishedArtifactIds = new Set(
     corpusArtifacts

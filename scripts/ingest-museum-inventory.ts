@@ -2,7 +2,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { buildMuseumInventoryText, MUSEUM_INVENTORY_ID, MUSEUM_INVENTORY_TITLE } from "@/lib/museum/catalog";
-import { getCorpusDocumentExternalId } from "@/lib/museum/corpus";
+import {
+  getCorpusDocumentExternalId,
+  isCorpusExhibitionName,
+} from "@/lib/museum/corpus";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import { generateChunkEmbeddings } from "@/lib/rag";
 
@@ -72,7 +75,11 @@ async function ingestMuseumInventory() {
   await mkdir(path.dirname(publicFilePath), { recursive: true });
   await writeFile(publicFilePath, `${inventory}\n`, "utf8");
 
-  const associatedExhibition = exhibitions?.find((exhibition) => exhibition.status === "published");
+  const associatedExhibition = exhibitions?.find(
+    (exhibition) =>
+      exhibition.status === "published" &&
+      isCorpusExhibitionName(exhibition.title)
+  );
   if (!associatedExhibition) throw new Error("Aucune galerie publiée pour associer l'inventaire.");
 
   const { error: upsertError } = await supabase.from("documents").upsert(
