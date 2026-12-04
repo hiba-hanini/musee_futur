@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { SupabaseSetupBanner } from "@/components/layout/supabase-setup-banner";
 import { ExhibitionCard } from "@/components/museum/exhibition-card";
 import { ExhibitionFilters } from "@/components/museum/exhibition-filters";
+import { EphemeralExhibitionsGrid } from "@/components/mcp/ephemeral-exhibitions-grid";
 import { Reveal } from "@/components/motion/reveal";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
@@ -103,6 +104,8 @@ export default async function ExhibitionsPage({
             </Link>
           )}
         </div>
+
+        <EphemeralExhibitionsGrid />
 
         {exhibitions.length > 0 ? (
           <div className="mt-6 grid gap-6 md:grid-cols-2">

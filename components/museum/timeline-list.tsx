@@ -2,12 +2,70 @@
 
 import * as React from "react";
 import type { TimelineChapter } from "@/types/museum";
+import { useMcpBridge } from "@/components/mcp/mcp-bridge-provider";
+
+function findMatchingChapter(
+  chapters: TimelineChapter[],
+  targetYear: number
+): TimelineChapter | undefined {
+  const exact = chapters.find((c) => c.milestone.year_start === targetYear);
+  if (exact) return exact;
+
+  const inRange = chapters.find(
+    (c) =>
+      targetYear >= c.milestone.year_start && targetYear <= c.milestone.year_end
+  );
+  if (inRange) return inRange;
+
+  return chapters.reduce<TimelineChapter | undefined>((best, current) => {
+    if (!best) return current;
+    const bestDist = Math.abs(best.milestone.year_start - targetYear);
+    const currDist = Math.abs(current.milestone.year_start - targetYear);
+    return currDist < bestDist ? current : best;
+  }, undefined);
+}
 
 export function TimelineList({ chapters }: { chapters: TimelineChapter[] }) {
+  const { activeTravelYear } = useMcpBridge();
   const [selectedId, setSelectedId] = React.useState(
     chapters[0]?.milestone.id ?? ""
   );
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
+
+  const seenYears = new Set<number>();
+
+  React.useEffect(() => {
+    if (chapters.length === 0) return;
+
+    let targetYear: number | null = activeTravelYear;
+    if (targetYear === null && typeof window !== "undefined") {
+      const searchYear = new URLSearchParams(window.location.search).get(
+        "annee"
+      );
+      const hashMatch = window.location.hash.match(/^#annee-(\d{4})$/);
+      const rawYear = searchYear ?? hashMatch?.[1];
+      if (rawYear) {
+        const parsed = Number(rawYear);
+        if (Number.isFinite(parsed)) {
+          targetYear = parsed;
+        }
+      }
+    }
+
+    if (targetYear === null) return;
+    const match = findMatchingChapter(chapters, targetYear);
+    if (!match) return;
+
+    const timer = window.setTimeout(() => {
+      setSelectedId(match.milestone.id);
+      const el =
+        document.querySelector(`#annee-${targetYear}`) ??
+        document.querySelector(`#milestone-${match.milestone.id}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
+
+    return () => window.clearTimeout(timer);
+  }, [activeTravelYear, chapters]);
 
   function toggleExpanded(id: string) {
     setExpandedIds((current) => {
@@ -25,14 +83,27 @@ export function TimelineList({ chapters }: { chapters: TimelineChapter[] }) {
         const milestone = chapter.milestone;
         const selected = selectedId === milestone.id;
         const expanded = expandedIds.has(milestone.id);
+        const isFirstForYear = !seenYears.has(milestone.year_start);
+        if (isFirstForYear) {
+          seenYears.add(milestone.year_start);
+        }
         return (
           <article
             id={`milestone-${milestone.id}`}
+            data-year-start={milestone.year_start}
+            data-year-end={milestone.year_end}
             key={milestone.id}
             className={`relative mb-8 flex ${
               index % 2 === 0 ? "sm:flex-row" : "sm:flex-row-reverse"
             }`}
           >
+            {isFirstForYear && (
+              <span
+                id={`annee-${milestone.year_start}`}
+                className="pointer-events-none absolute -top-24 left-0 scroll-mt-28"
+                aria-hidden="true"
+              />
+            )}
             <div
               className={`absolute left-5 z-10 h-3 w-3 -translate-x-1/2 border-2 border-[#FBF5D2] sm:left-1/2 ${
                 selected ? "bg-[#79380B] ring-4 ring-[#EFBB55]/50" : "bg-[#EFBB55]"
