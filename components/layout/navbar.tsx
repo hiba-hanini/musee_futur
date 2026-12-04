@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/exhibitions", label: "Expositions" },
   { href: "/timeline", label: "Chronologie" },
   { href: "/assistant", label: "Assistant IA" },
+  { href: "/info-intox", label: "Info ou Intox ?" },
   { href: "/about", label: "À propos" },
 ];
 
