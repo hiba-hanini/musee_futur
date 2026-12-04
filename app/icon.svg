@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="838 170 310 314" role="img" aria-labelledby="title">
+  <title id="title">Musée du Futur</title>
+  <defs>
+    <linearGradient id="bronze" x2="0.85" y2="1">
+      <stop stop-color="#79380B" />
+      <stop offset="1" stop-color="#AD6D15" />
+    </linearGradient>
+    <linearGradient id="gold" x2="0.85" y2="1">
+      <stop stop-color="#AD6D15" />
+      <stop offset="1" stop-color="#EFBB55" />
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#EFBB55" />
+      <stop offset="1" stop-color="#FEE39F" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#bronze)" d="M838 484V326a154.5 155.5 0 0 1 309 0v158Z" />
+  <path fill="url(#gold)" d="M875 484V334a117.5 118 0 0 1 235 0v150Z" />
+  <path fill="url(#light)" d="M907 484V340a86 86 0 0 1 172 0v144Z" />
+  <path fill="#FEE39F" d="M935 484V343a58 59 0 0 1 116 0v141Z" />
+  <path fill="#441004" d="M986 373Q989 370 986 367C980 348 1006 346 1002 365Q1001 370 999 373L1009 378Q1014 380 1015 391L1019 426Q1019 435 1014 432L1008 402L1009 436L1006 480Q1016 489 1001 488Q998 488 998 482L994 444L990 482Q991 489 979 488Q975 487 981 481L979 436L980 399L975 429Q973 436 969 430L972 392Q973 381 977 378Z" />
+</svg>
