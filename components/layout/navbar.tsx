@@ -25,7 +25,7 @@ export function Navbar() {
         <Link href="/" aria-label="Accueil du Musée du Futur" className="relative block h-12 w-[190px] sm:w-[220px]">
           <Image
             src="/Futur-Museum.svg"
-            alt="Musée du Futur"
+            alt=""
             fill
             sizes="220px"
             className="object-contain"
@@ -44,6 +44,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "relative py-7 text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors",
                   isActive
@@ -60,7 +61,11 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Ouvrir le menu de navigation"
+          aria-label={
+            mobileOpen
+              ? "Fermer le menu de navigation"
+              : "Ouvrir le menu de navigation"
+          }
           aria-expanded={mobileOpen}
           className="inline-flex h-10 w-10 items-center justify-center border border-[#79380B]/25 text-[#441004] lg:hidden"
         >
@@ -81,6 +86,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "border-l-2 px-3 py-3 text-sm font-semibold",
                     isActive

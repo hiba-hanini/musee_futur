@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -90,9 +91,12 @@ export default async function ArtifactDetailPage({
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <div className="glass-panel sticky top-24 overflow-hidden rounded-3xl p-2">
-                <img
+                <Image
                   src={artifact.image_url}
-                  alt={artifact.title}
+                  alt=""
+                  width={1200}
+                  height={900}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="aspect-[4/3] w-full rounded-2xl object-cover"
                 />
                 <div className="flex items-center justify-between px-4 py-3 text-xs text-slate-400">

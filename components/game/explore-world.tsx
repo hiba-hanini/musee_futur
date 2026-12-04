@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Box, Compass, Sparkles } from "lucide-react";
 import type { ExhibitionWorldNode } from "@/types/museum";
@@ -148,9 +149,12 @@ export function ExploreWorld({ nodes }: ExploreWorldProps) {
               exit={{ opacity: 0, x: 18 }}
               className="flex min-h-[520px] flex-col rounded-[2rem] border border-white/10 bg-[#060b1d]/90 p-5 sm:p-7"
             >
-              <img
+              <Image
                 src={selected.cover_image_url}
-                alt={`Visuel de l'exposition « ${selected.title} »`}
+                alt=""
+                width={1200}
+                height={600}
+                sizes="(max-width: 640px) 100vw, 50vw"
                 className="aspect-[16/8] w-full rounded-2xl border border-white/10 object-cover"
               />
               <div className="mt-5">

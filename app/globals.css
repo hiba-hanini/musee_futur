@@ -33,8 +33,9 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--museum-sobre);
+  outline: 2px solid var(--museum-brown);
   outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--museum-gold);
 }
 
 .font-display {
