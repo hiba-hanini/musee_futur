@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, Calendar, FileText, Layers } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDateFr } from "@/lib/utils";
@@ -23,9 +24,11 @@ export function ExhibitionCard({ exhibition }: ExhibitionCardProps) {
       className="group glass-panel glass-panel-hover flex flex-col overflow-hidden"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#79380B]/15 bg-[#FEE39F]">
-        <img
+        <Image
           src={exhibition.cover_image_url}
           alt={exhibition.title}
+          fill
+          sizes="(max-width: 768px) 100vw, 50vw"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#441004]/45 via-transparent to-transparent" />

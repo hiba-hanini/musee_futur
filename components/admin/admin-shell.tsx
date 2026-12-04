@@ -45,24 +45,24 @@ export function AdminShell({
   ).length;
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#030712]/85 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#FBF5D2] text-[#441004]">
+      <header className="sticky top-0 z-40 border-b border-[#79380B]/15 bg-[#FBF5D2]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/admin/ai"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3.5 text-xs font-medium text-cyan-100 hover:border-cyan-300/60"
+              className="inline-flex h-9 items-center gap-1.5 border border-[#79380B]/25 px-3.5 text-xs font-semibold text-[#79380B]"
             >
-              AI Intelligence
+              Intelligence IA
             </Link>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/40 bg-violet-500/15 text-violet-200">
               <ShieldCheck className="h-4.5 w-4.5" />
             </div>
             <div>
-              <p className="font-display text-sm font-semibold text-white">
+              <p className="font-display text-sm font-semibold text-[#441004]">
                 Administration • Musée du Futur
               </p>
-              <p className="font-mono text-[11px] text-cyan-300/80">
+              <p className="text-[11px] text-[#79380B]/70">
                 {adminEmail}
               </p>
             </div>
@@ -71,7 +71,7 @@ export function AdminShell({
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/12 bg-white/5 px-3.5 text-xs font-medium text-slate-200 hover:border-cyan-400/40"
+              className="inline-flex h-9 items-center gap-1.5 border border-[#79380B]/25 px-3.5 text-xs font-semibold text-[#441004]"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Voir le musée
@@ -90,47 +90,47 @@ export function AdminShell({
         {/* KPIs */}
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="glass-panel rounded-2xl p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-[#441004]/65">
               <span>Expositions</span>
-              <Compass className="h-4 w-4 text-cyan-300" />
+              <Compass className="h-4 w-4 text-[#79380B]" />
             </div>
-            <p className="font-display mt-2 text-3xl font-bold text-white">
+            <p className="font-display mt-2 text-3xl font-bold text-[#441004]">
               {exhibitions.length}
             </p>
-            <p className="mt-1 text-xs text-emerald-300">
+            <p className="mt-1 text-xs font-semibold text-[#79380B]">
               {publishedCount} publiée{publishedCount > 1 ? "s" : ""}
             </p>
           </div>
 
           <div className="glass-panel rounded-2xl p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-[#441004]/65">
               <span>Œuvres archivées</span>
-              <Shapes className="h-4 w-4 text-violet-300" />
+              <Shapes className="h-4 w-4 text-[#79380B]" />
             </div>
-            <p className="font-display mt-2 text-3xl font-bold text-white">
+            <p className="font-display mt-2 text-3xl font-bold text-[#441004]">
               {artifacts.length}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[#441004]/60">
               Associées aux galeries
             </p>
           </div>
 
           <div className="glass-panel rounded-2xl p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-[#441004]/65">
               <span>Documents corpus</span>
-              <FileText className="h-4 w-4 text-blue-300" />
+              <FileText className="h-4 w-4 text-[#79380B]" />
             </div>
-            <p className="font-display mt-2 text-3xl font-bold text-white">
+            <p className="font-display mt-2 text-3xl font-bold text-[#441004]">
               {documents.length}
             </p>
-            <p className="mt-1 text-xs text-cyan-300">
-              Stockés sur Supabase Storage
+            <p className="mt-1 text-xs text-[#79380B]">
+              Corpus documentaire
             </p>
           </div>
         </div>
 
         {/* Navigation par onglets */}
-        <div className="mt-8 flex flex-wrap gap-2 border-b border-white/10 pb-4">
+        <div className="mt-8 flex flex-wrap gap-2 border-b border-[#79380B]/15 pb-4">
           {[
             {
               id: "exhibitions" as const,
@@ -159,10 +159,10 @@ export function AdminShell({
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all cursor-pointer",
+                  "inline-flex items-center gap-2 border px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer",
                   active
-                    ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100 shadow-[0_0_24px_-8px_rgba(34,211,238,0.6)]"
-                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white"
+                    ? "border-[#79380B] bg-[#79380B] text-[#FBF5D2]"
+                    : "border-[#79380B]/20 bg-white/50 text-[#441004]/70 hover:border-[#79380B]"
                 )}
               >
                 <Icon className="h-4 w-4" />

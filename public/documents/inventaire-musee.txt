@@ -8,8 +8,8 @@ Artefacts associés : Lame de Calcul Cloud & Grappe GPU (2012–2018) ; Terminal
 GALERIE | Publiée | Les origines de l'intelligence artificielle | Zone : AI LAB | Période : 2016–2030 | Catégorie : Intelligence Artificielle
 Description : De l'apprentissage profond des années 2010 aux modèles génératifs puis aux calculateurs photoniques spéculatifs. Cette galerie mêle repères historiques de l'IA et projections matérielles sur les architectures cognitives de demain.
 Artefacts associés : Codex du Premier Dialogue Symbolique ; Matrice Synaptique en Cristal de Silice ; Perceptron Optique Mark-IV (Réplique Spéculative)
-GALERIE | Publiée | histoire d'info quantique | Zone : AI LAB | Période : 2026–2030 | Catégorie : Info
-Description : bla bla bla blaaa
+GALERIE | Publiée | L'ère quantique | Zone : QUANTUM LAB | Période : 2026–2030 | Catégorie : Informatique quantique
+Description : Cette exposition présente les principes de l'informatique quantique, les enjeux des calculateurs à qubits et leurs perspectives d'application. Les développements futurs sont explicitement distingués des avancées documentées.
 Artefacts associés : Aucun artefact associé dans la base.
 GALERIE | Publiée | L'humanité à l'ère des technologies immersives | Zone : HUMANITY & TECHNOLOGY | Période : 2026–2035 | Catégorie : Interfaces & Cognition
 Description : Interfaces neurales non invasives, prismes holo-sensoriels et archives mnésiques partagées : cette galerie explore la métamorphose de la perception humaine entre 2026 et 2035 à travers des dispositifs spéculatifs.

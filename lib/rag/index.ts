@@ -181,13 +181,18 @@ export async function buildRagPromptContext(
   filters?: SemanticSearchFilters
 ): Promise<RagQueryContext> {
   const retrievedChunks = await searchSemanticChunks(question, filters);
-  const seen = new Set<string>();
-  const unique = retrievedChunks.filter((chunk) => {
-    const key = `${chunk.documentId}:${chunk.content.trim().toLowerCase()}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const strongestByDocument = new Map<string, RetrievedChunkContext>();
+  for (const chunk of retrievedChunks) {
+    const normalized = chunk.content.trim();
+    if (!normalized) continue;
+    const existing = strongestByDocument.get(chunk.documentId);
+    if (!existing || chunk.similarity > existing.similarity) {
+      strongestByDocument.set(chunk.documentId, chunk);
+    }
+  }
+  const unique = Array.from(strongestByDocument.values()).sort(
+    (a, b) => b.similarity - a.similarity
+  );
 
   let formattedContext = "";
   let currentLength = 0;

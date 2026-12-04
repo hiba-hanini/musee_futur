@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import {
   ArrowLeft,
   Calendar,
@@ -50,11 +51,11 @@ export default async function ExhibitionDetailPage({
 
       <main id="main-content" className="flex-1">
         {/* Hero couverture exposition */}
-        <section className="relative border-b border-white/10 py-12 sm:py-16">
+        <section className="relative border-b border-[#79380B]/15 bg-[#FBF5D2] py-12 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Link
               href="/exhibitions"
-              className="inline-flex items-center gap-2 text-xs font-medium text-slate-400 transition-colors hover:text-cyan-300"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#79380B] transition-colors hover:text-[#441004]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Retour aux expositions
@@ -67,51 +68,49 @@ export default async function ExhibitionDetailPage({
                   <Badge variant="emerald">Publiée</Badge>
                 </div>
 
-                <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                <h1 className="font-display text-4xl font-semibold tracking-tight text-[#441004] sm:text-6xl">
                   {exhibition.title}
                 </h1>
 
-                <p className="text-base leading-relaxed text-slate-300">
+                <p className="text-base leading-relaxed text-[#441004]/75">
                   {exhibition.description}
                 </p>
 
-                <div className="grid grid-cols-2 gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-4 border border-[#79380B]/20 bg-white/55 p-5 sm:grid-cols-3">
                   <div>
-                    <p className="flex items-center gap-1.5 text-[11px] text-slate-400 uppercase">
-                      <Calendar className="h-3.5 w-3.5 text-cyan-300" />
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#79380B] uppercase">
+                      <Calendar className="h-3.5 w-3.5" />
                       Création
                     </p>
-                    <p className="mt-1 text-sm font-medium text-white">
+                    <p className="mt-1 text-sm font-medium text-[#441004]">
                       {formatDateFr(exhibition.created_at)}
                     </p>
                   </div>
                   <div>
-                    <p className="flex items-center gap-1.5 text-[11px] text-slate-400 uppercase">
-                      <Layers className="h-3.5 w-3.5 text-violet-300" />
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#79380B] uppercase">
+                      <Layers className="h-3.5 w-3.5" />
                       Œuvres
                     </p>
-                    <p className="mt-1 text-sm font-medium text-white">
-                      {exhibition.artifacts.length} pièce
-                      {exhibition.artifacts.length > 1 ? "s" : ""}
+                    <p className="mt-1 text-sm font-medium text-[#441004]">
+                      {exhibition.artifacts.length} {exhibition.artifacts.length === 1 ? "pièce" : "pièces"}
                     </p>
                   </div>
                   <div>
-                    <p className="flex items-center gap-1.5 text-[11px] text-slate-400 uppercase">
-                      <FileText className="h-3.5 w-3.5 text-blue-300" />
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#79380B] uppercase">
+                      <FileText className="h-3.5 w-3.5" />
                       Documents
                     </p>
-                    <p className="mt-1 text-sm font-medium text-white">
-                      {exhibition.documents.length} fichier
-                      {exhibition.documents.length > 1 ? "s" : ""}
+                    <p className="mt-1 text-sm font-medium text-[#441004]">
+                      {exhibition.documents.length} {exhibition.documents.length === 1 ? "fichier" : "fichiers"}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <Tag className="h-3.5 w-3.5 text-cyan-400" />
+                <div className="flex items-center gap-2 text-xs text-[#441004]/60">
+                  <Tag className="h-3.5 w-3.5 text-[#AD6D15]" />
                   <span>
                     Identifiant curatorial :{" "}
-                    <code className="font-mono text-slate-300">
+                    <code className="text-[#79380B]">
                       {exhibition.slug}
                     </code>
                   </span>
@@ -119,11 +118,14 @@ export default async function ExhibitionDetailPage({
               </div>
 
               <div className="lg:col-span-6">
-                <div className="glass-panel overflow-hidden rounded-3xl p-2">
-                  <img
+                <div className="glass-panel relative overflow-hidden p-2">
+                  <Image
                     src={exhibition.cover_image_url}
                     alt={exhibition.title}
-                    className="aspect-[16/10] w-full rounded-2xl object-cover"
+                    width={1200}
+                    height={750}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="aspect-[16/10] w-full object-cover"
                   />
                 </div>
               </div>
@@ -135,14 +137,14 @@ export default async function ExhibitionDetailPage({
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-violet-300 uppercase">
+              <p className="text-[10px] font-bold tracking-[0.2em] text-[#AD6D15] uppercase">
                 Parcours de visite
               </p>
-              <h2 className="font-display mt-1 text-3xl font-bold text-white">
+              <h2 className="font-display mt-1 text-4xl font-semibold text-[#441004]">
                 Œuvres exposées
               </h2>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#441004]/60">
               Cliquez sur une œuvre pour consulter son cartel complet.
             </p>
           </div>
@@ -156,8 +158,11 @@ export default async function ExhibitionDetailPage({
               ))}
             </div>
           ) : (
-            <div className="glass-panel mt-8 rounded-2xl p-10 text-center text-sm text-slate-400">
-              Aucune œuvre n&apos;est encore associée à cette exposition.
+            <div className="mt-8 border border-dashed border-[#79380B]/25 bg-white/45 p-10 text-center">
+              <p className="font-display text-xl text-[#441004]">Galerie en préparation</p>
+              <p className="mt-2 text-sm text-[#441004]/60">
+                Aucune œuvre n&apos;est actuellement associée à cette exposition.
+              </p>
             </div>
           )}
         </section>

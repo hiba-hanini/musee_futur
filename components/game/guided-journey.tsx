@@ -22,6 +22,7 @@ interface GuidedJourneyProps {
 export function GuidedJourney({ chapters }: GuidedJourneyProps) {
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [paused, setPaused] = React.useState(false);
+  const [failedVisualUrl, setFailedVisualUrl] = React.useState<string | null>(null);
   const { recordDiscovery } = useDiscoveryJournal();
 
   const move = React.useCallback(
@@ -105,15 +106,30 @@ export function GuidedJourney({ chapters }: GuidedJourneyProps) {
             className="grid min-h-[560px] lg:grid-cols-[1.05fr_0.95fr]"
           >
             <div className="relative min-h-[280px] overflow-hidden lg:min-h-[560px]">
-              <motion.img
-                key={milestone.visual_url}
-                initial={{ opacity: 0, scale: 1.08 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8 }}
-                src={milestone.visual_url}
-                alt={milestone.title}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              {milestone.visual_url && failedVisualUrl !== milestone.visual_url ? (
+                <motion.img
+                  key={milestone.visual_url}
+                  initial={{ opacity: 0, scale: 1.08 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.8 }}
+                  src={milestone.visual_url}
+                  alt={`Illustration de l'ère « ${milestone.title} »`}
+                  onError={() => setFailedVisualUrl(milestone.visual_url)}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : (
+                <div className="absolute inset-0 grid place-items-center bg-[#FEE39F] text-center">
+                  <div className="max-w-xs px-6">
+                    <Sparkles className="mx-auto h-10 w-10 text-[#79380B]" />
+                    <p className="font-display mt-4 text-2xl text-[#441004]">
+                      Illustration à venir
+                    </p>
+                    <p className="mt-2 text-xs leading-5 text-[#441004]/65">
+                      {milestone.period_code}
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#050a18] via-[#050a18]/15 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#050a18]" />
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
                 <span className="rounded-full border border-white/15 bg-slate-950/70 px-3 py-1 font-mono text-xs text-white backdrop-blur">
