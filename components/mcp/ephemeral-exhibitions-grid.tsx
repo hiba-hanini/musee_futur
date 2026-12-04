@@ -18,7 +18,7 @@ export function EphemeralExhibitionsGrid() {
     <section
       id="mcp-ephemeral-exhibitions"
       aria-labelledby="mcp-ephemeral-heading"
-      className="mt-8 border border-[#AD6D15]/45 bg-[#FEE39F]/35 p-6"
+      className="mt-8 rounded-3xl border border-[#AD6D15]/45 bg-[#FEE39F]/35 p-6 shadow-[0_16px_36px_-28px_rgba(68,16,4,0.35)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#79380B]/20 pb-4">
         <div>
@@ -47,7 +47,7 @@ export function EphemeralExhibitionsGrid() {
         {ephemeralExhibitions.map((expo) => (
           <article
             key={expo.id}
-            className="glass-panel flex flex-col justify-between border border-[#79380B]/30 bg-[#FBF5D2] p-6"
+            className="flex flex-col justify-between rounded-2xl border border-[#79380B]/25 bg-white/75 p-6 shadow-[0_12px_30px_-24px_rgba(68,16,4,0.26)]"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -74,9 +74,14 @@ export function EphemeralExhibitionsGrid() {
                 {expo.exposition}
               </h3>
 
-              <p className="mt-2 text-xs font-semibold text-[#79380B]">
-                Objet phare : {expo.objet}
-              </p>
+              <div className="mt-4 border-l-2 border-[#AD6D15] bg-[#FEE39F]/45 px-3 py-2.5">
+                <p className="text-[10px] font-bold tracking-[0.16em] text-[#79380B] uppercase">
+                  Objet phare
+                </p>
+                <p className="mt-0.5 font-display text-lg font-semibold text-[#441004]">
+                  {expo.objet}
+                </p>
+              </div>
 
               <p className="mt-3 text-sm leading-relaxed text-[#441004]/75">
                 {expo.resume}

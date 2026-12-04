@@ -61,3 +61,4 @@ ARCHIVE | Manifeste des Cités Symbiotiques (Archive fictive) | Galerie : Les ci
 ARCHIVE | Rapport d'ingénierie fictif — Voile Solaire Hélios-IX | Galerie : L'exploration spatiale du futur | Format : TXT | Description : Analyse prospective de la tenue mécanique des membranes en graphène.
 ARCHIVE | Notice technique — Perceptron Optique Mark-IV | Galerie : Les origines de l'intelligence artificielle | Format : TXT | Description : Spécifications fictives du banc optique à 512 lentilles de quartz.
 ARCHIVE | Dossier curatorial — Genèse de l'IA spéculative (Corpus fictif) | Galerie : Les origines de l'intelligence artificielle | Format : TXT | Description : Note de synthèse muséale décrivant la chronologie fictive des architectures de calcul optique et neuromorphique.
+  

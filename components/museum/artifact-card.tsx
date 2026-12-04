@@ -35,7 +35,12 @@ export function ArtifactCard({ artifact, exhibitionTitle }: ArtifactCardProps) {
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#441004]/55 via-transparent to-transparent" />
         <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
-          <Badge variant={getRealityBadgeVariant(realityLabel)}>{realityLabel}</Badge>
+          <Badge
+            variant={getRealityBadgeVariant(realityLabel)}
+            className="border-[#AD6D15]/35 bg-[#FEE39F]/75 text-[#79380B]"
+          >
+            {realityLabel}
+          </Badge>
           {realityDetail && (
             <span className="bg-[#441004]/85 px-2 py-1 text-[10px] text-[#FBF5D2]">
               {realityDetail}
@@ -43,7 +48,12 @@ export function ArtifactCard({ artifact, exhibitionTitle }: ArtifactCardProps) {
           )}
         </div>
         <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
-          <Badge variant="violet">{artifact.category}</Badge>
+          <Badge
+            variant="violet"
+            className="border-[#FEE39F]/65 bg-[#441004]/85 text-[#FBF5D2]"
+          >
+            {artifact.category}
+          </Badge>
           {typeof artifact.metadata?.indice_conservation === "string" && (
             <span className="border border-[#FBF5D2]/50 bg-[#441004]/85 px-2 py-0.5 text-[10px] text-[#FBF5D2]">
               {artifact.metadata.indice_conservation}

@@ -30,7 +30,7 @@ export default async function GuidedPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#02050f]">
+    <div className="relative min-h-screen overflow-hidden bg-[#FBF5D2]">
       <AmbientField />
       <Navbar />
       <main id="main-content" className="relative z-10">
@@ -40,7 +40,7 @@ export default async function GuidedPage() {
           </div>
         )}
         {loadError && (
-          <div className="mx-auto mt-5 max-w-7xl rounded-2xl border border-rose-500/40 bg-rose-500/10 px-5 py-4 text-sm text-rose-200 sm:px-6">
+          <div className="mx-auto mt-5 max-w-7xl rounded-2xl border border-rose-700/30 bg-rose-100 px-5 py-4 text-sm text-rose-950 sm:px-6">
             {loadError}
           </div>
         )}

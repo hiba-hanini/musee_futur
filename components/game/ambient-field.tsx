@@ -23,8 +23,8 @@ export function AmbientField() {
       <div className="museum-grid-bg absolute inset-0 opacity-45" />
 
       {/* Atmospheric radial light pools */}
-      <div className="absolute -top-40 left-1/4 h-[520px] w-[520px] rounded-full bg-cyan-500/10 blur-[120px]" />
-      <div className="absolute -bottom-40 right-1/4 h-[520px] w-[520px] rounded-full bg-violet-600/12 blur-[120px]" />
+      <div className="absolute -top-40 left-1/4 h-[520px] w-[520px] rounded-full bg-[#EFBB55]/18 blur-[120px]" />
+      <div className="absolute -bottom-40 right-1/4 h-[520px] w-[520px] rounded-full bg-[#AD6D15]/10 blur-[120px]" />
 
       {/* Subtle architectural concentric ring */}
       <svg
@@ -32,10 +32,10 @@ export function AmbientField() {
         viewBox="0 0 800 800"
         fill="none"
       >
-        <circle cx="400" cy="400" r="360" stroke="#22d3ee" strokeWidth="1" strokeDasharray="6 10" />
-        <circle cx="400" cy="400" r="270" stroke="#a855f7" strokeWidth="1" />
-        <line x1="400" y1="20" x2="400" y2="780" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="3 8" />
-        <line x1="20" y1="400" x2="780" y2="400" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="3 8" />
+        <circle cx="400" cy="400" r="360" stroke="#AD6D15" strokeWidth="1" strokeDasharray="6 10" />
+        <circle cx="400" cy="400" r="270" stroke="#EFBB55" strokeWidth="1" />
+        <line x1="400" y1="20" x2="400" y2="780" stroke="#79380B" strokeWidth="0.8" strokeDasharray="3 8" />
+        <line x1="20" y1="400" x2="780" y2="400" stroke="#79380B" strokeWidth="0.8" strokeDasharray="3 8" />
       </svg>
 
       {/* Subtle floating light dust */}
@@ -45,7 +45,7 @@ export function AmbientField() {
           style={{ left: p.x, top: p.y, width: p.size, height: p.size }}
           animate={{ y: [-10, 12, -10], opacity: [0.25, 0.75, 0.25] }}
           transition={{ duration: p.dur, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute rounded-full bg-cyan-300/70 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+          className="absolute rounded-full bg-[#AD6D15]/50 shadow-[0_0_8px_rgba(173,109,21,0.35)]"
         />
       ))}
     </div>

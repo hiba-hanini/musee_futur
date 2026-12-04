@@ -68,8 +68,18 @@ export default async function ExhibitionDetailPage({
             <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="space-y-6 lg:col-span-6">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <Badge variant="cyan">{exhibition.category}</Badge>
-                  <Badge variant="emerald">Publiée</Badge>
+                  <Badge
+                    variant="cyan"
+                    className="border-[#79380B]/35 bg-[#79380B]/10 text-[#441004]"
+                  >
+                    {exhibition.category}
+                  </Badge>
+                  <Badge
+                    variant="emerald"
+                    className="border-emerald-800/30 bg-emerald-900/10 text-emerald-950"
+                  >
+                    Publiée
+                  </Badge>
                 </div>
 
                 <h1 className="font-display text-4xl font-semibold tracking-tight text-[#441004] sm:text-6xl">
@@ -173,7 +183,7 @@ export default async function ExhibitionDetailPage({
 
         {/* Documents associés */}
         {exhibition.documents.length > 0 && (
-          <section className="border-t border-white/8 bg-[#050a18]/60 py-16">
+          <section className="border-t border-[#79380B]/15 bg-[#FEE39F]/30 py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <DocumentList documents={exhibition.documents} />
             </div>
