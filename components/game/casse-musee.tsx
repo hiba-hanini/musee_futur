@@ -6,6 +6,8 @@ import { Hammer, RotateCcw, X } from "lucide-react";
 
 type GameState = "idle" | "launch-modal" | "playing" | "damage-report" | "repairing" | "restored";
 type BrickKind = "article" | "image" | "heading" | "text";
+type BrickType = "classic" | "armored" | "explosive" | "indestructible";
+type PowerUpType = "multi" | "wide" | "magnet" | "piercing" | "laser";
 
 interface SourceBrick {
   id: number;
@@ -18,7 +20,54 @@ interface Brick extends SourceBrick {
   y: number;
   width: number;
   height: number;
+  type: BrickType;
+  hitsRemaining: number;
+  maxHits: number;
   alive: boolean;
+}
+
+interface Ball {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  stuck: boolean;
+  lastBrickHit: number | null;
+  trail: Array<{ x: number; y: number }>;
+}
+
+interface PowerCapsule {
+  id: number;
+  x: number;
+  y: number;
+  vy: number;
+  type: PowerUpType;
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  color: string;
+  size: number;
+}
+
+interface Laser {
+  x: number;
+  y: number;
+  vy: number;
+}
+
+interface Explosion {
+  x: number;
+  y: number;
+  life: number;
+  maxLife: number;
 }
 
 interface GameModel {
@@ -26,7 +75,19 @@ interface GameModel {
   height: number;
   bricks: Brick[];
   paddle: { x: number; width: number; height: number; y: number };
-  ball: { x: number; y: number; vx: number; vy: number; radius: number };
+  balls: Ball[];
+  capsules: PowerCapsule[];
+  particles: Particle[];
+  lasers: Laser[];
+  explosions: Explosion[];
+  effects: {
+    wideUntil: number;
+    magnetUntil: number;
+    piercingUntil: number;
+    laserUntil: number;
+    lastLaserShotAt: number;
+  };
+  nextEntityId: number;
   launched: boolean;
   lives: number;
   score: number;
@@ -40,6 +101,7 @@ interface GameHud {
   destroyed: number;
   total: number;
   launched: boolean;
+  powers?: PowerUpType[];
 }
 
 interface DamageStats {
@@ -53,11 +115,27 @@ interface InvoiceLine {
   amount: number;
 }
 
-const brickColors: Record<BrickKind, string> = {
-  article: "#D56E3B",
-  image: "#8C9A6B",
-  heading: "#EFBB55",
-  text: "#AD6D15",
+const brickTypeColors: Record<BrickType, string> = {
+  classic: "#D56E3B",
+  armored: "#8995A2",
+  explosive: "#E45B43",
+  indestructible: "#54545D",
+};
+
+const powerUpLabels: Record<PowerUpType, string> = {
+  multi: "×3",
+  wide: "RAQUETTE +",
+  magnet: "AIMANT",
+  piercing: "PERFORANTE",
+  laser: "LASER",
+};
+
+const powerUpColors: Record<PowerUpType, string> = {
+  multi: "#C084FC",
+  wide: "#60A5FA",
+  magnet: "#F472B6",
+  piercing: "#F97316",
+  laser: "#67E8F9",
 };
 
 const brickNames: Record<BrickKind, string> = {
@@ -130,16 +208,40 @@ function layoutBricks(
   const gap = 7;
   const margin = 16;
   const brickWidth = (width - margin * 2 - gap * (columns - 1)) / columns;
-  const aliveById = new Map(existing.map((brick) => [brick.id, brick.alive]));
+  const stateById = new Map(
+    existing.map((brick) => [
+      brick.id,
+      { alive: brick.alive, hitsRemaining: brick.hitsRemaining },
+    ])
+  );
 
-  return sources.map((source, index) => ({
-    ...source,
-    x: margin + (index % columns) * (brickWidth + gap),
-    y: 145 + Math.floor(index / columns) * 38,
-    width: brickWidth,
-    height: 29,
-    alive: aliveById.get(source.id) ?? true,
-  }));
+  return sources.map((source, index) => {
+    const type: BrickType =
+      source.id % 17 === 0
+        ? "indestructible"
+        : source.id % 7 === 3
+          ? "explosive"
+          : source.id % 4 === 1
+            ? "armored"
+            : "classic";
+    const maxHits =
+      type === "armored" ? (source.id % 3 === 0 ? 3 : 2) : 1;
+    return {
+      ...source,
+      x: margin + (index % columns) * (brickWidth + gap),
+      y: 145 + Math.floor(index / columns) * 38,
+      width: brickWidth,
+      height: 29,
+      type,
+      hitsRemaining: stateById.get(source.id)?.hitsRemaining ?? maxHits,
+      maxHits,
+      alive: stateById.get(source.id)?.alive ?? true,
+    };
+  });
+}
+
+function countBreakableBricks(bricks: Brick[]) {
+  return bricks.filter((brick) => brick.type !== "indestructible").length;
 }
 
 function drawText(
@@ -157,7 +259,7 @@ function drawText(
 }
 
 function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
-  const { width, height, bricks, ball, paddle } = game;
+  const { width, height, bricks, balls, paddle, capsules, particles, lasers, explosions } = game;
   const background = context.createLinearGradient(0, 0, 0, height);
   background.addColorStop(0, "#24100B");
   background.addColorStop(1, "#754118");
@@ -168,7 +270,7 @@ function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
   context.font = "600 10px Manrope, sans-serif";
   bricks.forEach((brick) => {
     if (!brick.alive) return;
-    context.fillStyle = brickColors[brick.kind];
+    context.fillStyle = brickTypeColors[brick.type];
     context.beginPath();
     context.roundRect(brick.x, brick.y, brick.width, brick.height, 4);
     context.fill();
@@ -177,15 +279,90 @@ function drawGame(context: CanvasRenderingContext2D, game: GameModel) {
     context.stroke();
     context.fillStyle = "#2D1308";
     drawText(context, brick.label, brick.x + 6, brick.y + brick.height / 2, brick.width - 12);
+    if (brick.type === "indestructible") {
+      context.fillStyle = "rgba(255,255,255,0.75)";
+      context.fillRect(brick.x + brick.width - 12, brick.y + 5, 5, 3);
+      context.fillRect(brick.x + brick.width - 7, brick.y + 5, 3, 10);
+    } else if (brick.type === "armored" && brick.hitsRemaining < brick.maxHits) {
+      context.strokeStyle = "rgba(35, 18, 12, 0.9)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(brick.x + brick.width * 0.55, brick.y + 2);
+      context.lineTo(brick.x + brick.width * 0.45, brick.y + brick.height * 0.48);
+      context.lineTo(brick.x + brick.width * 0.66, brick.y + brick.height * 0.72);
+      if (brick.hitsRemaining === 1 && brick.maxHits === 3) {
+        context.lineTo(brick.x + brick.width * 0.56, brick.y + brick.height - 2);
+      }
+      context.stroke();
+    } else if (brick.type === "explosive") {
+      context.fillStyle = "#FFF1C2";
+      context.font = "bold 12px Manrope, sans-serif";
+      context.fillText("✦", brick.x + brick.width - 10, brick.y + 10);
+    }
   });
 
-  context.shadowColor = "#FEE39F";
-  context.shadowBlur = 16;
-  context.fillStyle = "#FBF5D2";
-  context.beginPath();
-  context.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-  context.fill();
+  particles.forEach((particle) => {
+    context.globalAlpha = Math.max(0, particle.life / particle.maxLife);
+    context.fillStyle = particle.color;
+    context.beginPath();
+    context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+    context.fill();
+  });
+  context.globalAlpha = 1;
+
+  explosions.forEach((explosion) => {
+    const progress = 1 - explosion.life / explosion.maxLife;
+    context.globalAlpha = Math.max(0, 1 - progress);
+    context.strokeStyle = "#FFD166";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.arc(explosion.x, explosion.y, 12 + progress * 74, 0, Math.PI * 2);
+    context.stroke();
+  });
+  context.globalAlpha = 1;
+
+  lasers.forEach((laser) => {
+    context.shadowColor = "#67E8F9";
+    context.shadowBlur = 12;
+    context.strokeStyle = "#CFFAFE";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.moveTo(laser.x, laser.y);
+    context.lineTo(laser.x, laser.y + 15);
+    context.stroke();
+  });
   context.shadowBlur = 0;
+
+  capsules.forEach((capsule) => {
+    context.fillStyle = powerUpColors[capsule.type];
+    context.beginPath();
+    context.roundRect(capsule.x - 18, capsule.y - 9, 36, 18, 7);
+    context.fill();
+    context.fillStyle = "#24100B";
+    context.font = "bold 9px Manrope, sans-serif";
+    context.textAlign = "center";
+    context.fillText(capsule.type === "multi" ? "×3" : capsule.type.slice(0, 2).toUpperCase(), capsule.x, capsule.y + 1);
+    context.textAlign = "start";
+  });
+
+  balls.forEach((ball) => {
+    ball.trail.forEach((point, index) => {
+      context.globalAlpha = ((index + 1) / ball.trail.length) * 0.3;
+      context.fillStyle = "#FEE39F";
+      context.beginPath();
+      context.arc(point.x, point.y, ball.radius * ((index + 1) / ball.trail.length), 0, Math.PI * 2);
+      context.fill();
+    });
+    context.globalAlpha = 1;
+    context.shadowColor = ball.stuck ? "#F472B6" : "#FEE39F";
+    context.shadowBlur = 16;
+    context.fillStyle = "#FBF5D2";
+    context.beginPath();
+    context.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    context.fill();
+  });
+  context.shadowBlur = 0;
+  context.textAlign = "start";
 
   context.fillStyle = "#EFBB55";
   context.beginPath();
@@ -261,12 +438,46 @@ export function CasseMusee() {
     const pressedKeys = keysRef.current;
 
     const rect = activeCanvas.getBoundingClientRect();
+    const basePaddleWidth = Math.min(108, rect.width * 0.3);
+    const createBall = (
+      id: number,
+      x: number,
+      y: number,
+      stuck = true
+    ): Ball => ({
+      id,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      radius: 8,
+      stuck,
+      lastBrickHit: null,
+      trail: [],
+    });
     let model: GameModel = {
       width: rect.width,
       height: rect.height,
       bricks: layoutBricks(pendingSourcesRef.current, rect.width),
-      paddle: { x: rect.width / 2 - 54, width: 108, height: 15, y: rect.height - 70 },
-      ball: { x: rect.width / 2, y: rect.height - 84, vx: 0, vy: 0, radius: 8 },
+      paddle: {
+        x: rect.width / 2 - basePaddleWidth / 2,
+        width: basePaddleWidth,
+        height: 15,
+        y: rect.height - 70,
+      },
+      balls: [createBall(0, rect.width / 2, rect.height - 84)],
+      capsules: [],
+      particles: [],
+      lasers: [],
+      explosions: [],
+      effects: {
+        wideUntil: 0,
+        magnetUntil: 0,
+        piercingUntil: 0,
+        laserUntil: 0,
+        lastLaserShotAt: 0,
+      },
+      nextEntityId: 1,
       launched: false,
       lives: 3,
       score: 0,
@@ -278,9 +489,13 @@ export function CasseMusee() {
       score: 0,
       lives: model.lives,
       destroyed: 0,
-      total: model.bricks.length,
+      total: countBreakableBricks(model.bricks),
       launched: false,
     });
+
+    let animationFrame = 0;
+    let lastFrame = 0;
+    let hudFrame = 0;
 
     function resizeCanvas() {
       const bounds = activeCanvas.getBoundingClientRect();
@@ -288,6 +503,11 @@ export function CasseMusee() {
       activeCanvas.width = Math.round(bounds.width * pixelRatio);
       activeCanvas.height = Math.round(bounds.height * pixelRatio);
       activeContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      const baseWidth = Math.min(108, bounds.width * 0.3);
+      const paddleWidth =
+        performance.now() < model.effects.wideUntil
+          ? Math.min(bounds.width * 0.7, baseWidth * 1.6)
+          : baseWidth;
       model = {
         ...model,
         width: bounds.width,
@@ -295,15 +515,15 @@ export function CasseMusee() {
         bricks: layoutBricks(pendingSourcesRef.current, bounds.width, model.bricks),
         paddle: {
           ...model.paddle,
-          width: Math.min(108, bounds.width * 0.3),
-          x: Math.max(0, Math.min(bounds.width - model.paddle.width, model.paddle.x)),
+          width: paddleWidth,
+          x: Math.max(0, Math.min(bounds.width - paddleWidth, model.paddle.x)),
           y: bounds.height - 70,
         },
-        ball: {
-          ...model.ball,
-          x: model.launched ? Math.min(model.ball.x, bounds.width - 10) : bounds.width / 2,
-          y: model.launched ? model.ball.y : bounds.height - 84,
-        },
+        balls: model.balls.map((ball) => ({
+          ...ball,
+          x: Math.max(ball.radius, Math.min(bounds.width - ball.radius, ball.x)),
+          y: Math.min(bounds.height - ball.radius, ball.y),
+        })),
       };
       gameRef.current = model;
     }
@@ -316,27 +536,31 @@ export function CasseMusee() {
     function onPointerMove(event: PointerEvent) {
       const x = pointerX(event);
       model.paddle.x = Math.max(0, Math.min(model.width - model.paddle.width, x - model.paddle.width / 2));
-      if (!model.launched) model.ball.x = x;
     }
 
-    function launchBall() {
-      if (model.launched || model.finished) return;
+    function launchBalls() {
+      if (model.finished) return;
+      const attachedBalls = model.balls.filter((ball) => ball.stuck);
+      if (attachedBalls.length === 0) return;
       model.launched = true;
-      model.ball.vx = 0;
-      model.ball.vy = -460;
+      attachedBalls.forEach((ball, index) => {
+        ball.stuck = false;
+        ball.vx = (index - (attachedBalls.length - 1) / 2) * 90;
+        ball.vy = -460;
+      });
       setHud((current) => ({ ...current, launched: true }));
     }
 
     function onPointerDown(event: PointerEvent) {
       onPointerMove(event);
-      launchBall();
+      launchBalls();
     }
 
     function onKeyDown(event: KeyboardEvent) {
       if (["ArrowLeft", "ArrowRight", " ", "a", "d", "A", "D"].includes(event.key)) {
         event.preventDefault();
       }
-      if (event.key === " ") launchBall();
+      if (event.key === " ") launchBalls();
       pressedKeys.add(event.key.toLowerCase());
     }
 
@@ -353,7 +577,7 @@ export function CasseMusee() {
       });
       setDamageStats({
         score: model.score,
-        total: model.bricks.length,
+        total: countBreakableBricks(model.bricks),
         destroyedByKind,
       });
       setInvoiceNumber(`MF-${Math.floor(100000 + Math.random() * 900000)}`);
@@ -366,9 +590,130 @@ export function CasseMusee() {
       setState("damage-report");
     }
 
-    let animationFrame = 0;
-    let lastFrame = 0;
-    let hudFrame = 0;
+    function emitParticles(x: number, y: number, color: string, count: number) {
+      for (let index = 0; index < count; index += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 45 + Math.random() * 155;
+        model.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0.3 + Math.random() * 0.45,
+          maxLife: 0.75,
+          color,
+          size: 1.5 + Math.random() * 2.5,
+        });
+      }
+    }
+
+    function damageBrick(firstBrick: Brick) {
+      const pending = [firstBrick];
+      const affected = new Set<number>();
+
+      while (pending.length > 0) {
+        const brick = pending.pop();
+        if (!brick || affected.has(brick.id) || !brick.alive) continue;
+        affected.add(brick.id);
+        const centerX = brick.x + brick.width / 2;
+        const centerY = brick.y + brick.height / 2;
+        emitParticles(
+          centerX,
+          centerY,
+          brick.type === "indestructible" ? "#CBD5E1" : brickTypeColors[brick.type],
+          brick.type === "indestructible" ? 5 : 12
+        );
+        if (brick.type === "indestructible") continue;
+
+        brick.hitsRemaining -= 1;
+        if (brick.hitsRemaining > 0) continue;
+
+        brick.alive = false;
+        model.hits.push(brick.kind);
+        model.score +=
+          brick.kind === "article" ? 300 : brick.kind === "image" ? 200 : 100;
+
+        if (Math.random() < 0.2) {
+          const powerUps: PowerUpType[] = [
+            "multi",
+            "wide",
+            "magnet",
+            "piercing",
+            "laser",
+          ];
+          model.capsules.push({
+            id: model.nextEntityId++,
+            x: centerX,
+            y: centerY,
+            vy: 115,
+            type: powerUps[Math.floor(Math.random() * powerUps.length)],
+          });
+        }
+
+        if (brick.type === "explosive") {
+          model.explosions.push({
+            x: centerX,
+            y: centerY,
+            life: 0.42,
+            maxLife: 0.42,
+          });
+          model.bricks.forEach((nearby) => {
+            if (!nearby.alive || nearby.id === brick.id) return;
+            const dx = nearby.x + nearby.width / 2 - centerX;
+            const dy = nearby.y + nearby.height / 2 - centerY;
+            if (Math.hypot(dx, dy) <= 112) pending.push(nearby);
+          });
+        }
+      }
+    }
+
+    function collectPowerUp(type: PowerUpType, timestamp: number) {
+      emitParticles(
+        model.paddle.x + model.paddle.width / 2,
+        model.paddle.y,
+        powerUpColors[type],
+        14
+      );
+      if (type === "multi") {
+        const base = model.balls[0];
+        if (base && model.balls.length < 3) {
+          const speed = Math.max(460, Math.hypot(base.vx, base.vy));
+          const angle = base.stuck ? -Math.PI / 2 : Math.atan2(base.vy, base.vx);
+          while (model.balls.length < 3) {
+            const offset = model.balls.length === 1 ? -0.45 : 0.45;
+            const clone = createBall(
+              model.nextEntityId++,
+              base.x,
+              base.y,
+              base.stuck
+            );
+            if (!clone.stuck) {
+              clone.vx = Math.cos(angle + offset) * speed;
+              clone.vy = Math.sin(angle + offset) * speed;
+            }
+            model.balls.push(clone);
+          }
+        }
+      } else if (type === "wide") {
+        model.effects.wideUntil = timestamp + 10000;
+      } else if (type === "magnet") {
+        model.effects.magnetUntil = timestamp + 10000;
+      } else if (type === "piercing") {
+        model.effects.piercingUntil = timestamp + 9000;
+      } else {
+        model.effects.laserUntil = timestamp + 9000;
+      }
+    }
+
+    function checkForWin() {
+      if (
+        model.bricks.every(
+          (brick) => !brick.alive || brick.type === "indestructible"
+        )
+      ) {
+        finishGame();
+      }
+    }
 
     function frame(timestamp: number) {
       const delta = Math.min((timestamp - (lastFrame || timestamp)) / 1000, 0.032);
@@ -376,15 +721,82 @@ export function CasseMusee() {
 
       const move = (pressedKeys.has("arrowleft") || pressedKeys.has("a") ? -1 : 0) +
         (pressedKeys.has("arrowright") || pressedKeys.has("d") ? 1 : 0);
+      const baseWidth = Math.min(108, model.width * 0.3);
+      const targetPaddleWidth =
+        timestamp < model.effects.wideUntil
+          ? Math.min(model.width * 0.7, baseWidth * 1.6)
+          : baseWidth;
+      if (model.paddle.width !== targetPaddleWidth) {
+        const center = model.paddle.x + model.paddle.width / 2;
+        model.paddle.width = targetPaddleWidth;
+        model.paddle.x = Math.max(
+          0,
+          Math.min(model.width - targetPaddleWidth, center - targetPaddleWidth / 2)
+        );
+      }
       model.paddle.x = Math.max(
         0,
         Math.min(model.width - model.paddle.width, model.paddle.x + move * 520 * delta)
       );
-      if (!model.launched) {
-        model.ball.x = model.paddle.x + model.paddle.width / 2;
-        model.ball.y = model.paddle.y - model.ball.radius - 2;
-      } else {
-        const ball = model.ball;
+      const stuckBalls = model.balls.filter((ball) => ball.stuck);
+      stuckBalls.forEach((ball, index) => {
+        ball.x =
+          model.paddle.x +
+          model.paddle.width / 2 +
+          (index - (stuckBalls.length - 1) / 2) * 12;
+        ball.y = model.paddle.y - ball.radius - 2;
+      });
+
+      if (
+        timestamp < model.effects.laserUntil &&
+        timestamp - model.effects.lastLaserShotAt >= 500
+      ) {
+        model.effects.lastLaserShotAt = timestamp;
+        model.lasers.push(
+          { x: model.paddle.x + model.paddle.width * 0.28, y: model.paddle.y, vy: -620 },
+          { x: model.paddle.x + model.paddle.width * 0.72, y: model.paddle.y, vy: -620 }
+        );
+      }
+
+      model.lasers = model.lasers.filter((laser) => {
+        laser.y += laser.vy * delta;
+        const target = model.bricks.find(
+          (brick) =>
+            brick.alive &&
+            laser.x >= brick.x &&
+            laser.x <= brick.x + brick.width &&
+            laser.y >= brick.y &&
+            laser.y <= brick.y + brick.height
+        );
+        if (target) {
+          damageBrick(target);
+          checkForWin();
+          return false;
+        }
+        return laser.y > 0;
+      });
+
+      model.capsules = model.capsules.filter((capsule) => {
+        capsule.y += capsule.vy * delta;
+        const caught =
+          capsule.y + 9 >= model.paddle.y &&
+          capsule.y - 9 <= model.paddle.y + model.paddle.height &&
+          capsule.x >= model.paddle.x - 18 &&
+          capsule.x <= model.paddle.x + model.paddle.width + 18;
+        if (caught) {
+          collectPowerUp(capsule.type, timestamp);
+          return false;
+        }
+        return capsule.y < model.height + 16;
+      });
+
+      const lostBallIds = new Set<number>();
+      for (const ball of model.balls) {
+        if (model.finished || ball.stuck) continue;
+        const previousX = ball.x;
+        const previousY = ball.y;
+        ball.trail.push({ x: ball.x, y: ball.y });
+        if (ball.trail.length > 9) ball.trail.shift();
         ball.x += ball.vx * delta;
         ball.y += ball.vy * delta;
 
@@ -400,6 +812,11 @@ export function CasseMusee() {
           ball.vy = Math.abs(ball.vy);
         }
 
+        if (ball.y - ball.radius > model.height) {
+          lostBallIds.add(ball.id);
+          continue;
+        }
+
         if (
           ball.vy > 0 &&
           ball.y + ball.radius >= model.paddle.y &&
@@ -407,53 +824,115 @@ export function CasseMusee() {
           ball.x >= model.paddle.x &&
           ball.x <= model.paddle.x + model.paddle.width
         ) {
-          const hitOffset =
-            (ball.x - (model.paddle.x + model.paddle.width / 2)) / (model.paddle.width / 2);
-          const speed = Math.min(620, Math.hypot(ball.vx, ball.vy) * 1.025);
-          ball.vx = hitOffset * speed * 0.82;
-          ball.vy = -Math.sqrt(speed * speed - ball.vx * ball.vx);
-          ball.y = model.paddle.y - ball.radius - 1;
-        } else if (ball.y - ball.radius > model.height) {
-          model.lives -= 1;
-          if (model.lives === 0) {
-            finishGame();
-          } else {
-            model.launched = false;
+          if (timestamp < model.effects.magnetUntil) {
+            ball.stuck = true;
             ball.vx = 0;
             ball.vy = 0;
-            ball.x = model.paddle.x + model.paddle.width / 2;
-            ball.y = model.paddle.y - ball.radius - 2;
+          } else {
+            const hitOffset =
+              (ball.x - (model.paddle.x + model.paddle.width / 2)) /
+              (model.paddle.width / 2);
+            const speed = Math.min(620, Math.hypot(ball.vx, ball.vy) * 1.025);
+            ball.vx = hitOffset * speed * 0.82;
+            ball.vy = -Math.sqrt(speed * speed - ball.vx * ball.vx);
+            ball.y = model.paddle.y - ball.radius - 1;
           }
         }
 
-        if (model.launched && !model.finished) {
-          const brick = model.bricks.find(
-            (item) =>
-              item.alive &&
-              ball.x + ball.radius >= item.x &&
-              ball.x - ball.radius <= item.x + item.width &&
-              ball.y + ball.radius >= item.y &&
-              ball.y - ball.radius <= item.y + item.height
-          );
-          if (brick) {
-            brick.alive = false;
-            model.hits.push(brick.kind);
-            model.score += brick.kind === "article" ? 300 : brick.kind === "image" ? 200 : 100;
-            ball.vy *= -1;
-            if (model.bricks.every((item) => !item.alive)) finishGame();
+        if (model.finished) break;
+        const overlappingBricks = model.bricks.filter(
+          (brick) =>
+            brick.alive &&
+            ball.x + ball.radius >= brick.x &&
+            ball.x - ball.radius <= brick.x + brick.width &&
+            ball.y + ball.radius >= brick.y &&
+            ball.y - ball.radius <= brick.y + brick.height
+        );
+        if (
+          ball.lastBrickHit !== null &&
+          !overlappingBricks.some((brick) => brick.id === ball.lastBrickHit)
+        ) {
+          ball.lastBrickHit = null;
+        }
+        const brick = overlappingBricks.find(
+          (item) => item.id !== ball.lastBrickHit
+        );
+        if (brick) {
+          ball.lastBrickHit = brick.id;
+          damageBrick(brick);
+          const enteredFromSide =
+            previousX + ball.radius <= brick.x ||
+            previousX - ball.radius >= brick.x + brick.width;
+          const enteredFromVerticalSide =
+            previousY + ball.radius <= brick.y ||
+            previousY - ball.radius >= brick.y + brick.height;
+          const horizontalOverlap =
+            Math.abs(ball.x - (brick.x + brick.width / 2)) / brick.width;
+          const verticalOverlap =
+            Math.abs(ball.y - (brick.y + brick.height / 2)) / brick.height;
+          if (
+            timestamp >= model.effects.piercingUntil &&
+            (enteredFromSide ||
+              enteredFromVerticalSide ||
+              horizontalOverlap > verticalOverlap)
+          ) {
+            if (enteredFromSide || (!enteredFromVerticalSide && horizontalOverlap > verticalOverlap)) {
+              ball.vx *= -1;
+            } else {
+              ball.vy *= -1;
+            }
           }
+          checkForWin();
         }
       }
+
+      if (lostBallIds.size > 0) {
+        model.balls = model.balls.filter((ball) => !lostBallIds.has(ball.id));
+      }
+      if (model.balls.length === 0 && model.launched && !model.finished) {
+        model.lives -= 1;
+        if (model.lives === 0) {
+          finishGame();
+        } else {
+          model.launched = false;
+          model.balls = [
+            createBall(
+              model.nextEntityId++,
+              model.paddle.x + model.paddle.width / 2,
+              model.paddle.y - 10
+            ),
+          ];
+        }
+      }
+
+      model.particles = model.particles.filter((particle) => {
+        particle.x += particle.vx * delta;
+        particle.y += particle.vy * delta;
+        particle.vy += 120 * delta;
+        particle.life -= delta;
+        return particle.life > 0;
+      });
+      model.explosions = model.explosions.filter((explosion) => {
+        explosion.life -= delta;
+        return explosion.life > 0;
+      });
 
       if (model.finished) return;
       drawGame(activeContext, model);
       if (hudFrame++ % 8 === 0) {
+        const powers: PowerUpType[] = [];
+        if (model.balls.length > 1) powers.push("multi");
+        if (timestamp < model.effects.wideUntil) powers.push("wide");
+        if (timestamp < model.effects.magnetUntil) powers.push("magnet");
+        if (timestamp < model.effects.piercingUntil) powers.push("piercing");
+        if (timestamp < model.effects.laserUntil) powers.push("laser");
         setHud({
           score: model.score,
           lives: model.lives,
           destroyed: model.hits.length,
-          total: model.bricks.length,
+          total: countBreakableBricks(model.bricks),
           launched: model.launched,
+          powers,
         });
       }
       animationFrame = window.requestAnimationFrame(frame);
@@ -587,6 +1066,11 @@ export function CasseMusee() {
                 de cette page. Déplacez la raquette, renvoyez la balle et videz
                 la galerie. Trois vies, un musée à reconstruire.
               </p>
+              <p className="mt-3 text-xs leading-5 text-[#441004]/70">
+                Briques classiques, blindées, explosives et indestructibles.
+                Attrapez les capsules ×3, raquette élargie, aimant, perforation
+                et laser.
+              </p>
               <p className="mt-3 text-xs leading-5 text-[#441004]/60">
                 La casse est une simulation visuelle : le site et ses données
                 restent intacts.
@@ -631,11 +1115,24 @@ export function CasseMusee() {
                 <p className="mt-1 font-display text-2xl font-semibold sm:text-3xl">
                   Démolissez la galerie
                 </p>
+                <div className="mt-3 flex max-w-xl flex-wrap gap-x-3 gap-y-1 text-[9px] font-semibold text-[#FBF5D2]/80 sm:text-[10px]">
+                  <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#D56E3B]" />Classique · 1 coup</span>
+                  <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#8995A2]" />Blindée · 2–3 coups</span>
+                  <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#E45B43]" />Explosive</span>
+                  <span><i className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#54545D]" />Indestructible</span>
+                </div>
               </div>
-              <div className="flex gap-4 font-mono text-xs font-bold sm:gap-6 sm:text-sm">
-                <span>POINTS {hud.score}</span>
-                <span>VIES {"♥".repeat(hud.lives)}{"♡".repeat(3 - hud.lives)}</span>
-                <span>BRIQUES {hud.destroyed}/{hud.total}</span>
+              <div className="text-right">
+                <div className="flex gap-4 font-mono text-xs font-bold sm:gap-6 sm:text-sm">
+                  <span>POINTS {hud.score}</span>
+                  <span>VIES {"♥".repeat(hud.lives)}{"♡".repeat(3 - hud.lives)}</span>
+                  <span>BRIQUES {hud.destroyed}/{hud.total}</span>
+                </div>
+                {hud.powers && hud.powers.length > 0 && (
+                  <p className="mt-2 font-mono text-[9px] font-bold text-[#67E8F9] sm:text-[10px]">
+                    ACTIFS · {hud.powers.map((power) => powerUpLabels[power]).join(" · ")}
+                  </p>
+                )}
               </div>
             </div>
             <button
@@ -651,15 +1148,22 @@ export function CasseMusee() {
               <button
                 type="button"
                 onClick={() => {
-                  if (game && !game.launched) {
-                    game.launched = true;
-                    game.ball.vy = -460;
-                    setHud((current) => ({ ...current, launched: true }));
+                  if (game && !game.finished) {
+                    const attachedBalls = game.balls.filter((ball) => ball.stuck);
+                    if (attachedBalls.length > 0) {
+                      game.launched = true;
+                      attachedBalls.forEach((ball, index) => {
+                        ball.stuck = false;
+                        ball.vx = (index - (attachedBalls.length - 1) / 2) * 90;
+                        ball.vy = -460;
+                      });
+                      setHud((current) => ({ ...current, launched: true }));
+                    }
                   }
                 }}
                 className="pointer-events-auto border border-[#FEE39F]/60 bg-[#441004]/80 px-4 py-2 text-[#FEE39F] hover:bg-[#79380B]"
               >
-                {hud.launched ? "CLIQUEZ SUR LE PLATEAU POUR VISER" : "LANCER LA BALLE"}
+                {hud.launched ? "LANCER LA BALLE AIMANTÉE" : "LANCER LA BALLE"}
               </button>
               <span className="hidden sm:inline">3 VIES · AUCUN DÉGÂT RÉEL</span>
             </div>
