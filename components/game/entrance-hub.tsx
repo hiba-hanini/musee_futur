@@ -64,19 +64,21 @@ export function EntranceHub({
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
-            className="max-w-3xl"
+            className="w-full max-w-5xl"
           >
             <p className="mb-5 text-[11px] font-semibold tracking-[0.28em] text-[#FEE39F] uppercase">
               Un voyageur revenu de 2046
             </p>
-            <div className="flex flex-wrap items-center gap-6">
-              <h1 className="font-display max-w-2xl text-5xl leading-[0.92] font-medium sm:text-7xl lg:text-[86px]">
+            <div className="flex flex-wrap items-center gap-4">
+              <h1 className="font-display max-w-4xl text-5xl leading-[0.92] font-medium sm:text-7xl lg:text-[86px]">
                 Je reviens de 2046.
                 <span className="block italic text-[#EFBB55]">
                   Voici ce que l’humanité a réussi.
+                  <span className="ml-3 inline-block translate-y-2 align-middle not-italic">
+                    <AnomalieSablier size={84} />
+                  </span>
                 </span>
               </h1>
-              <AnomalieSablier size={84} className="shrink-0" />
             </div>
             <p className="mt-7 max-w-xl text-base leading-7 text-[#FBF5D2]/90 sm:text-lg">
               Des inventions, des découvertes et des histoires humaines qui ont
