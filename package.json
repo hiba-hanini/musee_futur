@@ -9,6 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "corpus:dry-run": "sh scripts/run-corpus-import.sh",
+    "corpus:import": "sh scripts/run-corpus-import.sh --apply",
     "ingest:museum-inventory": "tsx scripts/ingest-museum-inventory.ts"
   },
   "dependencies": {
